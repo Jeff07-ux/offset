@@ -1,5 +1,4 @@
 ---
-import SectionLabel from './SectionLabel.astro';
 import SectionTitle from './SectionTitle.astro';
 import SubServices from './SubServices.astro';
 
@@ -40,21 +39,18 @@ const services = [
 ];
 ---
 
-<section id="services" class="block w-full bg-white px-[5%] py-[70px] md:py-[100px]">
-  <SectionLabel left="OUR EXPERTISE" right="THREE DISCIPLINES · ONE VISION" />
-
-  <div class="block pt-[65px] md:flex md:flex-wrap md:items-end md:justify-between md:gap-[15px]">
-    <p class="w-full text-[11px] font-bold tracking-[.14em] text-steel">MADE FOR PLACES WORTH SEEING</p>
+<section id="services" class="block w-full bg-white px-[5%] py-10 md:py-12">
+  <div class="block border-t border-light pt-8 md:flex md:flex-wrap md:items-end md:justify-between md:gap-[15px]">
     <SectionTitle class="m-0!">Three ways to<br /><em>show your space.</em></SectionTitle>
     <p class="mt-5 max-w-[300px] leading-[1.6] text-graphite md:mt-0">
       Photography, film and websites made to bring properties to life.
     </p>
   </div>
 
-  <div class="grid grid-cols-1 pt-[55px]">
+  <div class="grid grid-cols-1 pt-5">
     {
       services.map((service) => (
-        <article class="group flex flex-col items-stretch border-t border-steel py-6 md:grid md:grid-cols-[40%_1fr] md:items-center md:gap-[5%]">
+        <article class="group relative flex flex-col items-stretch py-6 before:absolute before:top-0 before:left-1/2 before:h-px before:w-[40%] before:-translate-x-1/2 before:bg-steel md:grid md:grid-cols-[40%_1fr] md:items-center md:gap-[5%]">
           <div class="relative h-[310px] w-full overflow-hidden bg-graphite md:h-[270px]">
             <img
               class="transition-transform duration-500 group-hover:scale-[1.025]"
