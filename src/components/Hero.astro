@@ -1,5 +1,7 @@
 ---
 import Button from './Button.astro';
+import { Image } from 'astro:assets';
+import heroPhoto from '../assets/gallery/16-dsc01854.webp';
 ---
 
 <!--
@@ -36,10 +38,14 @@ import Button from './Button.astro';
   </div>
 
   <div data-flight-from class="group mt-[var(--s-3)] min-h-0 w-full flex-1 overflow-hidden">
-    <img
+    <Image
       class="transition-transform duration-500 group-hover:scale-[1.025]"
-      src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2400&q=85"
-      alt="Sculptural modern architecture in natural light"
+      src={heroPhoto}
+      alt="Courtyard pool under a woven canopy in a Marrakech villa"
+      widths={[1200, 1800, 2400]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
     />
   </div>
 </section>
