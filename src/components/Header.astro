@@ -9,13 +9,30 @@ const links = [
 ---
 
 <header
-  class="absolute top-0 z-[2] flex h-[70px] w-full items-center justify-between px-[5%] md:h-[90px]"
+  id="site-header"
+  class="fixed inset-x-0 top-0 z-50 flex h-[60px] items-center justify-between px-[5%] transition-[height,background-color,box-shadow,translate] duration-300 data-hidden:-translate-y-full data-scrolled:bg-paper/90 data-scrolled:shadow-[0_1px_0_var(--color-light)] data-scrolled:backdrop-blur-md data-scrolled:h-[52px] md:h-[72px] md:data-scrolled:h-[56px]"
 >
   <Logo />
-  <nav class="hidden gap-[38px] text-[13px] font-semibold md:flex">
+  <nav class="hidden gap-8 text-[12px] font-semibold md:flex">
     {links.map((link) => <a href={link.href}>{link.label}</a>)}
   </nav>
-  <a class="border-b py-2.5 text-[13px]" href="#contact">
-    Start a project <span class="ml-[22px]">↗</span>
+  <a class="border-b py-1.5 text-[12px]" href="#contact">
+    Start a project <span class="ml-4">↗</span>
   </a>
 </header>
+
+<script>
+  // Background once the page scrolls, so the header stays readable over dark sections.
+  // Hide while scrolling down, show again as soon as the user scrolls up.
+  const header = document.getElementById('site-header');
+  let lastY = window.scrollY;
+  const update = () => {
+    const y = window.scrollY;
+    header?.toggleAttribute('data-scrolled', y > 10);
+    if (Math.abs(y - lastY) < 6) return;
+    header?.toggleAttribute('data-hidden', y > lastY && y > 120);
+    lastY = y;
+  };
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+</script>

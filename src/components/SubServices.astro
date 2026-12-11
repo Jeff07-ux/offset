@@ -1,0 +1,23 @@
+---
+/**
+ * Sub-services as plain text, separated by a small dot centred on the text's middle.
+ * Words use graphite for contrast; the dot uses steel.
+ */
+interface Props {
+  items: string[];
+  label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<ul class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] font-medium text-graphite" aria-label={label}>
+  {
+    items.map((item, i) => (
+      <li class="flex items-center gap-3">
+        {i > 0 && <span aria-hidden="true" class="size-1 rounded-full bg-steel" />}
+        {item}
+      </li>
+    ))
+  }
+</ul>
