@@ -1,12 +1,14 @@
 ---
 interface Props {
   class?: string;
+  [attr: string]: unknown;
 }
 
-const { class: className } = Astro.props;
+const { class: className, ...attrs } = Astro.props;
 ---
 
 <h2
+  {...attrs}
   class:list={[
     'mt-[22px] mb-[30px] font-display text-[clamp(50px,6.3vw,96px)] leading-[1.03] font-bold tracking-[-.07em] uppercase',
     '[&_em]:font-normal [&_em]:tracking-[-.055em] [&_em]:text-steel [&_em]:not-italic',

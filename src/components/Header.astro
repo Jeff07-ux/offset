@@ -2,9 +2,10 @@
 import Logo from './Logo.astro';
 
 const links = [
-  { href: '#about', label: 'Studio' },
-  { href: '#work', label: 'Work' },
-  { href: '#services', label: 'Services' },
+  { href: '/#about', label: 'Studio' },
+  { href: '/#work', label: 'Work' },
+  { href: '/#services', label: 'Services' },
+  { href: '/gallery', label: 'Gallery' },
 ];
 ---
 
@@ -16,7 +17,7 @@ const links = [
   <nav class="hidden gap-8 text-[12px] font-semibold md:flex">
     {links.map((link) => <a href={link.href}>{link.label}</a>)}
   </nav>
-  <a class="border-b py-1.5 text-[12px]" href="#contact">
+  <a class="border-b py-1.5 text-[12px]" href="/#contact">
     Start a project <span class="ml-4">↗</span>
   </a>
 </header>
