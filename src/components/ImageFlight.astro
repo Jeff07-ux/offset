@@ -53,14 +53,29 @@
       render();
     };
 
+    // Waypoint between the two slots: a small frame, right-aligned with the studio slot and
+    // resting just above it. The text column sits on the left, so the image travels down the
+    // right-hand side at a small size and only grows to full width once it is below the text.
+    const waypoint = (): Box => {
+      const w = Math.min(end.w * (window.innerWidth >= 801 ? 0.3 : 0.4), start.w);
+      const h = w * 0.66;
+      return { x: end.x + end.w - w, y: end.y - h - 24, w, h };
+    };
+    const SPLIT = 0.72; // share of the scroll spent travelling small, before the landing grow
+    const mix = (a: Box, b: Box, t: number): Box => ({
+      x: lerp(a.x, b.x, t),
+      y: lerp(a.y, b.y, t),
+      w: lerp(a.w, b.w, t),
+      h: lerp(a.h, b.h, t),
+    });
+
     const render = () => {
-      const raw = (window.scrollY - startScroll) / (endScroll - startScroll);
-      const t = ease(Math.min(1, Math.max(0, raw)));
-      const w = lerp(start.w, end.w, t);
-      const h = lerp(start.h, end.h, t);
-      flyer.style.width = `${w}px`;
-      flyer.style.height = `${h}px`;
-      flyer.style.transform = `translate3d(${lerp(start.x, end.x, t)}px, ${lerp(start.y, end.y, t)}px, 0)`;
+      const p = Math.min(1, Math.max(0, (window.scrollY - startScroll) / (endScroll - startScroll)));
+      const mid = waypoint();
+      const box = p < SPLIT ? mix(start, mid, ease(p / SPLIT)) : mix(mid, end, ease((p - SPLIT) / (1 - SPLIT)));
+      flyer.style.width = `${box.w}px`;
+      flyer.style.height = `${box.h}px`;
+      flyer.style.transform = `translate3d(${box.x}px, ${box.y}px, 0)`;
     };
 
     let queued = false;
