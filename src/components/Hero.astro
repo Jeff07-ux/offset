@@ -2,36 +2,43 @@
 import Button from './Button.astro';
 ---
 
+<!--
+  Exactly one device-height screen (100svh). Spacing is a fluid scale tied to viewport height
+  (--s-*), so the copy block compresses on short screens and the image takes whatever remains.
+-->
 <section
-  class="relative flex h-svh min-h-[780px] flex-col bg-white px-[5%] pt-[90px] pb-[65px] md:block md:pt-[105px] md:pb-[60px]"
+  class="relative flex h-dvh h-svh flex-col items-center overflow-hidden bg-white text-center [--s-1:clamp(10px,1.8svh,18px)] [--s-2:clamp(14px,2.6svh,28px)] [--s-3:clamp(18px,3.4svh,36px)] [--s-4:clamp(22px,4.6svh,52px)]"
 >
-  <div class="relative z-20 self-center">
-    <p data-reveal data-delay="250" class="text-[11px] font-bold tracking-[.14em] text-steel">
+  <div
+    class="relative z-20 flex shrink-0 flex-col items-center px-[5%] pt-[calc(52px+var(--s-1))] md:pt-[calc(60px+var(--s-1))]"
+  >
+    <p data-reveal data-delay="250" class="text-[11px] font-medium tracking-[.28em] text-steel">
       INDEPENDENT CREATIVE STUDIO · MARRAKECH
     </p>
     <h1
       data-split
       data-delay="350"
-      class="my-7 font-display text-[clamp(52px,13vw,84px)] leading-[.94] font-bold tracking-[-.09em] uppercase md:text-[clamp(76px,10vw,160px)]"
+      class="mt-[var(--s-1)] font-display text-[clamp(40px,min(12vw,10.5svh),80px)] leading-[.95] font-extrabold tracking-[-.04em] uppercase md:text-[clamp(64px,min(9.5vw,17svh),150px)]"
     >
-      Ideas made<br /><em class="font-normal tracking-[-.055em] text-steel not-italic">visible.</em>
+      Ideas made <em class="font-extrabold text-steel not-italic">visible.</em>
     </h1>
-    <p data-reveal data-delay="700" class="max-w-[310px] text-lg leading-[1.6] text-graphite">
+    <p
+      data-reveal
+      data-delay="700"
+      class="mt-[var(--s-2)] max-w-[520px] text-[15px] leading-[1.55] text-balance text-graphite md:text-lg"
+    >
       Photography, videography and websites for properties worth seeing.
     </p>
-    <div data-reveal data-delay="800" class="mt-[35px] flex flex-wrap items-center gap-7 md:flex-nowrap">
-      <Button href="#work">Explore our work <span>↗</span></Button>
+    <div data-reveal data-delay="800" class="mt-[var(--s-3)] flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
+      <Button href="#work" arrow>Explore our work</Button>
       <a class="border-b pb-[5px] text-[13px]" href="#contact">Start a conversation</a>
     </div>
   </div>
 
-  <div
-    data-flight-from
-    class="group absolute right-[5%] bottom-[35px] h-[300px] w-[90%] overflow-hidden md:bottom-[110px] md:h-[46%] md:w-[42%]"
-  >
+  <div data-flight-from class="group mt-[var(--s-3)] min-h-0 w-full flex-1 overflow-hidden">
     <img
       class="transition-transform duration-500 group-hover:scale-[1.025]"
-      src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85"
+      src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2400&q=85"
       alt="Sculptural modern architecture in natural light"
     />
   </div>
