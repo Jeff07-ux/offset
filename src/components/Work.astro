@@ -1,0 +1,68 @@
+---
+import SectionLabel from './SectionLabel.astro';
+import SectionTitle from './SectionTitle.astro';
+
+const projects = [
+  {
+    title: 'Spaces to live',
+    tags: 'REAL ESTATE · DIGITAL EXPERIENCE',
+    image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1400&q=80',
+    alt: 'Contemporary interior with warm natural light',
+  },
+  {
+    title: 'Places to escape',
+    tags: 'HOSPITALITY · BRAND EXPERIENCE',
+    image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1400&q=80',
+    alt: 'Contemporary villa and swimming pool',
+  },
+  {
+    title: 'Objects with a story',
+    tags: 'DESIGN · COMMERCE',
+    image: 'https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1400&q=80',
+    alt: 'Thoughtfully arranged contemporary interior',
+  },
+];
+---
+
+<section id="work" class="w-full px-[5%] py-[70px] md:py-[100px]">
+  <SectionLabel left="SELECTED WORK" right="02 / 04" />
+
+  <div class="mt-[60px] mb-10 block md:flex md:items-end md:justify-between">
+    <div>
+      <p class="text-[11px] font-bold tracking-[.14em] text-steel">A selection of possibilities</p>
+      <SectionTitle>Work with<br /><em>intention.</em></SectionTitle>
+    </div>
+    <p class="mt-5 max-w-[280px] leading-[1.6] text-graphite md:mt-0">
+      Distinctive digital experiences for spaces, places and the people behind them.
+    </p>
+  </div>
+
+  <div class="flex flex-col gap-7 md:grid md:grid-cols-2 md:gap-[30px]">
+    {
+      projects.map((project, i) => (
+        <article class:list={['min-w-0', i === 0 && 'md:row-span-2']}>
+          <div
+            class:list={[
+              'group relative h-[340px] overflow-hidden bg-light',
+              i === 0 ? 'md:h-[850px]' : 'md:h-[350px]',
+            ]}
+          >
+            <img
+              class="transition-transform duration-500 group-hover:scale-[1.025]"
+              src={project.image}
+              alt={project.alt}
+            />
+          </div>
+          <div class="pt-[17px]">
+            <h3 class="font-display text-2xl leading-[normal] font-semibold">{project.title}</h3>
+            <p class="mt-2.5 text-[10px] tracking-[.1em] text-steel">{project.tags}</p>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  <p class="mt-[35px] text-[10px] text-steel">
+    Imagery and project titles are illustrative stand-ins for the design concepts.
+  </p>
+</section>

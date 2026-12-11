@@ -1,0 +1,35 @@
+---
+import Button from './Button.astro';
+---
+
+<section
+  class="relative flex h-svh min-h-[780px] flex-col bg-white px-[5%] pt-[90px] pb-[65px] md:block md:pt-[105px] md:pb-[60px]"
+>
+  <div class="relative z-[1] self-center">
+    <p class="text-[11px] font-bold tracking-[.14em] text-steel">
+      INDEPENDENT CREATIVE STUDIO · MARRAKECH
+    </p>
+    <h1
+      class="my-7 font-display text-[clamp(52px,13vw,84px)] leading-[.94] font-bold tracking-[-.09em] uppercase md:text-[clamp(76px,10vw,160px)]"
+    >
+      Ideas made<br /><em class="font-normal tracking-[-.055em] text-steel not-italic">visible.</em>
+    </h1>
+    <p class="max-w-[310px] text-lg leading-[1.6] text-graphite">
+      Photography, videography and websites for properties worth seeing.
+    </p>
+    <div class="mt-[35px] flex flex-wrap items-center gap-7 md:flex-nowrap">
+      <Button href="#work">Explore our work <span>↗</span></Button>
+      <a class="border-b pb-[5px] text-[13px]" href="#contact">Start a conversation</a>
+    </div>
+  </div>
+
+  <div
+    class="group absolute right-[5%] bottom-[35px] h-[300px] w-[90%] overflow-hidden md:bottom-[110px] md:h-[46%] md:w-[42%]"
+  >
+    <img
+      class="transition-transform duration-500 group-hover:scale-[1.025]"
+      src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85"
+      alt="Sculptural modern architecture in natural light"
+    />
+  </div>
+</section>

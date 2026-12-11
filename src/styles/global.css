@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  /* Desktop layout starts above 800px, matching the original stylesheet. */
+  --breakpoint-md: 50.0625rem;
+
+  --color-paper: #f9f9f7;
+  --color-ink: #111;
+  --color-silver: #a7adb5;
+  --color-platinum: #e4e7eb;
+  --color-light: #c5cad0;
+  --color-steel: #777e87;
+  --color-graphite: #42474e;
+
+  --font-sans: "DM Sans", sans-serif;
+  --font-display: "Manrope", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}

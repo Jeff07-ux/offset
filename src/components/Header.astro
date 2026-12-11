@@ -1,0 +1,21 @@
+---
+import Logo from './Logo.astro';
+
+const links = [
+  { href: '#about', label: 'Studio' },
+  { href: '#work', label: 'Work' },
+  { href: '#services', label: 'Services' },
+];
+---
+
+<header
+  class="absolute top-0 z-[2] flex h-[70px] w-full items-center justify-between px-[5%] md:h-[90px]"
+>
+  <Logo />
+  <nav class="hidden gap-[38px] text-[13px] font-semibold md:flex">
+    {links.map((link) => <a href={link.href}>{link.label}</a>)}
+  </nav>
+  <a class="border-b py-2.5 text-[13px]" href="#contact">
+    Start a project <span class="ml-[22px]">↗</span>
+  </a>
+</header>

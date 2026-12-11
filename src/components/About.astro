@@ -1,0 +1,41 @@
+---
+import SectionLabel from './SectionLabel.astro';
+import SectionTitle from './SectionTitle.astro';
+
+const facts = [
+  { title: 'Photography', text: 'Spaces, captured with care' },
+  { title: 'Videography', text: 'Stories in motion' },
+  { title: 'Websites', text: 'Made to be explored' },
+];
+---
+
+<section
+  id="about"
+  class="flex w-full flex-col bg-ink px-[5%] py-[70px] text-paper md:py-[100px]"
+>
+  <SectionLabel left="THE STUDIO" right="01 / 04" />
+  <div class="py-[65px]">
+    <p class="text-[11px] font-bold tracking-[.14em] text-steel">One team. A complete perspective.</p>
+    <SectionTitle>From first thought<br />to <em>final detail.</em></SectionTitle>
+    <p class="max-w-[570px] text-xl leading-[1.55] text-light">
+      We bring photography, videography and website creation together to give properties a considered
+      digital presence.
+    </p>
+    <div class="mt-[35px] flex flex-wrap gap-5 md:mt-[70px] md:flex-nowrap md:gap-[50px]">
+      {
+        facts.map((fact) => (
+          <div class="flex flex-col gap-2">
+            <strong class="font-display text-[19px] leading-[normal] font-bold">{fact.title}</strong>
+            <span class="text-[12px] text-light">{fact.text}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <div class="h-[400px]">
+    <img
+      src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=80"
+      alt="A light-filled creative workspace"
+    />
+  </div>
+</section>

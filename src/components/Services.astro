@@ -1,0 +1,100 @@
+---
+import SectionLabel from './SectionLabel.astro';
+import SectionTitle from './SectionTitle.astro';
+
+const instagram = 'https://www.instagram.com/off__set___/';
+const reel = 'https://www.instagram.com/off__set___/reel/DgXq4ZAoa5P/';
+
+const services = [
+  {
+    number: '01 / STILL IMAGE',
+    title: 'Photography',
+    text: 'Considered images that reveal the character, details and atmosphere of a space.',
+    image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1400&q=80',
+    alt: 'Illustrative architectural photograph',
+    link: { href: instagram, label: 'Explore photography', external: true },
+    extra: null,
+  },
+  {
+    number: '02 / MOTION',
+    title: 'Videography',
+    text: 'Films that move through a property and give a feeling for being there.',
+    image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85',
+    alt: 'Illustrative property photograph',
+    link: { href: reel, label: 'Watch a film', external: true },
+    extra: 'reel',
+  },
+  {
+    number: '03 / DIGITAL',
+    title: 'Website creation',
+    text: 'Distinctive websites that bring your imagery and your property together.',
+    image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1400&q=80',
+    alt: 'Illustrative architectural photograph',
+    link: { href: '#contact', label: 'Discuss a website', external: false },
+    extra: 'web',
+  },
+];
+---
+
+<section id="services" class="block w-full bg-white px-[5%] py-[70px] md:py-[100px]">
+  <SectionLabel left="OUR EXPERTISE" right="THREE DISCIPLINES · ONE VISION" />
+
+  <div class="block pt-[65px] md:flex md:flex-wrap md:items-end md:justify-between md:gap-[15px]">
+    <p class="w-full text-[11px] font-bold tracking-[.14em] text-steel">MADE FOR PLACES WORTH SEEING</p>
+    <SectionTitle class="m-0!">Three ways to<br /><em>show your space.</em></SectionTitle>
+    <p class="mt-5 max-w-[300px] leading-[1.6] text-graphite md:mt-0">
+      Photography, film and websites made to bring properties to life.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 pt-[55px]">
+    {
+      services.map((service) => (
+        <article class="group flex flex-col items-stretch border-t border-steel py-6 md:grid md:grid-cols-[40%_1fr] md:items-center md:gap-[5%]">
+          <div class="relative h-[310px] w-full overflow-hidden bg-graphite md:h-[270px]">
+            <img
+              class="transition-transform duration-500 group-hover:scale-[1.025]"
+              src={service.image}
+              alt={service.alt}
+            />
+            {service.extra === 'reel' && (
+              <a
+                class="absolute top-1/2 left-1/2 grid h-16 w-16 -translate-1/2 place-items-center rounded-full border border-white bg-[#1118] text-lg text-white"
+                href={reel}
+                target="_blank"
+                rel="noopener"
+                aria-label="Watch OFFSET's property reel on Instagram"
+              >
+                ▶
+              </a>
+            )}
+            {service.extra === 'web' && (
+              <div class="absolute inset-[10%] flex flex-col justify-between bg-[#111d] p-[8%] text-paper">
+                <span class="font-display text-[9px] font-semibold tracking-[.12em]">OFFSET / DIGITAL</span>
+                <b class="font-display text-[clamp(22px,2.4vw,38px)] leading-none font-semibold tracking-[-.05em]">
+                  Spaces<br />deserve<br />to be seen.
+                </b>
+                <i class="font-display text-[9px] font-semibold tracking-[.12em]">DISCOVER THE PROPERTY</i>
+              </div>
+            )}
+          </div>
+
+          <div class="py-5 md:py-0">
+            <span class="text-[10px] tracking-[.14em] text-steel">{service.number}</span>
+            <h3 class="my-4 font-display text-[clamp(36px,5vw,70px)] leading-[1.1] font-semibold tracking-[-.05em]">
+              {service.title}
+            </h3>
+            <p class="max-w-[350px] text-[15px] leading-[1.55] text-graphite">{service.text}</p>
+            <a
+              class="mt-6 inline-flex items-center gap-[30px] border-b pb-1.5 text-[12px] font-bold"
+              href={service.link.href}
+              {...(service.link.external ? { target: '_blank', rel: 'noopener' } : {})}
+            >
+              {service.link.label} <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>

@@ -1,0 +1,21 @@
+---
+import Logo from './Logo.astro';
+
+const links = [
+  { href: '#about', label: 'Studio' },
+  { href: '#work', label: 'Work' },
+  { href: '#services', label: 'Services' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+
+<footer
+  class="flex flex-wrap justify-between gap-[30px] px-[5%] py-[55px] text-[12px] leading-[1.7] md:flex-nowrap"
+>
+  <Logo />
+  <p class="text-steel">Creative digital studio<br />Marrakech, Morocco</p>
+  <div class="flex flex-wrap gap-[25px] md:flex-nowrap">
+    {links.map((link) => <a href={link.href}>{link.label}</a>)}
+  </div>
+  <p class="text-steel">© OFFSET<br />DESIGN DIRECTIONS</p>
+</footer>
