@@ -1,6 +1,8 @@
 ---
 import SectionTitle from './SectionTitle.astro';
 import SubServices from './SubServices.astro';
+import { Image } from 'astro:assets';
+import livingRoom from '../assets/gallery/63-livin-room-dsc06874-hdr.webp';
 
 const instagram = 'https://www.instagram.com/off__set___/';
 const reel = 'https://www.instagram.com/off__set___/reel/DgXq4ZAoa5P/';
@@ -11,8 +13,8 @@ const services = [
     title: 'Photography',
     text: 'Considered images for Airbnb listings, interior design projects and spaces of every kind, revealing their character, details and atmosphere.',
     subs: ['Airbnb', 'Interior design', 'Spaces'],
-    image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1400&q=80',
-    alt: 'Illustrative architectural photograph',
+    image: livingRoom,
+    alt: 'Living room of a villa with garden views, photographed by OFFSET',
     link: { href: instagram, label: 'Explore photography', external: true },
     extra: null,
   },
@@ -21,8 +23,8 @@ const services = [
     title: 'Videography',
     text: 'Commercial and realtor films that move through a property and give a feeling for being there.',
     subs: ['Commercial', 'Realtor', 'Films'],
-    image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85',
-    alt: 'Illustrative property photograph',
+    image: null,
+    alt: 'Film of a resort property by OFFSET',
     link: { href: reel, label: 'Watch a film', external: true },
     extra: 'reel',
   },
@@ -52,21 +54,32 @@ const services = [
       services.map((service) => (
         <article data-reveal-line data-reveal-hover class="group relative flex flex-col items-stretch py-6 before:absolute before:top-0 before:left-1/2 before:h-px before:w-[40%] before:-translate-x-1/2 before:bg-steel md:grid md:grid-cols-[40%_1fr] md:items-center md:gap-[5%]">
           <div data-reveal data-parallax="image" class="relative h-[310px] w-full overflow-hidden bg-graphite md:h-[270px]">
-            <img
-              class="transition-[scale] duration-500 group-hover:scale-[1.025]"
-              src={service.image}
-              alt={service.alt}
-            />
-            {service.extra === 'reel' && (
-              <a
-                class="absolute top-1/2 left-1/2 grid h-16 w-16 -translate-1/2 place-items-center rounded-full border border-white bg-[#1118] text-lg text-white"
-                href={reel}
-                target="_blank"
-                rel="noopener"
-                aria-label="Watch OFFSET's property reel on Instagram"
-              >
-                ▶
-              </a>
+            {service.extra === 'reel' ? (
+              <video
+                class="absolute inset-0 size-full object-cover transition-[scale] duration-500 group-hover:scale-[1.025]"
+                src="/media/studio-film.mp4"
+                poster="/media/studio-film-poster.jpg"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                aria-label={service.alt}
+              />
+            ) : typeof service.image === 'string' ? (
+              <img
+                class="transition-[scale] duration-500 group-hover:scale-[1.025]"
+                src={service.image}
+                alt={service.alt}
+              />
+            ) : (
+              <Image
+                class="transition-[scale] duration-500 group-hover:scale-[1.025]"
+                src={service.image!}
+                alt={service.alt}
+                widths={[700, 1100]}
+                sizes="(min-width: 801px) 40vw, 100vw"
+              />
             )}
             {service.extra === 'web' && (
               <div class="absolute inset-[10%] flex flex-col justify-between bg-[#111d] p-[8%] text-paper">
