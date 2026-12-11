@@ -1,0 +1,71 @@
+---
+// V5 "Full frame": opens on one photograph at near full screen, then lays the rest
+// out in justified rows. Every photo keeps its true proportions and every row
+// fills the width exactly, like a printed photo book.
+import { Image } from 'astro:assets';
+import GalleryShell from '../../components/gallery/GalleryShell.astro';
+import { orderedPhotos } from '../../data/gallery';
+
+const cover = orderedPhotos[0];
+const ROW = 300; // target row height in px; rows stretch a little to fill the width
+---
+
+<GalleryShell variant={5}>
+  <section slot="intro" class="px-[5%] pt-[76px] pb-12 md:pt-[88px] md:pb-16">
+    <div class="relative h-[calc(100svh-110px)] max-h-[860px] min-h-[480px] overflow-hidden bg-light">
+      <Image src={cover.image} alt={cover.alt} widths={[800, 1400, 2000, 2400]} sizes="90vw" loading="eager" fetchpriority="high" class="cover-zoom" />
+      <div class="absolute inset-0 bg-[linear-gradient(to_top,rgb(17_17_17/.72),rgb(17_17_17/.1)_45%,transparent_70%)]"></div>
+      <div class="absolute inset-x-0 bottom-0 grid gap-6 p-6 text-paper md:grid-cols-[1fr_auto] md:items-end md:p-12">
+        <h1 data-split class="font-display text-[clamp(48px,7.6vw,128px)] leading-[.92] font-bold tracking-[-.075em] uppercase">
+          Every space,<br /><span class="font-normal text-platinum">in full.</span>
+        </h1>
+        <p data-reveal class="max-w-[32ch] leading-[1.6] text-platinum">
+          {orderedPhotos.length} photographs of homes, pools and interiors, shot for listings and design projects.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="px-[5%] py-10 md:py-14" aria-label="Photographs">
+    <ul id="gallery-grid" class="flex flex-wrap gap-2.5 after:grow-[1000] after:content-['']">
+      {
+        orderedPhotos.map((photo, i) => {
+          const ratio = photo.image.width / photo.image.height;
+          return (
+            <li data-category={photo.category} data-reveal style={`flex: ${ratio} 1 ${Math.round(ratio * ROW)}px; max-width: 100%`}>
+              <button
+                type="button"
+                data-photo
+                class="group block w-full cursor-zoom-in overflow-hidden bg-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                style={`aspect-ratio: ${ratio}`}
+                aria-label={`Open photograph: ${photo.alt}`}
+              >
+                <Image
+                  src={photo.image}
+                  alt={photo.alt}
+                  widths={[480, 800, 1200]}
+                  sizes="(min-width: 801px) 35vw, 90vw"
+                  loading={i < 6 ? 'eager' : 'lazy'}
+                  class="transition-[scale,filter] duration-[1.1s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03] group-hover:brightness-95"
+                />
+              </button>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+</GalleryShell>
+
+<style is:global>
+  /* The cover settles from a slight zoom on load. */
+  @media (prefers-reduced-motion: no-preference) {
+    .cover-zoom {
+      animation: cover-settle 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  }
+  @keyframes cover-settle {
+    from { scale: 1.08; }
+    to { scale: 1; }
+  }
+</style>

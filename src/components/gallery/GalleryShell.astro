@@ -1,0 +1,232 @@
+---
+// Shared frame for the gallery layout variants: header, filter bar, lightbox,
+// reveal-on-scroll and the variant switcher. Each variant only supplies its intro
+// and the photo layout (slot), inside an element with id="gallery-grid".
+//
+// Contract for the slot:
+// - every filterable element carries data-category (a photo, or a whole row);
+// - every clickable photo is a <button data-photo> wrapping its <img>;
+// - elements with data-reveal fade up the first time they scroll into view.
+import Layout from '../../layouts/Layout.astro';
+import Header from '../Header.astro';
+import Footer from '../Footer.astro';
+import { categories, orderedPhotos } from '../../data/gallery';
+
+interface Props {
+  variant: number;
+  dark?: boolean;
+}
+const { variant, dark = false } = Astro.props;
+
+const counts = Object.fromEntries(categories.map((c) => [c.id, orderedPhotos.filter((p) => p.category === c.id).length]));
+const filters = [
+  { id: 'all', label: 'All', count: orderedPhotos.length },
+  ...categories.map((c) => ({ id: c.id, label: c.label, count: counts[c.id] })),
+];
+const variants = [1, 2, 3, 4, 5];
+---
+
+<Layout title={`Gallery V${variant} | OFFSET`} description="Property photography by OFFSET: pools, living spaces, bedrooms, architecture and details.">
+  <div class:list={['min-h-dvh', dark ? 'bg-ink text-paper' : 'bg-paper text-ink']}>
+    <Header dark={dark} />
+    <main id="top">
+      <slot name="intro" />
+
+      <div
+        class:list={[
+          'gallery-filters sticky top-0 z-40 px-[5%] backdrop-blur-md transition-[top] duration-300',
+          dark ? 'border-y border-white/10 bg-ink/85' : 'border-y border-light bg-paper/90',
+        ]}
+      >
+        <div class="relative flex gap-6 overflow-x-auto py-4 text-[13px] whitespace-nowrap" role="toolbar" aria-label="Filter photographs">
+          {
+            filters.map((f, i) => (
+              <button
+                type="button"
+                data-filter={f.id}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                class:list={[
+                  'flex items-baseline gap-1.5 pb-1 font-semibold transition-colors duration-500',
+                  dark
+                    ? 'text-silver hover:text-paper aria-pressed:text-paper'
+                    : 'text-graphite hover:text-ink aria-pressed:text-ink',
+                ]}
+              >
+                {f.label}
+                <span class="text-[10px] font-bold tracking-[.1em]">{f.count}</span>
+              </button>
+            ))
+          }
+          <span data-marker aria-hidden="true" class:list={['filter-marker pointer-events-none absolute top-0 left-0 h-px w-0', dark ? 'bg-paper' : 'bg-ink']}></span>
+        </div>
+      </div>
+
+      <slot />
+    </main>
+    <div class:list={[dark && '[&_img]:invert']}>
+      <Footer />
+    </div>
+  </div>
+
+  <nav
+    class="fixed right-4 bottom-4 z-50 flex items-center gap-1 bg-ink/90 p-1 text-[11px] font-bold text-paper backdrop-blur-md"
+    aria-label="Gallery variants"
+  >
+    {
+      variants.map((v) => (
+        <a
+          href={`/gallery/v${v}`}
+          aria-current={v === variant ? 'page' : undefined}
+          class="px-2.5 py-1.5 text-silver hover:text-paper aria-[current=page]:bg-paper aria-[current=page]:text-ink"
+        >
+          V{v}
+        </a>
+      ))
+    }
+  </nav>
+
+  <dialog id="lightbox" class="m-0 h-dvh max-h-none w-screen max-w-none bg-ink/95 p-0 text-paper backdrop:bg-ink/80" aria-label="Photograph viewer">
+    <div class="flex h-full flex-col">
+      <div class="flex items-center justify-between px-[5%] py-4 text-[12px] font-semibold">
+        <span id="lb-count" class="tracking-[.14em] text-silver"></span>
+        <button type="button" id="lb-close" class="border-b border-paper/40 pb-0.5 hover:border-paper">Close</button>
+      </div>
+      <div class="relative flex min-h-0 flex-1 items-center justify-center px-[5%] pb-8">
+        <img id="lb-img" alt="" class="h-auto! max-h-full w-auto! max-w-full object-contain!" />
+        <button type="button" id="lb-prev" aria-label="Previous photograph" class="absolute top-0 left-0 h-full w-1/4 cursor-w-resize"></button>
+        <button type="button" id="lb-next" aria-label="Next photograph" class="absolute top-0 right-0 h-full w-1/4 cursor-e-resize"></button>
+      </div>
+    </div>
+  </dialog>
+</Layout>
+
+<style is:global>
+  /* Keep the filter bar just under the fixed header while the header is showing. */
+  body:has(#site-header:not([data-hidden])) .gallery-filters { top: 52px; }
+  @media (min-width: 801px) {
+    body:has(#site-header:not([data-hidden])) .gallery-filters { top: 56px; }
+  }
+
+  /* Gallery-only motion. Reveals and headline splits come from Motion.astro. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Filter change: the grid dims out, re-lays, then photos come back in sequence. */
+    #gallery-grid {
+      transition: opacity 0.32s ease;
+    }
+    #gallery-grid[data-switching] {
+      opacity: 0;
+    }
+
+    /* Viewer: the backdrop fades, the photo settles from a touch smaller. */
+    #lightbox[open] {
+      animation: lb-fade 0.45s ease-out;
+    }
+    #lightbox::backdrop {
+      animation: lb-fade 0.45s ease-out;
+    }
+    #lb-img {
+      transition:
+        opacity 0.6s var(--ease-out-soft),
+        scale 0.9s var(--ease-out-soft);
+    }
+    #lb-img[data-loading] {
+      opacity: 0;
+      scale: 0.97;
+      transition-duration: 0.15s;
+    }
+  }
+
+  @keyframes lb-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Active filter marker: one line that slides between labels. */
+  .filter-marker {
+    transition:
+      translate 0.6s var(--ease-out-soft),
+      width 0.6s var(--ease-out-soft);
+  }
+</style>
+
+<script>
+  const grid = document.getElementById('gallery-grid')!;
+  const items = [...grid.querySelectorAll<HTMLElement>('[data-category]')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Filter marker: one line that slides under the active label.
+  const marker = document.querySelector<HTMLElement>('[data-marker]');
+  const moveMarker = (btn: HTMLElement) => {
+    if (!marker) return;
+    marker.style.width = `${btn.offsetWidth}px`;
+    marker.style.top = `${btn.offsetTop + btn.offsetHeight}px`;
+    marker.style.translate = `${btn.offsetLeft}px 0`;
+  };
+  const pressed = () => buttons.find((b) => b.getAttribute('aria-pressed') === 'true')!;
+  moveMarker(pressed());
+  window.addEventListener('resize', () => moveMarker(pressed()));
+  document.fonts?.ready.then(() => moveMarker(pressed()));
+
+  // Filters: dim the grid, swap the photos, then bring the new set back in sequence.
+  const applyFilter = (id: string | undefined) => {
+    items.forEach((el) => (el.hidden = id !== 'all' && el.dataset.category !== id));
+    const top = grid.getBoundingClientRect().top + window.scrollY - 140;
+    if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
+    const revealables = items
+      .filter((el) => !el.hidden)
+      .flatMap((el) => (el.matches('[data-reveal]') ? [el] : [...el.querySelectorAll<HTMLElement>('[data-reveal]')]));
+    (window as unknown as { offsetMotion?: { replay(els: HTMLElement[]): void } }).offsetMotion?.replay(revealables);
+  };
+
+  for (const btn of buttons) {
+    btn.addEventListener('click', () => {
+      if (btn.getAttribute('aria-pressed') === 'true') return;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      moveMarker(btn);
+      if (reduce) return applyFilter(btn.dataset.filter);
+      grid.setAttribute('data-switching', '');
+      window.setTimeout(() => {
+        applyFilter(btn.dataset.filter);
+        grid.removeAttribute('data-switching');
+      }, 320);
+    });
+  }
+
+  // Lightbox: opens on the clicked photo and steps through the photos currently shown.
+  const dialog = document.getElementById('lightbox') as HTMLDialogElement;
+  const img = document.getElementById('lb-img') as HTMLImageElement;
+  const count = document.getElementById('lb-count')!;
+  let visible: HTMLImageElement[] = [];
+  let current = 0;
+
+  const show = (i: number) => {
+    current = (i + visible.length) % visible.length;
+    const source = visible[current];
+    const largest = source.srcset.split(',').pop()?.trim().split(' ')[0];
+    img.setAttribute('data-loading', '');
+    img.src = largest || source.currentSrc || source.src;
+    img.alt = source.alt;
+    if (img.complete) requestAnimationFrame(() => img.removeAttribute('data-loading'));
+    count.textContent = `${String(current + 1).padStart(2, '0')} / ${String(visible.length).padStart(2, '0')}`;
+  };
+
+  img.addEventListener('load', () => requestAnimationFrame(() => img.removeAttribute('data-loading')));
+
+  grid.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-photo]');
+    if (!btn) return;
+    visible = items.filter((el) => !el.hidden).flatMap((el) => [...el.querySelectorAll<HTMLImageElement>('button[data-photo] img')]);
+    show(visible.indexOf(btn.querySelector('img')!));
+    dialog.showModal();
+  });
+
+  document.getElementById('lb-prev')!.addEventListener('click', () => show(current - 1));
+  document.getElementById('lb-next')!.addEventListener('click', () => show(current + 1));
+  document.getElementById('lb-close')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(current - 1);
+    if (e.key === 'ArrowRight') show(current + 1);
+  });
+</script>

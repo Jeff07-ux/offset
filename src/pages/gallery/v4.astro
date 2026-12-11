@@ -1,0 +1,46 @@
+---
+// V4 "Contact sheet": a dense, even index in monochrome. Hovering a frame brings
+// it into colour and quietly dims the rest, so one space at a time takes the room.
+import { Image } from 'astro:assets';
+import GalleryShell from '../../components/gallery/GalleryShell.astro';
+import { orderedPhotos } from '../../data/gallery';
+---
+
+<GalleryShell variant={4}>
+  <section slot="intro" class="px-[5%] pt-32 pb-12 md:pt-40 md:pb-16">
+    <div class="grid items-end gap-8 md:grid-cols-[1fr_auto]">
+      <h1 data-split class="font-display text-[clamp(52px,7.4vw,124px)] leading-[.95] font-bold tracking-[-.07em] uppercase">
+        The index
+      </h1>
+      <p data-reveal class="max-w-[34ch] leading-[1.65] text-graphite md:text-right">
+        {orderedPhotos.length} frames, shown in black and white. Point at one to see it in colour.
+      </p>
+    </div>
+  </section>
+
+  <section class="px-[5%] py-10 md:py-14" aria-label="Photographs">
+    <ul id="gallery-grid" class="group/grid grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-6">
+      {
+        orderedPhotos.map((photo, i) => (
+          <li data-category={photo.category} data-reveal class="transition-opacity duration-500 group-hover/grid:opacity-45 hover:opacity-100!">
+            <button
+              type="button"
+              data-photo
+              class="group block aspect-[4/5] w-full cursor-zoom-in overflow-hidden bg-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              aria-label={`Open photograph: ${photo.alt}`}
+            >
+              <Image
+                src={photo.image}
+                alt={photo.alt}
+                widths={[360, 600, 900]}
+                sizes="(min-width: 1536px) 15vw, (min-width: 1024px) 18vw, (min-width: 640px) 30vw, 46vw"
+                loading={i < 10 ? 'eager' : 'lazy'}
+                class="grayscale transition-[filter,scale] duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04] group-hover:grayscale-0 group-focus-visible:grayscale-0"
+              />
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</GalleryShell>

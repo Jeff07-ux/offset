@@ -29,10 +29,10 @@ const projects = [
 
   <div class="mt-6 mb-6 block md:flex md:items-end md:justify-between">
     <div>
-      <p class="text-[11px] font-bold tracking-[.14em] text-steel">A selection of possibilities</p>
+      <p data-reveal class="text-[11px] font-bold tracking-[.14em] text-steel">A selection of possibilities</p>
       <SectionTitle data-parallax="text" data-speed="0.04">Work with<br /><em>intention.</em></SectionTitle>
     </div>
-    <p class="mt-5 max-w-[280px] leading-[1.6] text-graphite md:mt-0">
+    <p data-reveal class="mt-5 max-w-[280px] leading-[1.6] text-graphite md:mt-0">
       Distinctive digital experiences for spaces, places and the people behind them.
     </p>
   </div>
@@ -42,6 +42,7 @@ const projects = [
       projects.map((project, i) => (
         <article class:list={['min-w-0', i === 0 && 'md:row-span-2']}>
           <div
+            data-reveal
             data-parallax="image"
             class:list={[
               'group relative h-[340px] overflow-hidden bg-light',
@@ -54,7 +55,7 @@ const projects = [
               alt={project.alt}
             />
           </div>
-          <div class="pt-[17px]">
+          <div data-reveal class="pt-[17px]">
             <h3 class="font-display text-2xl leading-[normal] font-semibold">{project.title}</h3>
             <p class="mt-2.5 text-[10px] tracking-[.1em] text-steel">{project.tags}</p>
           </div>
@@ -63,7 +64,7 @@ const projects = [
     }
   </div>
 
-  <p class="mt-6 text-[10px] text-steel">
+  <p data-reveal class="mt-6 text-[10px] text-steel">
     Imagery and project titles are illustrative stand-ins for the design concepts.
   </p>
 </section>

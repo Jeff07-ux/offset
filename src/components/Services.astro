@@ -40,9 +40,9 @@ const services = [
 ---
 
 <section id="services" class="block w-full bg-white px-[5%] py-10 md:py-12">
-  <div class="block border-t border-light pt-8 md:flex md:flex-wrap md:items-end md:justify-between md:gap-[15px]">
+  <div data-reveal-line class="relative block pt-8 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-light md:flex md:flex-wrap md:items-end md:justify-between md:gap-[15px]">
     <SectionTitle class="m-0!" data-parallax="text" data-speed="0.04">Three ways to<br /><em>show your space.</em></SectionTitle>
-    <p class="mt-5 max-w-[300px] leading-[1.6] text-graphite md:mt-0">
+    <p data-reveal class="mt-5 max-w-[300px] leading-[1.6] text-graphite md:mt-0">
       Photography, film and websites made to bring properties to life.
     </p>
   </div>
@@ -50,8 +50,8 @@ const services = [
   <div class="grid grid-cols-1 pt-5">
     {
       services.map((service) => (
-        <article class="group relative flex flex-col items-stretch py-6 before:absolute before:top-0 before:left-1/2 before:h-px before:w-[40%] before:-translate-x-1/2 before:bg-steel md:grid md:grid-cols-[40%_1fr] md:items-center md:gap-[5%]">
-          <div data-parallax="image" class="relative h-[310px] w-full overflow-hidden bg-graphite md:h-[270px]">
+        <article data-reveal-line data-reveal-hover class="group relative flex flex-col items-stretch py-6 before:absolute before:top-0 before:left-1/2 before:h-px before:w-[40%] before:-translate-x-1/2 before:bg-steel md:grid md:grid-cols-[40%_1fr] md:items-center md:gap-[5%]">
+          <div data-reveal data-parallax="image" class="relative h-[310px] w-full overflow-hidden bg-graphite md:h-[270px]">
             <img
               class="transition-[scale] duration-500 group-hover:scale-[1.025]"
               src={service.image}
@@ -79,7 +79,7 @@ const services = [
             )}
           </div>
 
-          <div class="py-5 md:py-0">
+          <div data-reveal class="py-5 md:py-0">
             <span class="text-[10px] tracking-[.14em] text-steel">{service.number}</span>
             <h3 class="my-4 font-display text-[clamp(36px,5vw,70px)] leading-[1.1] font-semibold tracking-[-.05em]">
               {service.title}

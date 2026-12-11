@@ -1,0 +1,55 @@
+---
+// V1 "Noir salon": dark room, cinematic bento rhythm. One large frame anchors each
+// run of seven, the rest tile around it like prints hung salon-style.
+import { Image } from 'astro:assets';
+import GalleryShell from '../../components/gallery/GalleryShell.astro';
+import { orderedPhotos } from '../../data/gallery';
+
+// Spans repeat every seven photos: big anchor, two stacked, three across, one wide.
+const pattern = [
+  'md:col-span-8 md:row-span-2',
+  'md:col-span-4',
+  'md:col-span-4',
+  'md:col-span-4',
+  'md:col-span-4',
+  'md:col-span-4',
+  'md:col-span-12 md:row-span-2',
+];
+---
+
+<GalleryShell variant={1} dark>
+  <section slot="intro" class="px-[5%] pt-32 pb-14 md:pt-40 md:pb-20">
+    <h1 data-split class="font-display text-[clamp(56px,9vw,148px)] leading-[.92] font-bold tracking-[-.075em] uppercase">
+      The collection
+    </h1>
+    <p data-reveal class="mt-8 max-w-[46ch] text-[17px] leading-[1.6] text-silver">
+      Villas, riads and apartments across Marrakech, photographed for the people who sell, rent and live in them.
+    </p>
+  </section>
+
+  <section class="px-[5%] py-10 md:py-16" aria-label="Photographs">
+    <ul id="gallery-grid" class="grid grid-flow-dense grid-cols-1 gap-3 md:auto-rows-[clamp(220px,22vw,360px)] md:grid-cols-12 md:gap-4">
+      {
+        orderedPhotos.map((photo, i) => (
+          <li data-category={photo.category} data-reveal class:list={['h-[62vw] md:h-auto', pattern[i % pattern.length]]}>
+            <button
+              type="button"
+              data-photo
+              class="group relative block size-full cursor-zoom-in overflow-hidden bg-graphite focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+              aria-label={`Open photograph: ${photo.alt}`}
+            >
+              <Image
+                src={photo.image}
+                alt={photo.alt}
+                widths={[600, 1000, 1600]}
+                sizes={i % 7 === 6 ? '90vw' : i % 7 === 0 ? '60vw' : '(min-width: 801px) 30vw, 90vw'}
+                loading={i < 4 ? 'eager' : 'lazy'}
+                class="brightness-[.88] transition-[scale,filter] duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04] group-hover:brightness-100"
+              />
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</GalleryShell>

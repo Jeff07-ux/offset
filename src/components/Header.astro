@@ -1,6 +1,12 @@
 ---
 import Logo from './Logo.astro';
 
+interface Props {
+  /** Light text for pages with a dark background. */
+  dark?: boolean;
+}
+const { dark = false } = Astro.props;
+
 const links = [
   { href: '/#about', label: 'Studio' },
   { href: '/#work', label: 'Work' },
@@ -11,7 +17,10 @@ const links = [
 
 <header
   id="site-header"
-  class="fixed inset-x-0 top-0 z-50 flex h-[60px] items-center justify-between px-[5%] transition-[height,background-color,box-shadow,translate] duration-300 data-hidden:-translate-y-full data-scrolled:bg-paper/90 data-scrolled:shadow-[0_1px_0_var(--color-light)] data-scrolled:backdrop-blur-md data-scrolled:h-[52px] md:h-[72px] md:data-scrolled:h-[56px]"
+  class:list={[
+    "fixed inset-x-0 top-0 z-50 flex h-[60px] items-center justify-between px-[5%] transition-[height,background-color,box-shadow,translate] duration-300 data-hidden:-translate-y-full data-scrolled:bg-paper/90 data-scrolled:shadow-[0_1px_0_var(--color-light)] data-scrolled:backdrop-blur-md data-scrolled:h-[52px] md:h-[72px] md:data-scrolled:h-[56px]",
+    dark && "text-paper [&_img]:invert data-scrolled:bg-ink/90! data-scrolled:shadow-[0_1px_0_rgb(255_255_255/.08)]!",
+  ]}
 >
   <Logo />
   <nav class="hidden gap-8 text-[12px] font-semibold md:flex">

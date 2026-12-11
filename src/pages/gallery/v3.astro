@@ -1,0 +1,77 @@
+---
+// V3 "Room by room": one horizontal reel per category, like walking a property.
+// Photos keep their true proportions at a shared height; the reel scrolls sideways
+// with snap points, and the arrow buttons step it one frame at a time.
+import { Image } from 'astro:assets';
+import GalleryShell from '../../components/gallery/GalleryShell.astro';
+import { categories, photos } from '../../data/gallery';
+
+const rows = categories.map((c) => ({ ...c, photos: photos.filter((p) => p.category === c.id) }));
+---
+
+<GalleryShell variant={3}>
+  <section slot="intro" class="px-[5%] pt-32 pb-14 md:pt-40 md:pb-20">
+    <h1 data-split class="max-w-[14ch] font-display text-[clamp(52px,7.4vw,124px)] leading-[.95] font-bold tracking-[-.07em] uppercase">
+      Room by <span class="font-normal text-steel">room.</span>
+    </h1>
+    <p data-reveal class="mt-8 max-w-[44ch] leading-[1.65] text-graphite">
+      Walk through the work the way a buyer walks through a home: the pool, the living spaces, the bedrooms, the details.
+    </p>
+  </section>
+
+  <div id="gallery-grid" class="pb-20 md:pb-28">
+    {
+      rows.map((row, r) => (
+        <section data-category={row.id} class="border-b border-light py-12 md:py-16" aria-labelledby={`row-${row.id}`}>
+          <div class="mb-8 flex items-end justify-between gap-6 px-[5%]">
+            <h2 data-reveal id={`row-${row.id}`} class="font-display text-[clamp(30px,3.6vw,56px)] leading-none font-bold tracking-[-.05em] uppercase">
+              {row.label}
+              <span class="ml-3 align-top text-[13px] font-semibold tracking-normal text-steel">{row.photos.length}</span>
+            </h2>
+            <div class="hidden gap-2 md:flex">
+              <button type="button" data-step="-1" aria-label={`Scroll ${row.label} back`} class="grid size-11 place-items-center border border-light text-[18px] transition-colors hover:border-ink">
+                ←
+              </button>
+              <button type="button" data-step="1" aria-label={`Scroll ${row.label} forward`} class="grid size-11 place-items-center border border-light text-[18px] transition-colors hover:border-ink">
+                →
+              </button>
+            </div>
+          </div>
+          <ul data-reel class="flex snap-x snap-mandatory scroll-px-[5vw] gap-3 overflow-x-auto px-[5vw] pb-2 [scrollbar-width:none] md:gap-4 [&::-webkit-scrollbar]:hidden">
+            {row.photos.map((photo, i) => (
+              <li data-reveal class="shrink-0 snap-start">
+                <button
+                  type="button"
+                  data-photo
+                  class="group block h-[52vh] max-h-[620px] min-h-[300px] cursor-zoom-in overflow-hidden bg-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  style={`aspect-ratio: ${photo.image.width} / ${photo.image.height}`}
+                  aria-label={`Open photograph: ${photo.alt}`}
+                >
+                  <Image
+                    src={photo.image}
+                    alt={photo.alt}
+                    widths={[600, 1000, 1400]}
+                    sizes="(min-width: 801px) 50vw, 85vw"
+                    loading={r === 0 && i < 3 ? 'eager' : 'lazy'}
+                    class="transition-[scale] duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]"
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</GalleryShell>
+
+<script>
+  // Arrow buttons move their reel by roughly one frame.
+  document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const reel = btn.closest('section')!.querySelector<HTMLElement>('[data-reel]')!;
+      const step = Number(btn.dataset.step) * reel.clientWidth * 0.6;
+      reel.scrollBy({ left: step, behavior: 'smooth' });
+    });
+  });
+</script>

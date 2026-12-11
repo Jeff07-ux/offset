@@ -2,7 +2,8 @@
 /**
  * Scroll-linked shared-element transition.
  * The hero image ([data-flight-from]) lifts off and travels with the scroll,
- * reshaping as it goes, until it lands in the studio slot ([data-flight-to]).
+ * shrinking as it goes down the right-hand side, until it rests in the small studio frame
+ * ([data-flight-to]) beside the text. The studio film plays in the large frame below.
  * A single absolutely positioned copy does the travelling; both originals are hidden
  * while it is active. Reduced-motion users get the static layout.
  */
@@ -17,6 +18,7 @@
     const source = from.querySelector('img');
     const flyer = document.createElement('div');
     flyer.setAttribute('aria-hidden', 'true');
+    flyer.setAttribute('data-flyer', '');
     flyer.className = 'pointer-events-none absolute top-0 left-0 z-10 overflow-hidden will-change-transform';
     if (source) {
       const img = source.cloneNode() as HTMLImageElement;
@@ -48,31 +50,15 @@
       start = docBox(from);
       end = docBox(to);
       startScroll = 0;
-      // Land when the studio slot sits centred in the viewport (or as close as the page allows).
+      // Land when the studio frame sits centred in the viewport (or as close as the page allows).
       endScroll = Math.max(1, end.y - Math.max(0, (window.innerHeight - end.h) / 2));
       render();
     };
 
-    // Waypoint between the two slots: a small frame, right-aligned with the studio slot and
-    // resting just above it. The text column sits on the left, so the image travels down the
-    // right-hand side at a small size and only grows to full width once it is below the text.
-    const waypoint = (): Box => {
-      const w = Math.min(end.w * (window.innerWidth >= 801 ? 0.3 : 0.4), start.w);
-      const h = w * 0.66;
-      return { x: end.x + end.w - w, y: end.y - h - 24, w, h };
-    };
-    const SPLIT = 0.72; // share of the scroll spent travelling small, before the landing grow
-    const mix = (a: Box, b: Box, t: number): Box => ({
-      x: lerp(a.x, b.x, t),
-      y: lerp(a.y, b.y, t),
-      w: lerp(a.w, b.w, t),
-      h: lerp(a.h, b.h, t),
-    });
-
     const render = () => {
       const p = Math.min(1, Math.max(0, (window.scrollY - startScroll) / (endScroll - startScroll)));
-      const mid = waypoint();
-      const box = p < SPLIT ? mix(start, mid, ease(p / SPLIT)) : mix(mid, end, ease((p - SPLIT) / (1 - SPLIT)));
+      const t = ease(p);
+      const box = { x: lerp(start.x, end.x, t), y: lerp(start.y, end.y, t), w: lerp(start.w, end.w, t), h: lerp(start.h, end.h, t) };
       flyer.style.width = `${box.w}px`;
       flyer.style.height = `${box.h}px`;
       flyer.style.transform = `translate3d(${box.x}px, ${box.y}px, 0)`;
