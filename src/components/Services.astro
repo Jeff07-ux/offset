@@ -41,14 +41,13 @@ const count = String(services.length).padStart(2, '0');
 ---
 
 <!--
-  Services. The panel pins for one screen per service (counter-scroll): as the
+  Services. On desktop the panel pins for one screen per service (counter-scroll): as the
   page scrolls, the text column travels up while the media column travels down. Everything
   is tied directly to the scroll position: no snapping, no wheel interception, so the page
   always scrolls naturally and can be entered or left at any speed.
   Within that movement each service's lines settle in a soft stagger, and each photo
   settles from a slight zoom with a small parallax drift.
-  The same runs on phones (photo above, text below). Reduced motion and no JavaScript:
-  the services stack in normal flow, each with
+  Phones, reduced motion and no JavaScript: the services stack in normal flow, each with
   its photo (revealed by the site-wide CSS motion). All text stays in the page; text is
   only ever moved, never hidden.
 -->
@@ -165,7 +164,7 @@ const count = String(services.length).padStart(2, '0');
     border-top: 1px solid var(--color-light);
   }
 
-  /* Pinned counter-scroll (motion allowed), enabled by the script below.
+  /* Pinned counter-scroll (desktop, motion allowed), enabled by the script below.
      Only the sticky panel pins; nothing above it is transformed. */
   .counter[data-ready] {
     height: calc(var(--n) * 100svh);
@@ -176,61 +175,19 @@ const count = String(services.length).padStart(2, '0');
     height: 100svh;
     overflow: hidden;
     display: flex;
-    flex-direction: column-reverse; /* phones: photo on top, text below */
+    flex-direction: row;
   }
   .counter[data-ready] .counter-text,
   .counter[data-ready] .counter-media {
     display: block;
     overflow: hidden;
+    height: 100%;
   }
   .counter[data-ready] .counter-text {
-    height: 50%;
+    width: 45%;
   }
   .counter[data-ready] .counter-media {
-    height: 50%;
-  }
-  /* Phones: tighter text so each service fits its half of the screen. */
-  @media (max-width: 800px) {
-    .counter[data-ready] .counter-text {
-      height: 55%;
-    }
-    .counter[data-ready] .counter-media {
-      height: 45%;
-    }
-    .counter[data-ready] .counter-slide {
-      padding-top: 20px;
-      padding-bottom: 56px;
-    }
-    .counter[data-ready] .counter-slide h3 {
-      margin-block: 8px 10px;
-      font-size: clamp(34px, 10vw, 48px);
-    }
-    .counter[data-ready] .counter-slide p {
-      font-size: 14px;
-      line-height: 1.5;
-    }
-    .counter[data-ready] .counter-slide ul,
-    .counter[data-ready] .counter-slide a {
-      margin-top: 14px;
-    }
-    .counter[data-ready] .counter-ui {
-      bottom: 18px;
-    }
-  }
-  @media (min-width: 801px) {
-    .counter[data-ready] .counter-panel {
-      flex-direction: row;
-    }
-    .counter[data-ready] .counter-text,
-    .counter[data-ready] .counter-media {
-      height: 100%;
-    }
-    .counter[data-ready] .counter-text {
-      width: 45%;
-    }
-    .counter[data-ready] .counter-media {
-      width: 55%;
-    }
+    width: 55%;
   }
   .counter[data-ready] .counter-track {
     height: 100%;
@@ -254,6 +211,7 @@ const count = String(services.length).padStart(2, '0');
 <script>
   const root = document.querySelector<HTMLElement>('[data-counter]');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const desktop = window.matchMedia('(min-width: 801px)');
 
   if (root) {
     const text = root.querySelector<HTMLElement>('[data-counter-track="text"]')!;
@@ -344,9 +302,9 @@ const count = String(services.length).padStart(2, '0');
       }),
     );
 
-    // Pinned whenever motion is allowed (phones too); otherwise the stacked layout.
+    // Pinned only on desktop with motion allowed; otherwise the stacked layout.
     const setMode = () => {
-      const want = !reduce.matches;
+      const want = desktop.matches && !reduce.matches;
       if (want === pinned) return;
       pinned = want;
       root.toggleAttribute('data-ready', pinned);
@@ -364,6 +322,7 @@ const count = String(services.length).padStart(2, '0');
       new IntersectionObserver(([e]) => (e.isIntersecting && !pinned ? inlineFilm.play().catch(() => {}) : inlineFilm.pause())).observe(inlineFilm);
     }
 
+    desktop.addEventListener('change', setMode);
     reduce.addEventListener('change', setMode);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('load', measure);
