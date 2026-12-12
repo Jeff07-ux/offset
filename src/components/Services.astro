@@ -41,10 +41,15 @@ const count = String(services.length).padStart(2, '0');
 ---
 
 <!--
-  Counter-scroll services. The panel pins for one screen per service: the text column
-  travels up while the media column travels down, and each scroll gesture snaps to the
-  next service. Without JavaScript, or with reduced motion, the services simply stack.
-  All text stays in the page for search engines; only transforms move it.
+  Services. On desktop the panel pins for one screen per service (counter-scroll): as the
+  page scrolls, the text column travels up while the media column travels down. Everything
+  is tied directly to the scroll position: no snapping, no wheel interception, so the page
+  always scrolls naturally and can be entered or left at any speed.
+  Within that movement each service's lines settle in a soft stagger, and each photo
+  settles from a slight zoom with a small parallax drift.
+  Phones, reduced motion and no JavaScript: the services stack in normal flow, each with
+  its photo (revealed by the site-wide CSS motion). All text stays in the page; text is
+  only ever moved, never hidden.
 -->
 <section id="services" class="block w-full bg-white">
   <div class="px-[5%] pt-10 md:pt-12">
@@ -64,11 +69,31 @@ const count = String(services.length).padStart(2, '0');
           {
             services.map((service, i) => (
               <article class="counter-slide flex flex-col justify-center py-10 pr-[5vw] pl-[5vw] md:pr-[8%]" aria-label={service.title} data-index={i}>
-                <span class="text-[10px] tracking-[.14em] text-steel">{service.number}</span>
-                <h3 class="my-4 font-display text-[clamp(40px,6vw,96px)] leading-[1.02] font-semibold tracking-[-.05em]">{service.title}</h3>
-                <p class="max-w-[380px] text-[15px] leading-[1.55] text-graphite">{service.text}</p>
-                <SubServices items={service.subs} label={`${service.title} services`} />
-                <a class="mt-6 inline-flex w-fit items-center gap-[30px] border-b pb-1.5 text-[12px] font-bold" href={service.link.href}>
+                {/* Stacked layouts only (phones, reduced motion, no JavaScript): the service's photo. */}
+                <div data-reveal data-parallax="image" class="counter-figure relative mb-8 aspect-[4/3] overflow-hidden bg-graphite">
+                  {service.extra === 'reel' ? (
+                    <video
+                      data-inline-film
+                      class="absolute inset-0 size-full object-cover"
+                      src="/media/studio-film.mp4"
+                      poster="/media/studio-film-poster.jpg"
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      aria-label={service.alt}
+                    />
+                  ) : (
+                    <Image class="absolute inset-0 size-full object-cover" src={service.image!} alt={service.alt} widths={[600, 900, 1200]} sizes="100vw" />
+                  )}
+                </div>
+                <span data-stagger class="text-[10px] tracking-[.14em] text-steel">{service.number}</span>
+                <h3 data-stagger class="my-4 font-display text-[clamp(40px,6vw,96px)] leading-[1.02] font-semibold tracking-[-.05em]">{service.title}</h3>
+                <p data-stagger class="max-w-[380px] text-[15px] leading-[1.55] text-graphite">{service.text}</p>
+                <div data-stagger>
+                  <SubServices items={service.subs} label={`${service.title} services`} />
+                </div>
+                <a data-stagger class="mt-6 inline-flex w-fit items-center gap-[30px] border-b pb-1.5 text-[12px] font-bold" href={service.link.href}>
                   {service.link.label} <span aria-hidden="true">↗</span>
                 </a>
               </article>
@@ -85,14 +110,15 @@ const count = String(services.length).padStart(2, '0');
         </div>
       </div>
 
-      <!-- Media column: moves down (stacked in reverse so it travels the other way) -->
+      <!-- Media column (pinned layout only): moves down, so it is stacked in reverse. -->
       <div class="counter-media" aria-hidden="true">
         <div data-counter-track="media" class="counter-track">
           {
-            [...services].reverse().map((service) => (
-              <div class="counter-slide relative overflow-hidden bg-graphite">
+            [...services].reverse().map((service, j) => (
+              <div class="counter-slide relative overflow-hidden bg-graphite" data-service={services.length - 1 - j}>
                 {service.extra === 'reel' ? (
                   <video
+                    data-counter-photo
                     class="absolute inset-0 size-full object-cover"
                     src="/media/studio-film.mp4"
                     poster="/media/studio-film-poster.jpg"
@@ -102,7 +128,7 @@ const count = String(services.length).padStart(2, '0');
                     preload="metadata"
                   />
                 ) : (
-                  <Image src={service.image!} alt="" widths={[800, 1200, 1800]} sizes="(min-width: 801px) 55vw, 100vw" />
+                  <Image data-counter-photo class="absolute inset-0 size-full object-cover" src={service.image!} alt="" widths={[800, 1200, 1800]} sizes="(min-width: 801px) 55vw, 100vw" />
                 )}
                 {service.extra === 'web' && (
                   <div class="absolute inset-[12%] flex flex-col justify-between bg-[#111d] p-[7%] text-paper">
@@ -123,7 +149,7 @@ const count = String(services.length).padStart(2, '0');
 </section>
 
 <style>
-  /* Default (no JavaScript / reduced motion): services stack, each with its photo. */
+  /* Stacked (phones, reduced motion, no JavaScript): services in normal flow with photos. */
   .counter-panel {
     display: grid;
   }
@@ -134,8 +160,12 @@ const count = String(services.length).padStart(2, '0');
   .counter-media {
     display: none;
   }
+  .counter-slide + .counter-slide {
+    border-top: 1px solid var(--color-light);
+  }
 
-  /* Pinned counter-scroll, enabled by the script below. */
+  /* Pinned counter-scroll (desktop, motion allowed), enabled by the script below.
+     Only the sticky panel pins; nothing above it is transformed. */
   .counter[data-ready] {
     height: calc(var(--n) * 100svh);
   }
@@ -145,70 +175,75 @@ const count = String(services.length).padStart(2, '0');
     height: 100svh;
     overflow: hidden;
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: row;
   }
   .counter[data-ready] .counter-text,
   .counter[data-ready] .counter-media {
     display: block;
     overflow: hidden;
+    height: 100%;
   }
   .counter[data-ready] .counter-text {
-    height: 48%;
+    width: 45%;
   }
   .counter[data-ready] .counter-media {
-    height: 52%;
+    width: 55%;
   }
   .counter[data-ready] .counter-track {
     height: 100%;
-    will-change: transform;
   }
   .counter[data-ready] .counter-slide {
     height: 100%;
+    border-top: 0;
+  }
+  .counter[data-ready] .counter-figure {
+    display: none;
   }
   .counter[data-ready] .counter-ui {
     display: flex;
   }
-  @media (min-width: 801px) {
-    .counter[data-ready] .counter-panel {
-      flex-direction: row;
-    }
-    .counter[data-ready] .counter-text {
-      height: 100%;
-      width: 45%;
-    }
-    .counter[data-ready] .counter-media {
-      height: 100%;
-      width: 55%;
-    }
+  /* Photos are held slightly larger so their parallax drift never shows an edge. */
+  .counter[data-ready] [data-counter-photo] {
+    transform-origin: 50% 50%;
   }
 </style>
 
 <script>
-  import type Lenis from 'lenis';
-
   const root = document.querySelector<HTMLElement>('[data-counter]');
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const desktop = window.matchMedia('(min-width: 801px)');
 
-  if (root && !reduce) {
+  if (root) {
     const text = root.querySelector<HTMLElement>('[data-counter-track="text"]')!;
     const media = root.querySelector<HTMLElement>('[data-counter-track="media"]')!;
     const panel = root.querySelector<HTMLElement>('.counter-panel')!;
     const current = root.querySelector<HTMLElement>('[data-counter-current]')!;
     const bar = root.querySelector<HTMLElement>('[data-counter-bar]')!;
     const slides = [...text.children] as HTMLElement[];
-    const video = media.querySelector('video');
+    const lines = slides.map((s) => [...s.querySelectorAll<HTMLElement>('[data-stagger]')]);
+    const mediaSlides = [...media.children] as HTMLElement[];
+    const photos: HTMLElement[] = []; // photo per service, in service order
+    mediaSlides.forEach((m) => (photos[Number(m.dataset.service)] = m.querySelector<HTMLElement>('[data-counter-photo]')!));
+    const film = media.querySelector('video');
     const last = slides.length - 1;
-    const lenis = () => (window as unknown as { lenis?: Lenis }).lenis;
 
-    root.setAttribute('data-ready', '');
+    const LINE = 26; // px: how far the lines of an arriving service trail behind it
+    const LINE_STEP = 9; // px: extra trail per line, for the stagger
+    const ZOOM = 0.08; // photo settles from 1.08 to 1
+    const DRIFT = 26; // px: photo parallax at most
 
+    let pinned = false;
     let start = 0; // scroll position where the panel pins
     let stride = 1; // scroll distance per service (one screen)
     let textH = 1;
     let mediaH = 1;
     let active = -1;
+    let queued = false;
+
+    const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
     const measure = () => {
+      if (!pinned) return;
       start = Math.round(root.getBoundingClientRect().top + window.scrollY);
       stride = panel.offsetHeight;
       textH = text.parentElement!.offsetHeight;
@@ -217,143 +252,81 @@ const count = String(services.length).padStart(2, '0');
     };
 
     const render = () => {
-      const p = Math.min(last, Math.max(0, (window.scrollY - start) / stride));
-      // Text travels up, media travels down: the two columns move in opposite directions.
-      text.style.transform = `translate3d(0, ${-p * textH}px, 0)`;
-      media.style.transform = `translate3d(0, ${-(last - p) * mediaH}px, 0)`;
+      queued = false;
+      if (!pinned) return;
+      const y = window.scrollY;
+      const p = clamp((y - start) / stride, 0, last);
+
+      // Counter-scroll: text up, media down.
+      text.style.transform = `translate3d(0, ${(-p * textH).toFixed(1)}px, 0)`;
+      media.style.transform = `translate3d(0, ${(-(last - p) * mediaH).toFixed(1)}px, 0)`;
       bar.style.scale = `${(p + 1) / slides.length} 1`;
 
+      for (let i = 0; i <= last; i++) {
+        const d = clamp(i - p, -1, 1); // 0 = this service is centred; ±1 = a screen away
+        // Lines trail slightly behind their service, each a little more: a soft stagger
+        // that settles to exactly 0 when the service is centred, in either direction.
+        lines[i].forEach((el, k) => (el.style.transform = d ? `translate3d(0, ${(d * (LINE + k * LINE_STEP)).toFixed(1)}px, 0)` : ''));
+        // The photo settles from a slight zoom and drifts a little against the scroll.
+        const ph = photos[i];
+        if (ph) ph.style.transform = `translate3d(0, ${(-d * DRIFT).toFixed(1)}px, 0) scale(${(1 + ZOOM * Math.abs(d) + 0.03).toFixed(4)})`;
+      }
+
       const i = Math.round(p);
-      if (i !== active) {
-        active = i;
-        current.textContent = String(i + 1).padStart(2, '0');
-        slides.forEach((s, n) => s.toggleAttribute('inert', n !== i));
+      const inView = y > start - stride && y < start + last * stride + stride;
+      const now = inView ? i : -1;
+      if (now !== active) {
+        active = now;
+        current.textContent = String(Math.max(0, i) + 1).padStart(2, '0');
         // The film plays only while its service is on screen.
-        const inView = window.scrollY > start - stride && window.scrollY < start + last * stride + stride;
-        if (video) (i === 1 && inView ? video.play().catch(() => {}) : video.pause());
+        if (film) (now === 1 ? film.play().catch(() => {}) : film.pause());
       }
     };
 
-    /* ---------- Snap: each scroll gesture moves one service, straight away. ---------- */
-    // A new gesture takes over at once, even while the previous move is still easing:
-    // it retargets from the service being travelled to.
-    // Telling a new gesture from trackpad momentum: momentum only decays, so a new swipe
-    // shows up as a pause, a change of direction, or a delta that jumps above the recent ones.
-    // (A time gap alone is not enough: on Windows a fling streams small events for seconds,
-    // and only moving the cursor would end it.)
-    let locked = false;
-    let heading = -1; // service currently being travelled to
-    let lastWheel = 0;
-    let lastDir = 0;
-    const recent: number[] = []; // last few absolute deltas
-    let peak = 0; // largest delta since the last trigger
-    let armed = true; // a jump in delta may start a new gesture only once the last one has decayed
-    let owned = false; // the gesture in progress has already moved a service
-    let movedAt = 0; // when that gesture moved it
-    const point = (i: number) => start + i * stride;
-    const go = (i: number) => {
-      const l = lenis();
-      locked = true;
-      heading = i;
-      const done = () => {
-        locked = false;
-        heading = -1;
-      };
-      if (l) l.scrollTo(point(i), { duration: 0.9, force: true, onComplete: done });
-      else {
-        window.scrollTo({ top: point(i), behavior: 'smooth' });
-        window.setTimeout(done, 700);
+    // One passive scroll listener for the whole section, batched to one update per frame.
+    const onScroll = () => {
+      if (pinned && !queued) {
+        queued = true;
+        requestAnimationFrame(render);
       }
     };
 
-    window.addEventListener(
-      'wheel',
-      (e) => {
-        if (Math.abs(e.deltaY) < 2) return;
-        const y = window.scrollY;
-        const end = point(last);
-        const down = e.deltaY > 0;
-        // Classify the event first: is it the start of a new gesture, or more of the last one?
-        const now = performance.now();
-        const dir = down ? 1 : -1;
-        const size = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1);
-        const avg = recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : 0;
-        const fresh = now - lastWheel > 200 || dir !== lastDir;
-        if (fresh) {
-          peak = 0;
-          armed = true;
-        }
-        peak = Math.max(peak, size);
-        if (!armed && size < peak * 0.45) armed = true; // the swipe has peaked and is fading
-        const newGesture = fresh || (armed && peak > 0 && size > 6 && size > avg * 1.6 && size > peak * 0.6);
-        lastWheel = now;
-        lastDir = dir;
-        recent.push(size);
-        if (recent.length > 4) recent.shift();
-        if (newGesture) owned = false;
-
-        // A new gesture past the first or last service leaves the section at once, even while
-        // the snap to that service is still easing in (otherwise it took a second scroll).
-        if (locked && newGesture && ((down && heading === last) || (!down && heading === 0))) {
-          locked = false;
-          heading = -1;
-          owned = false;
-          return; // Lenis takes this gesture from here
-        }
-
-        const entering = !locked && ((down && y < start - 2 && y > start - stride * 0.6) || (!down && y > end + 2 && y < end + stride * 0.6));
-        const inside = locked || (y >= start - 2 && y <= end + 2);
-        const leaving = !locked && ((down && y >= end - 2) || (!down && y <= start + 2));
-        if (!entering && (!inside || leaving)) {
-          // Momentum from the gesture that just moved a service must not carry the page on,
-          // but only briefly: a long trackpad fling can look like one endless gesture, and
-          // holding on to it made leaving the section take a second scroll.
-          if (owned && now - movedAt < 700) {
-            e.preventDefault();
-            e.stopPropagation();
-          }
-          return;
-        }
-
-        e.preventDefault();
-        e.stopPropagation(); // keep Lenis from also scrolling this gesture
-        if (!newGesture) return;
-        armed = false;
-        peak = size;
-        owned = true;
-        movedAt = now;
-
-        let target: number;
-        if (entering) target = down ? 0 : last;
-        else if (locked && heading >= 0) target = heading + dir;
-        else {
-          const p = (y - start) / stride;
-          target = down ? Math.floor(p + 0.02) + 1 : Math.ceil(p - 0.02) - 1;
-        }
-        target = Math.max(0, Math.min(last, target));
-        if (target !== heading) go(target);
-      },
-      { passive: false, capture: true },
+    // Keyboard: tabbing to a service's link brings that service to the centre.
+    slides.forEach((slide, i) =>
+      slide.addEventListener('focusin', () => {
+        if (!pinned) return;
+        const l = (window as unknown as { lenis?: { scrollTo: (y: number, o?: object) => void } }).lenis;
+        const top = start + i * stride;
+        if (l) l.scrollTo(top, { duration: 0.8 });
+        else window.scrollTo({ top });
+      }),
     );
 
-    // Touch and keyboard: once scrolling settles inside the section, ease to the nearest service.
-    let settle = 0;
-    const onScroll = () => {
-      render();
-      window.clearTimeout(settle);
-      if (locked) return;
-      settle = window.setTimeout(() => {
-        const y = window.scrollY;
-        if (y <= start + 2 || y >= point(last) - 2) return;
-        const target = Math.round((y - start) / stride);
-        if (Math.abs(point(target) - y) > 2) go(target);
-      }, 160);
+    // Pinned only on desktop with motion allowed; otherwise the stacked layout.
+    const setMode = () => {
+      const want = desktop.matches && !reduce.matches;
+      if (want === pinned) return;
+      pinned = want;
+      root.toggleAttribute('data-ready', pinned);
+      if (pinned) measure();
+      else {
+        [text, media, ...lines.flat(), ...photos].forEach((el) => el && (el.style.transform = ''));
+        film?.pause();
+        active = -1;
+      }
     };
 
+    // Stacked layout: the inline film plays only while on screen.
+    const inlineFilm = root.querySelector<HTMLVideoElement>('[data-inline-film]');
+    if (inlineFilm && !reduce.matches) {
+      new IntersectionObserver(([e]) => (e.isIntersecting && !pinned ? inlineFilm.play().catch(() => {}) : inlineFilm.pause())).observe(inlineFilm);
+    }
+
+    desktop.addEventListener('change', setMode);
+    reduce.addEventListener('change', setMode);
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', measure);
     window.addEventListener('load', measure);
     new ResizeObserver(measure).observe(document.body);
-    measure();
+    setMode();
   }
 </script>

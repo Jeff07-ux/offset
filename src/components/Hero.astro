@@ -65,6 +65,7 @@ const cards = await Promise.all(
   /* Extra height is the scroll length of the trip; the inner screen stays pinned. */
   .passage {
     height: 280svh;
+    overflow-x: clip; /* 3D photos must never widen the page on small phones */
   }
   .passage-view {
     perspective: 900px;
