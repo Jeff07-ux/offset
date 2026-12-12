@@ -1,0 +1,241 @@
+---
+/*
+  Spiral: an endless 3D spiral of gallery photographs. It turns on its own, winds with the
+  page scroll, slows under the mouse and can be dragged (mouse only; touch scrolls the page).
+  The card in front grows; cards at the back dim, and the two ends fade and blur.
+
+  axis "y" winds top to bottom (cards turn round a vertical axis);
+  axis "x" winds left to right (cards turn round a horizontal axis).
+  Geometry is in px at design size; the stage scales to fit its box (design box fitW x fitH).
+*/
+import { getImage } from 'astro:assets';
+import { photos } from '../data/gallery';
+
+interface Props {
+  axis?: 'x' | 'y';
+  picks?: number[];
+  step?: number; // degrees between cards
+  pitch?: number; // distance between cards along the axis (px)
+  radius?: number; // spiral radius (px)
+  card?: number; // card width (px)
+  fitW?: number;
+  fitH?: number;
+  maxFit?: number;
+  class?: string;
+}
+
+const {
+  axis = 'y',
+  picks = [16, 63, 13, 30, 58, 38, 74, 22, 27, 42, 8, 47, 3, 69],
+  step = 28,
+  pitch = 96,
+  radius = 540,
+  card = 230,
+  fitW = 1150,
+  fitH = 720,
+  maxFit = 1.3,
+  class: className = '',
+} = Astro.props;
+
+const cards = await Promise.all(
+  picks.map(async (n) => {
+    const photo = photos.find((p) => p.n === n)!;
+    const img = await getImage({ src: photo.image, width: 520, format: 'webp' });
+    return { src: img.src, alt: photo.alt };
+  }),
+);
+
+const half = cards.length / 2;
+const initial = (i: number) => {
+  const p = i - half;
+  return axis === 'y'
+    ? `translate3d(-50%, calc(-50% + ${p * pitch}px), 0) rotateY(${p * step}deg) translateZ(${radius}px)`
+    : `translate3d(calc(-50% + ${p * pitch}px), -50%, 0) rotateX(${-p * step}deg) translateZ(${radius}px)`;
+};
+---
+
+<div
+  data-spiral3d
+  class:list={['spiral3d select-none', !className.includes('absolute') && 'relative', axis === 'y' ? 'touch-pan-y is-y' : 'touch-pan-x is-x', className]}
+  role="group"
+  aria-label="Photographs by OFFSET"
+  data-axis={axis}
+  data-step={step}
+  data-pitch={pitch}
+  data-radius={radius}
+  data-fit-w={fitW}
+  data-fit-h={fitH}
+  data-max-fit={maxFit}
+  style={`--card:${card}px`}
+>
+  <div class="spiral3d-stage">
+    {
+      cards.map((c, i) => (
+        <figure class="spiral3d-card" style={`transform:${initial(i)}`}>
+          <img
+            src={c.src}
+            alt={c.alt}
+            width="520"
+            height="650"
+            draggable="false"
+            loading={Math.abs(i - half) < 4 ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        </figure>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .spiral3d {
+    perspective: 1400px;
+  }
+  /* Soft fade where the spiral runs off its box. */
+  .spiral3d.is-y {
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  }
+  .spiral3d.is-x {
+    mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .spiral3d {
+      cursor: grab;
+    }
+    .spiral3d:active {
+      cursor: grabbing;
+    }
+  }
+  .spiral3d-stage {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    scale: var(--fit, 1);
+  }
+  .spiral3d-card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--card);
+    aspect-ratio: 4 / 5;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--color-light);
+    will-change: transform, opacity;
+  }
+  .spiral3d.is-x .spiral3d-card {
+    aspect-ratio: 5 / 4;
+  }
+  .spiral3d-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-spiral3d]')) {
+    const stage = root.querySelector<HTMLElement>('.spiral3d-stage')!;
+    const cards = [...root.querySelectorAll<HTMLElement>('.spiral3d-card')];
+    const X = root.dataset.axis === 'x';
+    const STEP = Number(root.dataset.step);
+    const PITCH = Number(root.dataset.pitch);
+    const RADIUS = Number(root.dataset.radius);
+    const FIT_W = Number(root.dataset.fitW);
+    const FIT_H = Number(root.dataset.fitH);
+    const MAX_FIT = Number(root.dataset.maxFit);
+    const N = cards.length;
+
+    const AUTO = reduce ? 0 : 0.45; // cards per second, on its own
+    const SCROLL = reduce ? 0 : 0.006; // cards per px of page scroll
+    const DRAG = 1 / PITCH; // cards per px dragged
+
+    let offset = 0; // grows forever, so the spiral never ends
+    let velocity = 0; // speed left by a flick, eases out
+    let hover = false;
+    let dragging = false;
+    let lastPos = 0;
+    let lastScroll = window.scrollY;
+    let visible = true;
+
+    const fit = () => {
+      const s = Math.min(root.clientHeight / FIT_H, root.clientWidth / FIT_W, MAX_FIT);
+      stage.style.setProperty('--fit', String(Math.max(0.45, s)));
+    };
+
+    const wrap = (v: number) => ((v % N) + N) % N;
+
+    const render = () => {
+      for (let i = 0; i < N; i++) {
+        const p = wrap(i - offset) - N / 2; // 0 = the card in front, at the centre
+        const angle = p * STEP;
+        const facing = Math.cos((angle * Math.PI) / 180); // 1 front, -1 back
+        const ends = Math.min(1, Math.abs(p) / (N / 2)); // 0 centre, 1 at the ends
+        const focus = Math.max(0, 1 - Math.abs(p) * 0.9); // only the card in focus grows
+        const opacity = (0.3 + 0.7 * Math.max(0, facing)) * (1 - ends * ends);
+        const along = (p * PITCH).toFixed(1);
+        const turn = X ? `rotateX(${(-angle).toFixed(2)}deg)` : `rotateY(${angle.toFixed(2)}deg)`;
+        const move = X ? `translate3d(calc(-50% + ${along}px), -50%, 0)` : `translate3d(-50%, calc(-50% + ${along}px), 0)`;
+        const card = cards[i];
+        card.style.transform = `${move} ${turn} translateZ(${RADIUS}px) scale(${(1 + focus * 0.22).toFixed(3)})`;
+        card.style.opacity = Math.max(0, opacity).toFixed(3);
+        card.style.filter = ends > 0.55 ? `blur(${((ends - 0.55) * 8).toFixed(1)}px)` : '';
+      }
+    };
+
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (visible) {
+        if (!dragging) {
+          offset += (hover ? AUTO * 0.25 : AUTO) * dt + velocity * dt;
+          velocity *= Math.pow(0.04, dt);
+        }
+        render();
+      }
+      requestAnimationFrame(tick);
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        const y = window.scrollY;
+        if (visible) offset += (y - lastScroll) * SCROLL;
+        lastScroll = y;
+      },
+      { passive: true },
+    );
+
+    const pos = (e: PointerEvent) => (X ? e.clientX : e.clientY);
+    root.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      dragging = true;
+      lastPos = pos(e);
+      velocity = 0;
+      root.setPointerCapture(e.pointerId);
+    });
+    root.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const d = (lastPos - pos(e)) * DRAG;
+      offset += d;
+      velocity = d * 60;
+      lastPos = pos(e);
+    });
+    const release = () => (dragging = false);
+    root.addEventListener('pointerup', release);
+    root.addEventListener('pointercancel', release);
+    root.addEventListener('pointerenter', () => (hover = true));
+    root.addEventListener('pointerleave', () => (hover = false));
+
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(root);
+    new ResizeObserver(fit).observe(root);
+    fit();
+    render();
+    requestAnimationFrame(tick);
+  }
+</script>

@@ -11,6 +11,7 @@
 // - Browsers without scroll-driven animations, and visitors who prefer reduced motion,
 //   get the static page (reduced motion keeps a soft opacity fade on photos only).
 // - The hero has no entrance state: it is fully visible on the first paint (good for LCP).
+//   Its photo collage animates in Hero.astro.
 // - Only transform, translate, scale, opacity (photos) and clip-path (photos) animate, so nothing shifts layout (no CLS).
 //
 //   data-split           headline: rises softly into place (never transparent)
@@ -21,7 +22,6 @@
 //   data-reveal="wipe"   section label: its words slide in from the left
 //   data-reveal-line     the element's ::before rule grows from its centre
 //   data-parallax="image" the media inside the frame drifts slowly with the scroll
-//   data-hero-media      hero photo: breathes out of a slight zoom, drifts on scroll
 //   data-hero-copy       hero copy: never animated
 //
 // Smooth scrolling (Lenis, ~5 kB) is a pure enhancement and touches no content.
@@ -33,24 +33,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* Hero photo: visible from the first frame; it only eases out of a very slight zoom. */
-    [data-hero-media] img {
-      animation: lux-breathe 3.2s var(--lux-ease) both;
-    }
-
     @supports (animation-timeline: view()) {
-      /* ---------- Hero photo drifts slowly as the hero scrolls away. ---------- */
-      section:has(> [data-hero-media]) {
-        view-timeline: --hero block;
-      }
-      [data-hero-media] img {
-        animation:
-          lux-breathe 3.2s var(--lux-ease) both,
-          lux-hero-drift linear both;
-        animation-timeline: auto, --hero;
-        animation-range: normal, exit 0% exit 100%;
-      }
-
       /* ---------- Text: fades in while rising a few pixels. ---------- */
       :is([data-reveal]:not([data-reveal='wipe']):not(:has(img, video)), [data-reveal='text']):not([data-hero-copy] *) {
         animation: lux-rise var(--lux-ease) both;
@@ -115,13 +98,6 @@
     }
   }
 
-  @keyframes lux-breathe {
-    from { scale: 1.06; }
-  }
-  /* Moves down while growing just enough that the top edge never shows. */
-  @keyframes lux-hero-drift {
-    to { transform: translateY(6%) scale(1.12); }
-  }
   @keyframes lux-rise {
     from { translate: 0 22px; }
   }

@@ -249,6 +249,7 @@ const count = String(services.length).padStart(2, '0');
     let peak = 0; // largest delta since the last trigger
     let armed = true; // a jump in delta may start a new gesture only once the last one has decayed
     let owned = false; // the gesture in progress has already moved a service
+    let movedAt = 0; // when that gesture moved it
     const point = (i: number) => start + i * stride;
     const go = (i: number) => {
       const l = lenis();
@@ -291,12 +292,23 @@ const count = String(services.length).padStart(2, '0');
         if (recent.length > 4) recent.shift();
         if (newGesture) owned = false;
 
+        // A new gesture past the first or last service leaves the section at once, even while
+        // the snap to that service is still easing in (otherwise it took a second scroll).
+        if (locked && newGesture && ((down && heading === last) || (!down && heading === 0))) {
+          locked = false;
+          heading = -1;
+          owned = false;
+          return; // Lenis takes this gesture from here
+        }
+
         const entering = !locked && ((down && y < start - 2 && y > start - stride * 0.6) || (!down && y > end + 2 && y < end + stride * 0.6));
         const inside = locked || (y >= start - 2 && y <= end + 2);
         const leaving = !locked && ((down && y >= end - 2) || (!down && y <= start + 2));
         if (!entering && (!inside || leaving)) {
-          // Momentum from the gesture that just moved a service must not carry the page on.
-          if (owned) {
+          // Momentum from the gesture that just moved a service must not carry the page on,
+          // but only briefly: a long trackpad fling can look like one endless gesture, and
+          // holding on to it made leaving the section take a second scroll.
+          if (owned && now - movedAt < 700) {
             e.preventDefault();
             e.stopPropagation();
           }
@@ -309,6 +321,7 @@ const count = String(services.length).padStart(2, '0');
         armed = false;
         peak = size;
         owned = true;
+        movedAt = now;
 
         let target: number;
         if (entering) target = down ? 0 : last;

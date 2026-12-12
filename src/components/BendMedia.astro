@@ -1,0 +1,130 @@
+---
+/*
+  BendMedia: a full-width photo or film whose top and bottom edges are curved. As the
+  section scrolls toward the middle of the screen the curves ease flat, and they bend
+  again as it leaves. "in" curves the edges into the media; "out" bulges them outwards.
+
+  Original build inspired by the description of a paid Framer component; no code from it.
+  The curve is a clip-path drawn from the element's size, updated only while on screen.
+  Reduced motion: the curve stays at half strength and does not move.
+*/
+import { getImage } from 'astro:assets';
+import { photos } from '../data/gallery';
+
+interface Props {
+  photo?: number; // gallery photo number, used when there is no video
+  video?: string;
+  poster?: string;
+  alt: string;
+  bend?: number; // curve depth at its strongest, as a share of the width (0.06 = 6%)
+  direction?: 'in' | 'out';
+  above?: string; // colour showing around the top curve (the section above)
+  below?: string; // colour showing around the bottom curve (the section below)
+  class?: string;
+}
+
+const {
+  photo,
+  video,
+  poster,
+  alt,
+  bend = 0.07,
+  direction = 'in',
+  above = 'var(--color-paper)',
+  below = 'var(--color-ink)',
+  class: className = 'h-[70svh] md:h-[92svh]',
+} = Astro.props;
+
+const img = photo !== undefined && !video
+  ? await getImage({ src: photos.find((p) => p.n === photo)!.image, width: 2000, format: 'webp' })
+  : null;
+---
+
+<section
+  data-bend
+  data-bend-max={bend}
+  data-bend-dir={direction}
+  class:list={['bend relative', className]}
+  style={`--above:${above};--below:${below}`}
+>
+  <div class="bend-media absolute inset-0 overflow-hidden">
+    {
+      video ? (
+        <video class="size-full object-cover" src={video} poster={poster} muted loop playsinline preload="metadata" aria-label={alt} />
+      ) : (
+        img && <img class="size-full object-cover" src={img.src} alt={alt} width="2000" height="1333" loading="lazy" decoding="async" />
+      )
+    }
+  </div>
+</section>
+
+<style>
+  /* Each half of the section shows the colour of its neighbour around the curve. */
+  .bend {
+    background: linear-gradient(to bottom, var(--above) 50%, var(--below) 50%);
+  }
+  .bend-media {
+    will-change: clip-path;
+  }
+</style>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-bend]')) {
+    const media = root.querySelector<HTMLElement>('.bend-media')!;
+    const video = root.querySelector('video');
+    const MAX = Number(root.dataset.bendMax);
+    const OUT = root.dataset.bendDir === 'out';
+
+    let W = 0;
+    let H = 0;
+    let shown = -1; // bend currently drawn
+    let current = reduce ? 0.5 : 1; // 0 flat, 1 fully bent
+    let visible = false;
+
+    const draw = (k: number) => {
+      const d = Math.round(W * MAX * k * 10) / 10; // curve depth in px
+      if (d === shown) return;
+      shown = d;
+      // "in": edges dip into the media at the centre. "out": corners pulled in, centre bulges.
+      const top = OUT ? `M0 ${d} Q${W / 2} ${-d} ${W} ${d}` : `M0 0 Q${W / 2} ${2 * d} ${W} 0`;
+      const bottom = OUT ? `L${W} ${H - d} Q${W / 2} ${H + d} 0 ${H - d}` : `L${W} ${H} Q${W / 2} ${H - 2 * d} 0 ${H}`;
+      media.style.clipPath = `path('${top} ${bottom} Z')`;
+    };
+
+    // 1 when the section is far from the screen's centre, 0 when centred.
+    const goal = () => {
+      const r = root.getBoundingClientRect();
+      const dist = Math.abs(r.top + r.height / 2 - window.innerHeight / 2);
+      const t = Math.min(1, dist / (window.innerHeight * 0.75));
+      return t * t * (3 - 2 * t); // smoothstep
+    };
+
+    const resize = () => {
+      W = root.clientWidth;
+      H = root.clientHeight;
+      shown = -1;
+      draw(current);
+    };
+
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (visible) {
+        current += (goal() - current) * (1 - Math.exp(-dt * 7)); // a little inertia
+        draw(current);
+      }
+      requestAnimationFrame(tick);
+    };
+
+    new ResizeObserver(resize).observe(root);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (video) visible ? video.play().catch(() => {}) : video.pause();
+    }).observe(root);
+    resize();
+    if (!reduce) requestAnimationFrame(tick);
+  }
+</script>

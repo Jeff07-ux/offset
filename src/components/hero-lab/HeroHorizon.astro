@@ -1,0 +1,32 @@
+---
+import Button from '../Button.astro';
+import Spiral from '../Spiral.astro';
+---
+
+<!--
+  Hero option C, "Horizon": the headline runs across the full width on one line, the
+  tagline and buttons share the row under it, and the spiral turns on its side to run
+  left to right as a wide band filling the lower half of the screen.
+  Phones: the headline wraps to two lines and the band is shorter.
+-->
+<section class="relative isolate flex flex-col overflow-hidden bg-white pt-[60px] md:h-svh md:max-h-[1000px] md:min-h-[720px] md:pt-[72px]">
+  <div class="relative z-10 px-[5vw] pt-8 md:pt-[5svh]">
+    <h1
+      data-split
+      class="font-display text-[clamp(52px,13vw,88px)] leading-[.9] font-extrabold tracking-[-.045em] uppercase md:text-[clamp(56px,min(8.4vw,17svh),168px)] md:whitespace-nowrap [&_em]:font-normal [&_em]:text-steel [&_em]:not-italic"
+    >
+      Ideas made <em>visible.</em>
+    </h1>
+    <div class="mt-6 flex flex-col gap-6 md:mt-[3.5svh] md:flex-row md:items-end md:justify-between">
+      <p class="max-w-[340px] text-[15px] leading-[1.55] text-graphite md:text-base">
+        Photography, videography and websites for properties worth seeing.
+      </p>
+      <div class="flex flex-wrap items-center gap-x-7 gap-y-4">
+        <a class="order-2 border-b pb-[5px] text-[13px] md:order-1" href="#contact">Start a conversation</a>
+        <span class="order-1 md:order-2"><Button href="#work" arrow>Explore our work</Button></span>
+      </div>
+    </div>
+  </div>
+
+  <Spiral axis="x" class="mt-4 h-[300px] md:mt-0 md:h-auto md:min-h-0 md:flex-1" step={20} pitch={175} radius={170} card={270} fitW={1500} fitH={600} />
+</section>

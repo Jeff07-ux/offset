@@ -1,0 +1,18 @@
+---
+// Temporary preview page for hero option "Passage". Not linked; remove once a hero is picked.
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Hero from '../../components/hero-lab/HeroPassage.astro';
+import About from '../../components/About.astro';
+import BendMedia from '../../components/BendMedia.astro';
+---
+
+<Layout>
+  <meta slot="head" name="robots" content="noindex" />
+  <Header />
+  <main id="top">
+    <Hero />
+    <BendMedia photo={16} alt="Pool and terrace of a villa photographed by OFFSET" above="#fff" />
+    <About />
+  </main>
+</Layout>

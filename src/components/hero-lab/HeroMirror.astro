@@ -1,0 +1,36 @@
+---
+import Button from '../Button.astro';
+import Spiral from '../Spiral.astro';
+---
+
+<!--
+  Hero option B, "Mirror": the spiral takes the wider left side and runs off its edge;
+  the copy sits in a narrow right column behind a hairline, headline at the top and the
+  tagline with the buttons at the bottom, like a magazine sidebar.
+  Phones: copy first, then the spiral.
+-->
+<section class="relative isolate overflow-hidden bg-white pt-[60px] md:h-svh md:max-h-[1000px] md:min-h-[720px] md:pt-[72px]">
+  <div class="grid grid-cols-1 md:h-full md:grid-cols-[58%_1fr]">
+    <Spiral class="order-2 h-[440px] md:order-1 md:-ml-[6vw] md:h-full" step={28} pitch={96} radius={520} card={220} fitW={1100} fitH={760} />
+
+    <div class="relative z-10 order-1 flex flex-col justify-between px-[5vw] pt-8 pb-6 md:order-2 md:border-l md:border-light md:py-[6svh] md:pr-[5vw] md:pl-[3.5vw]">
+      <h1
+        data-split
+        class="font-display text-[clamp(52px,13vw,88px)] leading-[.9] font-extrabold tracking-[-.045em] uppercase md:text-[clamp(60px,min(6.4vw,13svh),124px)] [&_em]:font-normal [&_em]:text-steel [&_em]:not-italic"
+      >
+        <span class="block">Ideas</span>
+        <span class="block">made</span>
+        <em class="block">visible.</em>
+      </h1>
+      <div class="mt-8 md:mt-0">
+        <p class="max-w-[300px] text-[15px] leading-[1.55] text-graphite md:text-base">
+          Photography, videography and websites for properties worth seeing.
+        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <Button href="#work" arrow>Explore our work</Button>
+          <a class="border-b pb-[5px] text-[13px]" href="#contact">Start a conversation</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
