@@ -30,7 +30,7 @@ const projects = [
   <div class="mt-6 mb-6 block md:flex md:items-end md:justify-between">
     <div>
       <p data-reveal class="text-[11px] font-bold tracking-[.14em] text-steel">A selection of possibilities</p>
-      <SectionTitle data-parallax="text" data-speed="0.04">Work with<br /><em>intention.</em></SectionTitle>
+      <SectionTitle>Work with<br /><em>intention.</em></SectionTitle>
     </div>
     <p data-reveal class="mt-5 max-w-[280px] leading-[1.6] text-graphite md:mt-0">
       Distinctive digital experiences for spaces, places and the people behind them.
@@ -45,18 +45,17 @@ const projects = [
             data-reveal
             data-parallax="image"
             class:list={[
-              'group relative h-[340px] overflow-hidden bg-light',
+              'relative h-[340px] overflow-hidden bg-light',
               i === 0 ? 'md:h-[850px]' : 'md:h-[350px]',
             ]}
           >
             <img
-              class="transition-[scale] duration-500 group-hover:scale-[1.025]"
               src={project.image}
               alt={project.alt}
             />
           </div>
           <div data-reveal class="pt-[17px]">
-            <h3 class="font-display text-2xl leading-[normal] font-semibold">{project.title}</h3>
+            <h3 data-split class="font-display text-2xl leading-[normal] font-semibold">{project.title}</h3>
             <p class="mt-2.5 text-[10px] tracking-[.1em] text-steel">{project.tags}</p>
           </div>
         </article>

@@ -1,45 +1,53 @@
 ---
-import Button from './Button.astro';
 import { Image } from 'astro:assets';
+import Button from './Button.astro';
 import heroPhoto from '../assets/gallery/16-dsc01854.webp';
 ---
 
 <!--
-  Exactly one device-height screen (100svh). Spacing is a fluid scale tied to viewport height
-  (--s-*), so the copy block compresses on short screens and the image takes whatever remains.
+  One device-height screen (100svh). Layout: a thin info row under the header, a two-line
+  headline (first line left, second line pushed right), a short line of copy beside the first
+  line, the call to action, and a full-bleed photo that
+  takes whatever height remains. Spacing scales with viewport height (--s-*).
 -->
 <section
-  class="relative flex h-dvh h-svh flex-col items-center overflow-hidden bg-white text-center [--s-1:clamp(10px,1.8svh,18px)] [--s-2:clamp(14px,2.6svh,28px)] [--s-3:clamp(18px,3.4svh,36px)] [--s-4:clamp(22px,4.6svh,52px)]"
+  class="relative isolate flex h-dvh h-svh flex-col overflow-hidden bg-white [--s-1:clamp(10px,1.8svh,18px)] [--s-2:clamp(14px,2.6svh,28px)] [--s-3:clamp(18px,3.4svh,36px)]"
 >
-  <div
-    class="relative z-20 flex shrink-0 flex-col items-center px-[5%] pt-[calc(52px+var(--s-1))] md:pt-[calc(60px+var(--s-1))]"
-  >
-    <p data-reveal data-delay="250" class="text-[11px] font-medium tracking-[.28em] text-steel">
-      INDEPENDENT CREATIVE STUDIO · MARRAKECH
-    </p>
-    <h1
-      data-split
-      data-delay="350"
-      class="mt-[var(--s-1)] font-display text-[clamp(40px,min(12vw,10.5svh),80px)] leading-[.95] font-extrabold tracking-[-.04em] uppercase md:text-[clamp(64px,min(9.5vw,17svh),150px)]"
-    >
-      Ideas made <em class="font-extrabold text-steel not-italic">visible.</em>
-    </h1>
-    <p
-      data-reveal
-      data-delay="700"
-      class="mt-[var(--s-2)] max-w-[520px] text-[15px] leading-[1.55] text-balance text-graphite md:text-lg"
-    >
-      Photography, videography and websites for properties worth seeing.
-    </p>
-    <div data-reveal data-delay="800" class="mt-[var(--s-3)] flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
-      <Button href="#work" arrow>Explore our work</Button>
-      <a class="border-b pb-[5px] text-[13px]" href="#contact">Start a conversation</a>
+  <div data-hero-copy class="relative isolate shrink-0 overflow-hidden px-[5%] pt-[60px] md:pt-[72px]">
+    <!-- Info row -->
+    <div class="flex items-center justify-between gap-6 border-t border-light pt-[var(--s-1)] text-[10px] font-medium tracking-[.2em] text-steel md:text-[11px]">
+      <p>INDEPENDENT CREATIVE STUDIO · MARRAKECH</p>
+      <p class="hidden md:block">PHOTOGRAPHY · FILM · WEBSITES</p>
+    </div>
+
+    <!-- Headline, copy and call to action -->
+    <div class="relative mt-[var(--s-2)] pb-[var(--s-3)]">
+      <div class="md:flex md:items-start md:justify-between md:gap-10">
+        <h1
+          data-split
+          class="w-full font-display text-[clamp(52px,min(13vw,11svh),88px)] leading-[.9] font-extrabold tracking-[-.045em] uppercase md:text-[clamp(72px,min(10.5vw,16svh),168px)] [&_em]:font-normal [&_em]:text-steel [&_em]:not-italic"
+        >
+          <span class="block">Ideas made</span>
+          <em class="block pl-[22%] md:pl-[34%]">visible.</em>
+        </h1>
+        <div class="mt-5 max-w-[300px] md:absolute md:top-[clamp(8px,2svh,24px)] md:right-0 md:mt-0 md:text-right">
+          <p class="text-[15px] leading-[1.55] text-graphite md:text-base">
+            Photography, videography and websites for properties worth seeing.
+          </p>
+        </div>
+      </div>
+
+      <!-- Call to action, sitting left beside the second line. -->
+      <div class="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4 md:absolute md:bottom-[calc(var(--s-3)+0.6svh)] md:left-0 md:mt-0">
+        <Button href="#work" arrow>Explore our work</Button>
+        <a class="border-b pb-[5px] text-[13px]" href="#contact">Start a conversation</a>
+      </div>
     </div>
   </div>
 
-  <div data-flight-from class="group mt-[var(--s-3)] min-h-0 w-[90%] flex-1 overflow-hidden">
+  <!-- Full-bleed photo: fills the rest of the screen. -->
+  <div data-hero-media class="relative min-h-0 w-full flex-1 overflow-hidden">
     <Image
-      class="transition-transform duration-500 group-hover:scale-[1.025]"
       src={heroPhoto}
       alt="Courtyard pool under a woven canopy in a Marrakech villa"
       widths={[1200, 1800, 2400]}

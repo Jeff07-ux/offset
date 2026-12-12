@@ -2,16 +2,22 @@
 import Button from './Button.astro';
 import SectionLabel from './SectionLabel.astro';
 import SectionTitle from './SectionTitle.astro';
+
+interface Props {
+  /** Right-hand label, e.g. the section count on the homepage. */
+  index?: string;
+}
+const { index = '04 / 04' } = Astro.props;
 ---
 
 <section
   id="contact"
   class="grid min-h-[460px] w-full grid-cols-[1fr_auto] bg-ink px-[5%] py-10 text-paper md:py-12"
 >
-  <SectionLabel left="LET’S TALK" right="04 / 04" dark />
+  <SectionLabel left="LET’S TALK" right={index} dark />
   <div class="self-center pt-8">
     <p data-reveal class="text-[11px] font-bold tracking-[.14em] text-steel">Have something in mind?</p>
-    <SectionTitle data-parallax="text" data-speed="0.05" class="text-[clamp(60px,8vw,130px)]!">Let’s make<br /><em>something matter.</em></SectionTitle>
+    <SectionTitle class="text-[clamp(60px,8vw,130px)]!">Let’s make<br /><em>something matter.</em></SectionTitle>
     <p data-reveal class="mb-[30px] text-[17px] text-light">
       Tell us what you’re working on. We’ll take it from there, together.
     </p>

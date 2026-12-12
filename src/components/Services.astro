@@ -3,9 +3,7 @@ import SectionTitle from './SectionTitle.astro';
 import SubServices from './SubServices.astro';
 import { Image } from 'astro:assets';
 import livingRoom from '../assets/gallery/63-livin-room-dsc06874-hdr.webp';
-
-const instagram = 'https://www.instagram.com/off__set___/';
-const reel = 'https://www.instagram.com/off__set___/reel/DgXq4ZAoa5P/';
+import lounge from '../assets/gallery/27-dsc06861-hdr.webp';
 
 const services = [
   {
@@ -15,7 +13,7 @@ const services = [
     subs: ['Airbnb', 'Interior design', 'Spaces'],
     image: livingRoom,
     alt: 'Living room of a villa with garden views, photographed by OFFSET',
-    link: { href: instagram, label: 'Explore photography', external: true },
+    link: { href: '/services/photography', label: 'Explore photography' },
     extra: null,
   },
   {
@@ -25,7 +23,7 @@ const services = [
     subs: ['Commercial', 'Realtor', 'Films'],
     image: null,
     alt: 'Film of a resort property by OFFSET',
-    link: { href: reel, label: 'Watch a film', external: true },
+    link: { href: '/services/videography', label: 'Explore videography' },
     extra: 'reel',
   },
   {
@@ -33,82 +31,316 @@ const services = [
     title: 'Website creation',
     text: 'Distinctive websites for real estate and businesses, built to be found through SEO and to bring your imagery and your property together.',
     subs: ['Real estate', 'Business', 'SEO'],
-    image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1400&q=80',
-    alt: 'Illustrative architectural photograph',
-    link: { href: '#contact', label: 'Discuss a website', external: false },
+    image: lounge,
+    alt: 'Open-plan lounge photographed for a property website',
+    link: { href: '/services/websites', label: 'Explore websites' },
     extra: 'web',
   },
 ];
+const count = String(services.length).padStart(2, '0');
 ---
 
-<section id="services" class="block w-full bg-white px-[5%] py-10 md:py-12">
-  <div data-reveal-line class="relative block pt-8 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-light md:flex md:flex-wrap md:items-end md:justify-between md:gap-[15px]">
-    <SectionTitle class="m-0!" data-parallax="text" data-speed="0.04">Three ways to<br /><em>show your space.</em></SectionTitle>
-    <p data-reveal class="mt-5 max-w-[300px] leading-[1.6] text-graphite md:mt-0">
-      Photography, film and websites made to bring properties to life.
-    </p>
+<!--
+  Counter-scroll services. The panel pins for one screen per service: the text column
+  travels up while the media column travels down, and each scroll gesture snaps to the
+  next service. Without JavaScript, or with reduced motion, the services simply stack.
+  All text stays in the page for search engines; only transforms move it.
+-->
+<section id="services" class="block w-full bg-white">
+  <div class="px-[5%] pt-10 md:pt-12">
+    <div data-reveal-line class="relative block pt-8 pb-8 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-light md:flex md:flex-wrap md:items-end md:justify-between md:gap-[15px] md:pb-10">
+      <SectionTitle class="m-0!">Three ways to<br /><em>show your space.</em></SectionTitle>
+      <p data-reveal class="mt-5 max-w-[300px] leading-[1.6] text-graphite md:mt-0">
+        Photography, film and websites made to bring properties to life.
+      </p>
+    </div>
   </div>
 
-  <div class="grid grid-cols-1 pt-5">
-    {
-      services.map((service) => (
-        <article data-reveal-line data-reveal-hover class="group relative flex flex-col items-stretch py-6 before:absolute before:top-0 before:left-1/2 before:h-px before:w-[40%] before:-translate-x-1/2 before:bg-steel md:grid md:grid-cols-[40%_1fr] md:items-center md:gap-[5%]">
-          <div data-reveal data-parallax="image" class="relative h-[310px] w-full overflow-hidden bg-graphite md:h-[270px]">
-            {service.extra === 'reel' ? (
-              <video
-                class="absolute inset-0 size-full object-cover transition-[scale] duration-500 group-hover:scale-[1.025]"
-                src="/media/studio-film.mp4"
-                poster="/media/studio-film-poster.jpg"
-                autoplay
-                muted
-                loop
-                playsinline
-                preload="metadata"
-                aria-label={service.alt}
-              />
-            ) : typeof service.image === 'string' ? (
-              <img
-                class="transition-[scale] duration-500 group-hover:scale-[1.025]"
-                src={service.image}
-                alt={service.alt}
-              />
-            ) : (
-              <Image
-                class="transition-[scale] duration-500 group-hover:scale-[1.025]"
-                src={service.image!}
-                alt={service.alt}
-                widths={[700, 1100]}
-                sizes="(min-width: 801px) 40vw, 100vw"
-              />
-            )}
-            {service.extra === 'web' && (
-              <div class="absolute inset-[10%] flex flex-col justify-between bg-[#111d] p-[8%] text-paper">
-                <span class="font-display text-[9px] font-semibold tracking-[.12em]">OFFSET / DIGITAL</span>
-                <b class="font-display text-[clamp(22px,2.4vw,38px)] leading-none font-semibold tracking-[-.05em]">
-                  Spaces<br />deserve<br />to be seen.
-                </b>
-                <i class="font-display text-[9px] font-semibold tracking-[.12em]">DISCOVER THE PROPERTY</i>
-              </div>
-            )}
-          </div>
+  <div data-counter class="counter relative" style={`--n:${services.length}`}>
+    <div class="counter-panel">
+      <!-- Text column: moves up -->
+      <div class="counter-text">
+        <div data-counter-track="text" class="counter-track">
+          {
+            services.map((service, i) => (
+              <article class="counter-slide flex flex-col justify-center py-10 pr-[5vw] pl-[5vw] md:pr-[8%]" aria-label={service.title} data-index={i}>
+                <span class="text-[10px] tracking-[.14em] text-steel">{service.number}</span>
+                <h3 class="my-4 font-display text-[clamp(40px,6vw,96px)] leading-[1.02] font-semibold tracking-[-.05em]">{service.title}</h3>
+                <p class="max-w-[380px] text-[15px] leading-[1.55] text-graphite">{service.text}</p>
+                <SubServices items={service.subs} label={`${service.title} services`} />
+                <a class="mt-6 inline-flex w-fit items-center gap-[30px] border-b pb-1.5 text-[12px] font-bold" href={service.link.href}>
+                  {service.link.label} <span aria-hidden="true">↗</span>
+                </a>
+              </article>
+            ))
+          }
+        </div>
+        <!-- Counter -->
+        <div class="counter-ui pointer-events-none absolute bottom-6 left-[5vw] hidden items-center gap-4 text-[10px] font-bold tracking-[.14em] text-steel md:bottom-8">
+          <span data-counter-current>01</span>
+          <span class="relative h-px w-16 bg-light" aria-hidden="true">
+            <span data-counter-bar class="absolute inset-y-0 left-0 w-full origin-left bg-ink" style={`scale:${1 / services.length} 1`}></span>
+          </span>
+          <span>{count}</span>
+        </div>
+      </div>
 
-          <div data-reveal class="py-5 md:py-0">
-            <span class="text-[10px] tracking-[.14em] text-steel">{service.number}</span>
-            <h3 class="my-4 font-display text-[clamp(36px,5vw,70px)] leading-[1.1] font-semibold tracking-[-.05em]">
-              {service.title}
-            </h3>
-            <p class="max-w-[350px] text-[15px] leading-[1.55] text-graphite">{service.text}</p>
-            <SubServices items={service.subs} label={`${service.title} services`} />
-            <a
-              class="mt-6 inline-flex items-center gap-[30px] border-b pb-1.5 text-[12px] font-bold"
-              href={service.link.href}
-              {...(service.link.external ? { target: '_blank', rel: 'noopener' } : {})}
-            >
-              {service.link.label} <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </article>
-      ))
-    }
+      <!-- Media column: moves down (stacked in reverse so it travels the other way) -->
+      <div class="counter-media" aria-hidden="true">
+        <div data-counter-track="media" class="counter-track">
+          {
+            [...services].reverse().map((service) => (
+              <div class="counter-slide relative overflow-hidden bg-graphite">
+                {service.extra === 'reel' ? (
+                  <video
+                    class="absolute inset-0 size-full object-cover"
+                    src="/media/studio-film.mp4"
+                    poster="/media/studio-film-poster.jpg"
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                  />
+                ) : (
+                  <Image src={service.image!} alt="" widths={[800, 1200, 1800]} sizes="(min-width: 801px) 55vw, 100vw" />
+                )}
+                {service.extra === 'web' && (
+                  <div class="absolute inset-[12%] flex flex-col justify-between bg-[#111d] p-[7%] text-paper">
+                    <span class="font-display text-[10px] font-semibold tracking-[.12em]">OFFSET / DIGITAL</span>
+                    <b class="font-display text-[clamp(26px,3.4vw,56px)] leading-none font-semibold tracking-[-.05em]">
+                      Spaces<br />deserve<br />to be seen.
+                    </b>
+                    <i class="font-display text-[10px] font-semibold tracking-[.12em]">DISCOVER THE PROPERTY</i>
+                  </div>
+                )}
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
   </div>
 </section>
+
+<style>
+  /* Default (no JavaScript / reduced motion): services stack, each with its photo. */
+  .counter-panel {
+    display: grid;
+  }
+  .counter-text,
+  .counter-media {
+    position: relative;
+  }
+  .counter-media {
+    display: none;
+  }
+
+  /* Pinned counter-scroll, enabled by the script below. */
+  .counter[data-ready] {
+    height: calc(var(--n) * 100svh);
+  }
+  .counter[data-ready] .counter-panel {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .counter[data-ready] .counter-text,
+  .counter[data-ready] .counter-media {
+    display: block;
+    overflow: hidden;
+  }
+  .counter[data-ready] .counter-text {
+    height: 48%;
+  }
+  .counter[data-ready] .counter-media {
+    height: 52%;
+  }
+  .counter[data-ready] .counter-track {
+    height: 100%;
+    will-change: transform;
+  }
+  .counter[data-ready] .counter-slide {
+    height: 100%;
+  }
+  .counter[data-ready] .counter-ui {
+    display: flex;
+  }
+  @media (min-width: 801px) {
+    .counter[data-ready] .counter-panel {
+      flex-direction: row;
+    }
+    .counter[data-ready] .counter-text {
+      height: 100%;
+      width: 45%;
+    }
+    .counter[data-ready] .counter-media {
+      height: 100%;
+      width: 55%;
+    }
+  }
+</style>
+
+<script>
+  import type Lenis from 'lenis';
+
+  const root = document.querySelector<HTMLElement>('[data-counter]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (root && !reduce) {
+    const text = root.querySelector<HTMLElement>('[data-counter-track="text"]')!;
+    const media = root.querySelector<HTMLElement>('[data-counter-track="media"]')!;
+    const panel = root.querySelector<HTMLElement>('.counter-panel')!;
+    const current = root.querySelector<HTMLElement>('[data-counter-current]')!;
+    const bar = root.querySelector<HTMLElement>('[data-counter-bar]')!;
+    const slides = [...text.children] as HTMLElement[];
+    const video = media.querySelector('video');
+    const last = slides.length - 1;
+    const lenis = () => (window as unknown as { lenis?: Lenis }).lenis;
+
+    root.setAttribute('data-ready', '');
+
+    let start = 0; // scroll position where the panel pins
+    let stride = 1; // scroll distance per service (one screen)
+    let textH = 1;
+    let mediaH = 1;
+    let active = -1;
+
+    const measure = () => {
+      start = Math.round(root.getBoundingClientRect().top + window.scrollY);
+      stride = panel.offsetHeight;
+      textH = text.parentElement!.offsetHeight;
+      mediaH = media.parentElement!.offsetHeight;
+      render();
+    };
+
+    const render = () => {
+      const p = Math.min(last, Math.max(0, (window.scrollY - start) / stride));
+      // Text travels up, media travels down: the two columns move in opposite directions.
+      text.style.transform = `translate3d(0, ${-p * textH}px, 0)`;
+      media.style.transform = `translate3d(0, ${-(last - p) * mediaH}px, 0)`;
+      bar.style.scale = `${(p + 1) / slides.length} 1`;
+
+      const i = Math.round(p);
+      if (i !== active) {
+        active = i;
+        current.textContent = String(i + 1).padStart(2, '0');
+        slides.forEach((s, n) => s.toggleAttribute('inert', n !== i));
+        // The film plays only while its service is on screen.
+        const inView = window.scrollY > start - stride && window.scrollY < start + last * stride + stride;
+        if (video) (i === 1 && inView ? video.play().catch(() => {}) : video.pause());
+      }
+    };
+
+    /* ---------- Snap: each scroll gesture moves one service, straight away. ---------- */
+    // A new gesture takes over at once, even while the previous move is still easing:
+    // it retargets from the service being travelled to.
+    // Telling a new gesture from trackpad momentum: momentum only decays, so a new swipe
+    // shows up as a pause, a change of direction, or a delta that jumps above the recent ones.
+    // (A time gap alone is not enough: on Windows a fling streams small events for seconds,
+    // and only moving the cursor would end it.)
+    let locked = false;
+    let heading = -1; // service currently being travelled to
+    let lastWheel = 0;
+    let lastDir = 0;
+    const recent: number[] = []; // last few absolute deltas
+    let peak = 0; // largest delta since the last trigger
+    let armed = true; // a jump in delta may start a new gesture only once the last one has decayed
+    let owned = false; // the gesture in progress has already moved a service
+    const point = (i: number) => start + i * stride;
+    const go = (i: number) => {
+      const l = lenis();
+      locked = true;
+      heading = i;
+      const done = () => {
+        locked = false;
+        heading = -1;
+      };
+      if (l) l.scrollTo(point(i), { duration: 0.9, force: true, onComplete: done });
+      else {
+        window.scrollTo({ top: point(i), behavior: 'smooth' });
+        window.setTimeout(done, 700);
+      }
+    };
+
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (Math.abs(e.deltaY) < 2) return;
+        const y = window.scrollY;
+        const end = point(last);
+        const down = e.deltaY > 0;
+        // Classify the event first: is it the start of a new gesture, or more of the last one?
+        const now = performance.now();
+        const dir = down ? 1 : -1;
+        const size = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1);
+        const avg = recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : 0;
+        const fresh = now - lastWheel > 200 || dir !== lastDir;
+        if (fresh) {
+          peak = 0;
+          armed = true;
+        }
+        peak = Math.max(peak, size);
+        if (!armed && size < peak * 0.45) armed = true; // the swipe has peaked and is fading
+        const newGesture = fresh || (armed && peak > 0 && size > 6 && size > avg * 1.6 && size > peak * 0.6);
+        lastWheel = now;
+        lastDir = dir;
+        recent.push(size);
+        if (recent.length > 4) recent.shift();
+        if (newGesture) owned = false;
+
+        const entering = !locked && ((down && y < start - 2 && y > start - stride * 0.6) || (!down && y > end + 2 && y < end + stride * 0.6));
+        const inside = locked || (y >= start - 2 && y <= end + 2);
+        const leaving = !locked && ((down && y >= end - 2) || (!down && y <= start + 2));
+        if (!entering && (!inside || leaving)) {
+          // Momentum from the gesture that just moved a service must not carry the page on.
+          if (owned) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          return;
+        }
+
+        e.preventDefault();
+        e.stopPropagation(); // keep Lenis from also scrolling this gesture
+        if (!newGesture) return;
+        armed = false;
+        peak = size;
+        owned = true;
+
+        let target: number;
+        if (entering) target = down ? 0 : last;
+        else if (locked && heading >= 0) target = heading + dir;
+        else {
+          const p = (y - start) / stride;
+          target = down ? Math.floor(p + 0.02) + 1 : Math.ceil(p - 0.02) - 1;
+        }
+        target = Math.max(0, Math.min(last, target));
+        if (target !== heading) go(target);
+      },
+      { passive: false, capture: true },
+    );
+
+    // Touch and keyboard: once scrolling settles inside the section, ease to the nearest service.
+    let settle = 0;
+    const onScroll = () => {
+      render();
+      window.clearTimeout(settle);
+      if (locked) return;
+      settle = window.setTimeout(() => {
+        const y = window.scrollY;
+        if (y <= start + 2 || y >= point(last) - 2) return;
+        const target = Math.round((y - start) / stride);
+        if (Math.abs(point(target) - y) > 2) go(target);
+      }, 160);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', measure);
+    window.addEventListener('load', measure);
+    new ResizeObserver(measure).observe(document.body);
+    measure();
+  }
+</script>
