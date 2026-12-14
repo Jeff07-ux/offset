@@ -1,0 +1,34 @@
+---
+// Homepage, in English or French. Routes: / and /fr/.
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import WorkRibbon from '../components/WorkRibbon.astro';
+import Services from '../components/Services.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import type { Lang } from '../i18n';
+import { businessSchema, websiteSchema } from '../lib/schema';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const description = {
+  en: 'Creative studio in Marrakech for real estate and hospitality: property photography, videography, websites, SEO, branding and design.',
+  fr: 'Studio créatif à Marrakech pour l’immobilier et l’hôtellerie : photographie, vidéo, sites web, référencement SEO, identité visuelle et design.',
+}[lang];
+---
+
+<Layout lang={lang} description={description} schema={[businessSchema(description), websiteSchema()]}>
+  <Header lang={lang} />
+  <main id="top">
+    <Hero lang={lang} />
+    <About lang={lang} />
+    <WorkRibbon lang={lang} />
+    <Services lang={lang} />
+    <Contact lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Layout>

@@ -28,7 +28,7 @@ const jsonLd = {
 };
 ---
 
-<Layout title={`${post.data.title} — OFFSET`} description={post.data.description}>
+<Layout title={`${post.data.title} — OFFSET`} description={post.data.description} type="article">
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} slot="head" />
   <Header />
   <main id="top">

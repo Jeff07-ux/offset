@@ -1,19 +1,28 @@
 ---
 import Logo from './Logo.astro';
+import { alternatesFor, langOf, path, t, type Lang } from '../i18n';
 
 interface Props {
   /** Light text for pages with a dark background. */
   dark?: boolean;
+  lang?: Lang;
 }
 const { dark = false } = Astro.props;
+const lang = Astro.props.lang ?? langOf(Astro.url.pathname);
+const words = t(lang);
+const home = path('home', lang);
 
 const links = [
-  { href: '/#about', label: 'Studio' },
-  { href: '/#work', label: 'Work' },
-  { href: '/services', label: 'Services' },
-  { href: '/gallery', label: 'Gallery' },
-  { href: '/blog', label: 'Blog' },
+  { href: path('about', lang), label: words.nav.studio },
+  { href: `${home}#work`.replace('//', '/'), label: words.nav.work },
+  { href: path('services', lang), label: words.nav.services },
+  { href: path('gallery', lang), label: words.nav.gallery },
+  { href: path('blog', lang), label: words.nav.blog },
 ];
+
+// Language switch: the same page in the other language, or that language's home page.
+const other: Lang = lang === 'fr' ? 'en' : 'fr';
+const switchHref = alternatesFor(Astro.url.pathname)?.[other] ?? path('home', other);
 ---
 
 <header
@@ -23,13 +32,18 @@ const links = [
     dark && "text-paper [&_img]:invert data-scrolled:bg-ink/90! data-scrolled:shadow-[0_1px_0_rgb(255_255_255/.08)]!",
   ]}
 >
-  <Logo />
-  <nav class="hidden gap-8 text-[12px] font-semibold md:flex">
+  <Logo href={home} />
+  <nav class="hidden gap-8 text-[12px] font-semibold md:flex" aria-label={lang === 'fr' ? 'Navigation principale' : 'Main'}>
     {links.map((link) => <a href={link.href}>{link.label}</a>)}
   </nav>
-  <a class="border-b py-1.5 text-[12px]" href="/#contact">
-    Start a project <span class="ml-4">↗</span>
-  </a>
+  <div class="flex items-center gap-5 md:gap-7">
+    <a class="text-[11px] font-bold tracking-[.14em]" href={switchHref} hreflang={other} lang={other} aria-label={words.switchTo}>
+      {words.switchShort}
+    </a>
+    <a class="border-b py-1.5 text-[12px]" href={path('contact', lang)}>
+      {words.startProject} <span class="ml-4" aria-hidden="true">↗</span>
+    </a>
+  </div>
 </header>
 
 <script>

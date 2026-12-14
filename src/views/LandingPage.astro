@@ -1,0 +1,159 @@
+---
+// Local landing page for one search intent in Marrakech, in English or French.
+// Routes: /marrakech/[slug] and /fr/marrakech/[slug].
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Contact from '../components/Contact.astro';
+import Button from '../components/Button.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import { areas, getLandings, landingFrames, type Landing } from '../data/landings';
+import { getServices } from '../data/services';
+import { whatsappLink } from '../data/site';
+import { landingPath, path, servicePath, t, type Lang } from '../i18n';
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../lib/schema';
+
+interface Props {
+  landing: Landing;
+  lang: Lang;
+}
+const { landing, lang } = Astro.props;
+const ui = t(lang);
+const landings = getLandings(lang);
+const index = landings.findIndex((l) => l.key === landing.key);
+const others = landings.filter((l) => l.key !== landing.key);
+const service = getServices(lang).find((s) => s.key === landing.service)!;
+const frames = landingFrames[index];
+const url = landingPath(landing.slug, lang);
+const heading = landing.title.join(' ');
+
+const words = {
+  en: { ask: 'Ask about your property', prefill: `Hello OFFSET, I am interested in ${heading.toLowerCase()}. My property is in` },
+  fr: { ask: 'Parlez-nous de votre bien', prefill: `Bonjour OFFSET, je suis intéressé(e) par : ${heading.toLowerCase()}. Mon bien se trouve à` },
+}[lang];
+
+const schema = [
+  serviceSchema({ name: heading.replace(/\.$/, ''), description: landing.description, path: url, area: 'Marrakech' }),
+  faqSchema(landing.faq),
+  breadcrumbSchema([
+    [ui.breadcrumbHome, path('home', lang)],
+    ['Marrakech', url],
+  ]),
+];
+---
+
+<Layout title={landing.metaTitle} description={landing.description} lang={lang} schema={schema}>
+  <Header lang={lang} />
+  <main id="top">
+    <!-- Intro -->
+    <section class="px-[5%] pt-[calc(72px+40px)] pb-10 md:pt-[calc(72px+64px)] md:pb-14">
+      <SectionLabel left={landing.eyebrow} right={`${String(index + 1).padStart(2, '0')} / ${String(landings.length).padStart(2, '0')}`} />
+      <h1
+        data-split
+        class="mt-8 font-display text-[clamp(44px,7.4vw,124px)] leading-[.98] font-bold tracking-[-.07em] uppercase [&_em]:font-normal [&_em]:tracking-[-.055em] [&_em]:text-steel [&_em]:not-italic"
+      >
+        {landing.title[0]}<br /><em>{landing.title[1]}</em>
+      </h1>
+      <div class="mt-8 md:grid md:grid-cols-12 md:gap-[30px]">
+        <div class="space-y-5 md:col-span-7">
+          {landing.intro.map((p) => <p data-reveal class="text-lg leading-[1.6] text-graphite">{p}</p>)}
+        </div>
+        <div data-reveal class="mt-8 flex flex-col items-start gap-5 md:col-span-4 md:col-start-9 md:mt-1">
+          <Button href={whatsappLink(words.prefill)} arrow>{words.ask}</Button>
+          <a class="border-b pb-[5px] text-[13px]" href={servicePath(service.slug, lang)}>{ui.viewService}{lang === "fr" ? " : " : ": "}{service.title}</a>
+        </div>
+      </div>
+      <div data-reveal data-parallax="image" class="relative mt-10 aspect-[16/10] overflow-hidden bg-light md:mt-14 md:aspect-[21/9]">
+        <Image src={landing.cover} alt={landing.coverAlt} widths={[960, 1600, 2400]} sizes="90vw" loading="eager" fetchpriority="high" />
+      </div>
+    </section>
+
+    <!-- Points -->
+    <section class="bg-white px-[5%] py-12 md:py-16">
+      <SectionLabel left={landing.pointsTitle.toUpperCase()} right="MARRAKECH" />
+      <ol class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-[30px]">
+        {
+          landing.points.map((point, i) => (
+            <li data-reveal class="border-t border-light pt-5">
+              <span class="text-[10px] tracking-[.14em] text-steel">{String(i + 1).padStart(2, '0')}</span>
+              <h2 class="mt-3 font-display text-[26px] leading-tight font-semibold tracking-[-.03em]">{point.title}</h2>
+              <p class="mt-3 max-w-[400px] text-[15px] leading-[1.6] text-graphite">{point.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- List and areas -->
+    <section class="px-[5%] py-12 md:py-16">
+      <div class="md:grid md:grid-cols-12 md:gap-[30px]">
+        <div class="md:col-span-6">
+          <SectionTitle class="mt-0!">{landing.listTitle}</SectionTitle>
+          <ul>
+            {landing.list.map((item) => <li data-reveal class="border-b border-light py-3 text-[17px] text-graphite first:border-t">{item}</li>)}
+          </ul>
+        </div>
+        <div class="mt-10 grid grid-cols-2 gap-3 md:col-span-5 md:col-start-8 md:mt-0 md:gap-[20px]">
+          {
+            frames.map((image, i) => (
+              <div data-reveal class:list={['relative overflow-hidden bg-light', i === 0 ? 'col-span-2 aspect-[16/10]' : 'aspect-square']}>
+                <Image src={image} alt="" widths={[500, 900]} sizes="(min-width: 801px) 35vw, 50vw" />
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-ink px-[5%] py-12 text-paper md:py-16">
+      <SectionLabel left={ui.areasTitle.toUpperCase()} right={`${String(areas.length).padStart(2, '0')}`} dark />
+      <p data-reveal class="mt-8 max-w-[560px] text-lg leading-[1.55] text-light">{ui.areasText}</p>
+      <ul class="mt-6 flex flex-wrap gap-x-8 gap-y-3 font-display text-[clamp(24px,3vw,44px)] font-semibold tracking-[-.04em]">
+        {areas.map((area) => <li data-reveal>{area}</li>)}
+      </ul>
+    </section>
+
+    <!-- Questions -->
+    <section class="px-[5%] py-12 md:py-16">
+      <SectionLabel left={ui.questions} right={`${String(landing.faq.length).padStart(2, '0')} ${ui.answers}`} />
+      <div class="mt-8 md:grid md:grid-cols-12 md:gap-[30px]">
+        <SectionTitle class="mt-0! md:col-span-5">{ui.goodToKnow[0]}<br /><em>{ui.goodToKnow[1]}</em></SectionTitle>
+        <div class="md:col-span-7">
+          {
+            landing.faq.map((item) => (
+              <details data-reveal class="group border-b border-light py-5 first:border-t">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-[20px] font-semibold tracking-[-.02em] [&::-webkit-details-marker]:hidden">
+                  {item.q}
+                  <span aria-hidden="true" class="text-steel transition-transform duration-200 ease-out group-open:rotate-45">+</span>
+                </summary>
+                <p class="mt-4 max-w-[560px] text-[15px] leading-[1.6] text-graphite">{item.a}</p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Other local pages -->
+    <section class="bg-white px-[5%] py-12 md:py-16">
+      <SectionLabel left={ui.alsoIn} right={`${String(others.length).padStart(2, '0')}`} />
+      <ul class="mt-6">
+        {
+          others.map((other) => (
+            <li data-reveal class="border-b border-light">
+              <a href={landingPath(other.slug, lang)} class="group flex items-center justify-between gap-6 py-5">
+                <span class="font-display text-[clamp(24px,3vw,44px)] font-semibold tracking-[-.04em]">{other.title.join(' ')}</span>
+                <span aria-hidden="true" class="transition-transform duration-200 ease-out group-hover:translate-x-[3px] group-hover:-translate-y-[3px]">↗</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <Contact index="MARRAKECH" lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Layout>

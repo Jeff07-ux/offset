@@ -1,31 +1,101 @@
 ---
 import Motion from '../components/Motion.astro';
+import { SITE } from '../data/site';
+import { alternatesFor, langOf, normalize, type Lang } from '../i18n';
 import '../styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
+  /** Defaults to the language of the URL (/fr/... is French). */
+  lang?: Lang;
+  /** Absolute or root-relative image for link previews. */
+  image?: string;
+  /** Open Graph type: 'website' for pages, 'article' for blog posts. */
+  type?: 'website' | 'article';
+  /** Keeps the page out of search results and the sitemap. */
+  noindex?: boolean;
+  /** JSON-LD objects to add to the page. */
+  schema?: object | object[];
 }
 
+const defaults = {
+  en: {
+    title: 'OFFSET — Property Photography, Film & Websites in Marrakech',
+    description:
+      'Creative studio in Marrakech for real estate and hospitality: property photography, videography, websites, SEO, branding and design.',
+  },
+  fr: {
+    title: 'OFFSET — Photo, vidéo et sites web immobiliers à Marrakech',
+    description:
+      'Studio créatif à Marrakech pour l’immobilier et l’hôtellerie : photographie, vidéo, sites web, référencement SEO, identité visuelle et design.',
+  },
+};
+
+const lang = Astro.props.lang ?? langOf(Astro.url.pathname);
 const {
-  title = 'OFFSET — Photography, Film & Websites',
-  description = 'Photography, videography and websites for properties worth seeing.',
+  title = defaults[lang].title,
+  description = defaults[lang].description,
+  image = SITE.ogImage,
+  type = 'website',
+  noindex = false,
+  schema,
 } = Astro.props;
+
+const site = Astro.site ?? new URL(SITE.url);
+/** Absolute URL in the same form as the sitemap: folders end with a slash. */
+const abs = (p: string) => {
+  const n = normalize(p);
+  return new URL(n.endsWith('/') ? n : `${n}/`, site).href;
+};
+const canonical = abs(Astro.url.pathname);
+const alternates = alternatesFor(Astro.url.pathname);
+const ogImage = new URL(image, site).href;
+const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 ---
 
 <!doctype html>
-<html lang="en" class="scroll-pt-[56px]">
+<html lang={lang} class="scroll-pt-[56px]">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
+    {
+      !noindex && alternates && (
+        <>
+          <link rel="alternate" hreflang="en" href={abs(alternates.en)} />
+          <link rel="alternate" hreflang="fr" href={abs(alternates.fr)} />
+          <link rel="alternate" hreflang="x-default" href={abs(alternates.en)} />
+        </>
+      )
+    }
+
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_GB'} />
+    {alternates && <meta property="og:locale:alternate" content={lang === 'fr' ? 'en_GB' : 'fr_FR'} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#f9f9f7" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
     <slot name="head" />
   </head>
   <body class="m-0 bg-paper font-sans text-ink antialiased">

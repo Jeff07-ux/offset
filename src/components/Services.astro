@@ -2,41 +2,62 @@
 import SectionTitle from './SectionTitle.astro';
 import SubServices from './SubServices.astro';
 import { Image } from 'astro:assets';
-import livingRoom from '../assets/gallery/63-livin-room-dsc06874-hdr.webp';
-import lounge from '../assets/gallery/27-dsc06861-hdr.webp';
 
-const services = [
-  {
-    number: '01 / STILL IMAGE',
-    title: 'Photography',
-    text: 'Considered images for Airbnb listings, interior design projects and spaces of every kind, revealing their character, details and atmosphere.',
-    subs: ['Airbnb', 'Interior design', 'Spaces'],
-    image: livingRoom,
-    alt: 'Living room of a villa with garden views, photographed by OFFSET',
-    link: { href: '/services/photography', label: 'Explore photography' },
-    extra: null,
+import { getServices } from '../data/services';
+import { path, servicePath, type Lang } from '../i18n';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'en' } = Astro.props;
+const copy = {
+  en: {
+    title: ['Three ways to', 'show your space.'],
+    lead: 'Photography, film and websites made to bring properties to life.',
+    all: 'All six services',
+    explore: 'Explore',
+    texts: {
+      photography: 'Considered images for Airbnb listings, interior design projects and spaces of every kind, revealing their character, details and atmosphere.',
+      videography: 'Commercial and realtor films that move through a property and give a feeling for being there.',
+      websites: 'Distinctive websites for real estate and businesses, built to be found through SEO and to bring your imagery and your property together.',
+    },
+    reelAlt: 'Film of a resort property by OFFSET',
+    card: ['Spaces', 'deserve', 'to be seen.'],
+    cardFoot: 'DISCOVER THE PROPERTY',
   },
-  {
-    number: '02 / MOTION',
-    title: 'Videography',
-    text: 'Commercial and realtor films that move through a property and give a feeling for being there.',
-    subs: ['Commercial', 'Realtor', 'Films'],
-    image: null,
-    alt: 'Film of a resort property by OFFSET',
-    link: { href: '/services/videography', label: 'Explore videography' },
-    extra: 'reel',
+  fr: {
+    title: ['Trois façons de', 'montrer votre lieu.'],
+    lead: 'Photographie, vidéo et sites web pour donner vie aux biens.',
+    all: 'Les six services',
+    explore: 'Découvrir',
+    texts: {
+      photography: 'Des images soignées pour les annonces Airbnb, les projets d’architecture intérieure et les lieux de toute nature, qui révèlent leur caractère, leurs détails et leur atmosphère.',
+      videography: 'Des films commerciaux et immobiliers qui parcourent un bien et donnent la sensation d’y être.',
+      websites: 'Des sites web distinctifs pour l’immobilier et les entreprises, conçus pour être trouvés grâce au SEO et pour réunir vos images et votre bien.',
+    },
+    reelAlt: 'Film d’un complexe hôtelier par OFFSET',
+    card: ['Les lieux', 'méritent', 'd’être vus.'],
+    cardFoot: 'DÉCOUVRIR LE BIEN',
   },
-  {
-    number: '03 / DIGITAL',
-    title: 'Website creation',
-    text: 'Distinctive websites for real estate and businesses, built to be found through SEO and to bring your imagery and your property together.',
-    subs: ['Real estate', 'Business', 'SEO'],
-    image: lounge,
-    alt: 'Open-plan lounge photographed for a property website',
-    link: { href: '/services/websites', label: 'Explore websites' },
-    extra: 'web',
-  },
-];
+}[lang];
+
+// The homepage shows the three core services; /services lists all of them.
+const extras = { photography: null, videography: 'reel', websites: 'web' } as const;
+const services = getServices(lang)
+  .filter((s) => s.key in extras)
+  .map((s) => {
+    const key = s.key as keyof typeof extras;
+    return {
+      number: `${s.number} / ${s.eyebrow}`,
+      title: s.title,
+      text: copy.texts[key],
+      subs: s.subs,
+      image: key === 'videography' ? null : s.cover,
+      alt: key === 'videography' ? copy.reelAlt : s.coverAlt,
+      link: { href: servicePath(s.slug, lang), label: `${copy.explore} ${s.title.toLowerCase()}` },
+      extra: extras[key],
+    };
+  });
 const count = String(services.length).padStart(2, '0');
 ---
 
@@ -54,9 +75,10 @@ const count = String(services.length).padStart(2, '0');
 <section id="services" class="block w-full bg-white">
   <div class="px-[5%] pt-10 md:pt-12">
     <div data-reveal-line class="relative block pt-8 pb-8 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-light md:flex md:flex-wrap md:items-end md:justify-between md:gap-[15px] md:pb-10">
-      <SectionTitle class="m-0!">Three ways to<br /><em>show your space.</em></SectionTitle>
+      <SectionTitle class="m-0!">{copy.title[0]}<br /><em>{copy.title[1]}</em></SectionTitle>
       <p data-reveal class="mt-5 max-w-[300px] leading-[1.6] text-graphite md:mt-0">
-        Photography, film and websites made to bring properties to life.
+        {copy.lead}
+        <a class="mt-4 flex w-fit gap-[30px] border-b pb-1.5 text-[12px] font-bold text-ink" href={path('services', lang)}>{copy.all} <span aria-hidden="true">↗</span></a>
       </p>
     </div>
   </div>
@@ -91,7 +113,7 @@ const count = String(services.length).padStart(2, '0');
                 <h3 data-stagger class="my-4 font-display text-[clamp(40px,6vw,96px)] leading-[1.02] font-semibold tracking-[-.05em]">{service.title}</h3>
                 <p data-stagger class="max-w-[380px] text-[15px] leading-[1.55] text-graphite">{service.text}</p>
                 <div data-stagger>
-                  <SubServices items={service.subs} label={`${service.title} services`} />
+                  <SubServices items={service.subs} label={service.title} />
                 </div>
                 <a data-stagger class="mt-6 inline-flex w-fit items-center gap-[30px] border-b pb-1.5 text-[12px] font-bold" href={service.link.href}>
                   {service.link.label} <span aria-hidden="true">↗</span>
@@ -134,9 +156,9 @@ const count = String(services.length).padStart(2, '0');
                   <div class="absolute inset-[12%] flex flex-col justify-between bg-[#111d] p-[7%] text-paper">
                     <span class="font-display text-[10px] font-semibold tracking-[.12em]">OFFSET / DIGITAL</span>
                     <b class="font-display text-[clamp(26px,3.4vw,56px)] leading-none font-semibold tracking-[-.05em]">
-                      Spaces<br />deserve<br />to be seen.
+                      {copy.card[0]}<br />{copy.card[1]}<br />{copy.card[2]}
                     </b>
-                    <i class="font-display text-[10px] font-semibold tracking-[.12em]">DISCOVER THE PROPERTY</i>
+                    <i class="font-display text-[10px] font-semibold tracking-[.12em]">{copy.cardFoot}</i>
                   </div>
                 )}
               </div>

@@ -2,28 +2,34 @@
 import Button from './Button.astro';
 import SectionLabel from './SectionLabel.astro';
 import SectionTitle from './SectionTitle.astro';
+import { SITE, whatsappLink } from '../data/site';
+import { langOf, path, t, type Lang } from '../i18n';
 
 interface Props {
   /** Right-hand label, e.g. the section count on the homepage. */
   index?: string;
+  lang?: Lang;
 }
 const { index = '04 / 04' } = Astro.props;
+const lang = Astro.props.lang ?? langOf(Astro.url.pathname);
+const words = t(lang).contact;
 ---
 
 <section
   id="contact"
   class="grid min-h-[460px] w-full grid-cols-[1fr_auto] bg-ink px-[5%] py-10 text-paper md:py-12"
 >
-  <SectionLabel left="LET’S TALK" right={index} dark />
+  <SectionLabel left={words.label} right={index} dark />
   <div class="self-center pt-8">
-    <p data-reveal class="text-[11px] font-bold tracking-[.14em] text-steel">Have something in mind?</p>
-    <SectionTitle class="text-[clamp(60px,8vw,130px)]!">Let’s make<br /><em>something matter.</em></SectionTitle>
-    <p data-reveal class="mb-[30px] text-[17px] text-light">
-      Tell us what you’re working on. We’ll take it from there, together.
-    </p>
-    <div data-reveal><Button light>Contact details to be added</Button></div>
+    <p data-reveal class="text-[11px] font-bold tracking-[.14em] text-steel">{words.kicker}</p>
+    <SectionTitle class="text-[clamp(60px,8vw,130px)]!">{words.title[0]}<br /><em>{words.title[1]}</em></SectionTitle>
+    <p data-reveal class="mb-[30px] text-[17px] text-light">{words.text}</p>
+    <div data-reveal class="flex flex-wrap items-center gap-x-8 gap-y-5">
+      <Button href={whatsappLink(words.prefill)} light>{words.whatsapp} <span aria-hidden="true">↗</span></Button>
+      <a class="border-b pb-[5px] text-[13px]" href={path('contact', lang)}>{words.form}</a>
+    </div>
   </div>
   <div data-reveal class="hidden self-end text-[11px] leading-[1.7] tracking-[.12em] text-silver md:block">
-    MARRAKECH<br />MOROCCO<br /><br />WEB · IMAGE · IDEAS
+    MARRAKECH<br />{lang === 'fr' ? 'MAROC' : 'MOROCCO'}<br /><br />{SITE.whatsappDisplay}
   </div>
 </section>

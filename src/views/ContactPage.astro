@@ -1,0 +1,199 @@
+---
+// Contact page, in English or French. Routes: /contact and /fr/contact.
+// Every enquiry goes to WhatsApp: the form builds a message and opens a chat with the studio.
+// Without JavaScript the form still opens WhatsApp with the message field alone.
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import { SITE, whatsappLink } from '../data/site';
+import { getServices } from '../data/services';
+import { path, t, type Lang } from '../i18n';
+import { breadcrumbSchema, businessSchema } from '../lib/schema';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+const services = getServices(lang);
+
+const words = {
+  en: {
+    metaTitle: 'Contact — OFFSET, Creative Studio in Marrakech',
+    description: 'Start a project with OFFSET in Marrakech: photography, film, websites, SEO, branding and design. Send us a message on WhatsApp.',
+    label: 'CONTACT',
+    title: ['Start a', 'project.'],
+    lead: 'Tell us about the property or the business, and what you need. The form opens WhatsApp with your message ready to send.',
+    direct: 'WHATSAPP',
+    directText: 'Prefer to write directly?',
+    open: 'Open WhatsApp',
+    studio: 'STUDIO',
+    city: ['Marrakech', 'Morocco'],
+    fields: {
+      name: 'Your name',
+      service: 'What do you need?',
+      several: 'Several services',
+      property: 'Type of property or business',
+      propertyOptions: ['Villa', 'Riad', 'Apartment', 'Hotel or guest house', 'Real estate agency', 'Developer', 'Other'],
+      location: 'Location',
+      locationHint: 'e.g. Palmeraie, Medina, Guéliz',
+      timing: 'Timing',
+      timingHint: 'e.g. next month, before the season',
+      message: 'Your message',
+      choose: 'Choose…',
+      send: 'Send on WhatsApp',
+      note: 'Sending opens WhatsApp on your phone or computer. Nothing is stored on this website.',
+    },
+    msg: { intro: 'Hello OFFSET,', name: 'Name', service: 'Service', property: 'Property', location: 'Location', timing: 'Timing' },
+  },
+  fr: {
+    metaTitle: 'Contact — OFFSET, studio créatif à Marrakech',
+    description: 'Démarrez un projet avec OFFSET à Marrakech : photographie, vidéo, sites web, SEO, identité visuelle et design. Écrivez-nous sur WhatsApp.',
+    label: 'CONTACT',
+    title: ['Démarrer', 'un projet.'],
+    lead: 'Parlez-nous du bien ou de l’entreprise, et de vos besoins. Le formulaire ouvre WhatsApp avec votre message prêt à envoyer.',
+    direct: 'WHATSAPP',
+    directText: 'Vous préférez écrire directement ?',
+    open: 'Ouvrir WhatsApp',
+    studio: 'STUDIO',
+    city: ['Marrakech', 'Maroc'],
+    fields: {
+      name: 'Votre nom',
+      service: 'De quoi avez-vous besoin ?',
+      several: 'Plusieurs services',
+      property: 'Type de bien ou d’activité',
+      propertyOptions: ['Villa', 'Riad', 'Appartement', 'Hôtel ou maison d’hôtes', 'Agence immobilière', 'Promoteur', 'Autre'],
+      location: 'Lieu',
+      locationHint: 'ex. Palmeraie, Médina, Guéliz',
+      timing: 'Délai',
+      timingHint: 'ex. le mois prochain, avant la saison',
+      message: 'Votre message',
+      choose: 'Choisir…',
+      send: 'Envoyer sur WhatsApp',
+      note: 'L’envoi ouvre WhatsApp sur votre téléphone ou votre ordinateur. Rien n’est enregistré sur ce site.',
+    },
+    msg: { intro: 'Bonjour OFFSET,', name: 'Nom', service: 'Service', property: 'Bien', location: 'Lieu', timing: 'Délai' },
+  },
+}[lang];
+const f = words.fields;
+
+const schema = [
+  businessSchema(words.description),
+  breadcrumbSchema([
+    [ui.breadcrumbHome, path('home', lang)],
+    ['Contact', path('contact', lang)],
+  ]),
+];
+
+const field = 'mt-2 w-full border-b border-light bg-transparent py-3 text-[16px] text-ink outline-none transition-colors placeholder:text-silver focus:border-ink';
+const label = 'block text-[10px] font-bold tracking-[.14em] text-steel';
+---
+
+<Layout title={words.metaTitle} description={words.description} lang={lang} schema={schema}>
+  <Header lang={lang} />
+  <main id="top">
+    <section class="px-[5%] pt-[calc(72px+40px)] pb-12 md:pt-[calc(72px+64px)] md:pb-20">
+      <SectionLabel left={words.label} right="MARRAKECH" />
+      <div class="mt-6 md:grid md:grid-cols-12 md:gap-[30px]">
+        <div class="md:col-span-5">
+          <h1
+            data-split
+            class="mt-[22px] font-display text-[clamp(50px,7vw,120px)] leading-[.98] font-bold tracking-[-.07em] uppercase [&_em]:font-normal [&_em]:tracking-[-.055em] [&_em]:text-steel [&_em]:not-italic"
+          >
+            {words.title[0]}<br /><em>{words.title[1]}</em>
+          </h1>
+          <p data-reveal class="mt-6 max-w-[400px] text-lg leading-[1.55] text-graphite">{words.lead}</p>
+
+          <div data-reveal class="mt-10 grid grid-cols-2 gap-6 border-t border-light pt-6 text-[14px] leading-[1.7]">
+            <div>
+              <p class={label}>{words.direct}</p>
+              <p class="mt-2 text-graphite">{words.directText}</p>
+              <a class="mt-2 inline-flex gap-4 border-b pb-1 font-semibold" href={whatsappLink()} target="_blank" rel="noopener">
+                {SITE.whatsappDisplay} <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <div>
+              <p class={label}>{words.studio}</p>
+              <address class="mt-2 text-graphite not-italic">
+                {SITE.streetAddress && <>{SITE.streetAddress}<br /></>}
+                {words.city[0]}<br />{words.city[1]}
+              </address>
+            </div>
+          </div>
+        </div>
+
+        <form
+          id="brief"
+          data-reveal
+          class="mt-12 grid grid-cols-1 gap-x-[30px] gap-y-8 md:col-span-6 md:col-start-7 md:mt-4 md:grid-cols-2"
+          action={`https://wa.me/${SITE.whatsapp}`}
+          method="get"
+          target="_blank"
+          data-intro={words.msg.intro}
+          data-labels={JSON.stringify(words.msg)}
+        >
+          <label class="md:col-span-2">
+            <span class={label}>{f.name}</span>
+            <input class={field} type="text" data-key="name" autocomplete="name" required />
+          </label>
+          <label>
+            <span class={label}>{f.service}</span>
+            <select class={field} data-key="service" required>
+              <option value="">{f.choose}</option>
+              {services.map((s) => <option>{s.title}</option>)}
+              <option>{f.several}</option>
+            </select>
+          </label>
+          <label>
+            <span class={label}>{f.property}</span>
+            <select class={field} data-key="property">
+              <option value="">{f.choose}</option>
+              {f.propertyOptions.map((o) => <option>{o}</option>)}
+            </select>
+          </label>
+          <label>
+            <span class={label}>{f.location}</span>
+            <input class={field} type="text" data-key="location" placeholder={f.locationHint} />
+          </label>
+          <label>
+            <span class={label}>{f.timing}</span>
+            <input class={field} type="text" data-key="timing" placeholder={f.timingHint} />
+          </label>
+          <label class="md:col-span-2">
+            <span class={label}>{f.message}</span>
+            <textarea class:list={[field, 'min-h-[140px] resize-y']} name="text" rows="5" required></textarea>
+          </label>
+          <div class="md:col-span-2">
+            <button
+              type="submit"
+              class="inline-flex bg-[#171717] px-[22px] py-[18px] text-[13px] font-semibold text-white transition-[background-color,scale] duration-150 ease-out hover:bg-[#303238] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717] active:scale-[0.97]"
+            >
+              {f.send} <span aria-hidden="true" class="ml-6">↗</span>
+            </button>
+            <p class="mt-4 max-w-[420px] text-[12px] leading-[1.6] text-steel">{f.note}</p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+</Layout>
+
+<script>
+  // Turns the form into one WhatsApp message: the labelled fields first, then the message.
+  const form = document.getElementById('brief') as HTMLFormElement | null;
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const labels = JSON.parse(form.dataset.labels ?? '{}') as Record<string, string>;
+    const lines = [form.dataset.intro ?? ''];
+    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-key]').forEach((el) => {
+      const value = el.value.trim();
+      if (value) lines.push(`${labels[el.dataset.key!] ?? el.dataset.key}: ${value}`);
+    });
+    const message = (form.elements.namedItem('text') as HTMLTextAreaElement).value.trim();
+    if (message) lines.push('', message);
+    const url = `${form.action}?text=${encodeURIComponent(lines.join('\n'))}`;
+    window.open(url, '_blank', 'noopener');
+  });
+</script>

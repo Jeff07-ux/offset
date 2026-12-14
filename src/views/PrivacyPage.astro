@@ -1,0 +1,101 @@
+---
+// Privacy notice, in English or French. Routes: /privacy and /fr/confidentialite.
+// PLACEHOLDER: add the legal entity name and registration details, and have the text
+// reviewed before launch. Update it if analytics or a form backend are added.
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import { SITE } from '../data/site';
+import type { Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const entity = '[Legal entity name and registration number]';
+
+const words = {
+  en: {
+    metaTitle: 'Privacy — OFFSET',
+    description: 'How OFFSET handles personal information on this website and in WhatsApp conversations.',
+    title: 'Privacy',
+    updated: 'Last updated: December 2026',
+    sections: [
+      { h: 'Who we are', p: [`This website is run by OFFSET, a creative studio based in Marrakech, Morocco (${entity}).`] },
+      {
+        h: 'What this website collects',
+        p: [
+          'This website does not store the information you type into the contact form. The form only prepares a message and opens WhatsApp, where you decide whether to send it.',
+          'The website does not use advertising or analytics cookies.',
+        ],
+      },
+      {
+        h: 'WhatsApp conversations',
+        p: [
+          'When you message us on WhatsApp, we receive your name, phone number and what you write. We use this only to answer you and to prepare and deliver your project.',
+          'WhatsApp is operated by WhatsApp LLC / Meta, and its own privacy policy applies to the service.',
+        ],
+      },
+      {
+        h: 'Fonts and media',
+        p: ['Fonts are loaded from Google Fonts. Your browser therefore connects to Google servers, which receive your IP address.'],
+      },
+      {
+        h: 'Your rights',
+        p: [`You can ask us at any time what information we hold about you, and ask us to correct or delete it. Write to us on WhatsApp at ${SITE.whatsappDisplay}.`],
+      },
+    ],
+  },
+  fr: {
+    metaTitle: 'Confidentialité — OFFSET',
+    description: 'Comment OFFSET traite les informations personnelles sur ce site et dans les conversations WhatsApp.',
+    title: 'Confidentialité',
+    updated: 'Dernière mise à jour : décembre 2026',
+    sections: [
+      { h: 'Qui sommes-nous', p: [`Ce site est édité par OFFSET, studio créatif basé à Marrakech, Maroc (${entity}).`] },
+      {
+        h: 'Ce que ce site collecte',
+        p: [
+          'Ce site n’enregistre pas les informations saisies dans le formulaire de contact. Le formulaire prépare seulement un message et ouvre WhatsApp, où vous choisissez de l’envoyer ou non.',
+          'Ce site n’utilise pas de cookies publicitaires ni de mesure d’audience.',
+        ],
+      },
+      {
+        h: 'Conversations WhatsApp',
+        p: [
+          'Lorsque vous nous écrivez sur WhatsApp, nous recevons votre nom, votre numéro et votre message. Nous les utilisons uniquement pour vous répondre, préparer et réaliser votre projet.',
+          'WhatsApp est exploité par WhatsApp LLC / Meta, dont la politique de confidentialité s’applique au service.',
+        ],
+      },
+      {
+        h: 'Polices et médias',
+        p: ['Les polices sont chargées depuis Google Fonts. Votre navigateur se connecte donc aux serveurs de Google, qui reçoivent votre adresse IP.'],
+      },
+      {
+        h: 'Vos droits',
+        p: [`Vous pouvez à tout moment nous demander quelles informations nous détenons sur vous, et demander leur correction ou leur suppression. Écrivez-nous sur WhatsApp au ${SITE.whatsappDisplay}.`],
+      },
+    ],
+  },
+}[lang];
+---
+
+<Layout title={words.metaTitle} description={words.description} lang={lang}>
+  <Header lang={lang} />
+  <main id="top" class="px-[5%] pt-[calc(72px+40px)] pb-16 md:pt-[calc(72px+64px)] md:pb-24">
+    <SectionLabel left="OFFSET" right={words.updated.toUpperCase()} />
+    <h1 class="mt-8 font-display text-[clamp(44px,6vw,96px)] leading-[1] font-bold tracking-[-.07em] uppercase">{words.title}</h1>
+    <div class="mt-10 max-w-[680px] space-y-10">
+      {
+        words.sections.map((s) => (
+          <section>
+            <h2 class="font-display text-[24px] font-semibold tracking-[-.03em]">{s.h}</h2>
+            {s.p.map((p) => <p class="mt-3 text-[16px] leading-[1.7] text-graphite">{p}</p>)}
+          </section>
+        ))
+      }
+    </div>
+  </main>
+  <Footer lang={lang} />
+</Layout>

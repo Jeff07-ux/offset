@@ -1,0 +1,62 @@
+---
+// Case studies index. While there are no case studies yet, the page shows a short note
+// and stays out of search results (noindex, and excluded from the sitemap in astro.config).
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Contact from '../../components/Contact.astro';
+import Button from '../../components/Button.astro';
+import SectionLabel from '../../components/SectionLabel.astro';
+import { getProjects } from '../../lib/work';
+import { getServices } from '../../data/services';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const projects = await getProjects();
+const titles = Object.fromEntries(getServices('en').map((s) => [s.key, s.title]));
+---
+
+<Layout
+  title="Work — Property Photography, Film & Website Projects in Marrakech — OFFSET"
+  description="Case studies from OFFSET: photography, films and websites for villas, riads, hotels and real estate in Marrakech."
+  noindex={projects.length === 0}
+  schema={breadcrumbSchema([['Home', '/'], ['Work', '/work']])}
+>
+  <Header />
+  <main id="top">
+    <section class="px-[5%] pt-[calc(72px+40px)] pb-12 md:pt-[calc(72px+64px)] md:pb-20">
+      <SectionLabel left="WORK" right={`${String(projects.length).padStart(2, '0')} PROJECTS`} />
+      <h1 class="mt-8 font-display text-[clamp(50px,8vw,132px)] leading-[.98] font-bold tracking-[-.07em] uppercase [&_em]:font-normal [&_em]:tracking-[-.055em] [&_em]:text-steel [&_em]:not-italic">
+        Selected<br /><em>projects.</em>
+      </h1>
+      {
+        projects.length === 0 ? (
+          <div class="mt-8">
+            <p class="max-w-[460px] text-lg leading-[1.55] text-graphite">Case studies are on their way. In the meantime, browse the gallery or start a project with us.</p>
+            <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+              <Button href="/gallery" arrow>View the gallery</Button>
+              <a class="border-b pb-[5px] text-[13px]" href="/contact">Start a project</a>
+            </div>
+          </div>
+        ) : (
+          <ul class="mt-12 grid grid-cols-1 gap-x-[30px] gap-y-12 md:grid-cols-2">
+            {projects.map((p) => (
+              <li data-reveal>
+                <a href={`/work/${p.id}`} class="group block">
+                  <div class="relative aspect-[4/3] overflow-hidden bg-light">
+                    <Image class="transition-[scale] duration-500 ease-out group-hover:scale-[1.03]" src={p.data.cover} alt={p.data.coverAlt} widths={[700, 1100]} sizes="(min-width: 801px) 45vw, 100vw" />
+                  </div>
+                  <p class="mt-5 text-[10px] tracking-[.14em] text-steel">{p.data.location.toUpperCase()} · {p.data.services.map((s) => titles[s]).join(' · ').toUpperCase()}</p>
+                  <h2 class="mt-2 font-display text-[clamp(26px,2.6vw,40px)] font-semibold tracking-[-.04em]">{p.data.title}</h2>
+                  <p class="mt-2 max-w-[460px] text-[15px] leading-[1.6] text-graphite">{p.data.description}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+    <Contact index="OFFSET" />
+  </main>
+  <Footer />
+</Layout>

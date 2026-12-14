@@ -1,0 +1,198 @@
+---
+// About the studio, in English or French. Routes: /about and /fr/a-propos.
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Contact from '../components/Contact.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import { getServices, getProcess } from '../data/services';
+import { getLandings } from '../data/landings';
+import { landingPath, path, servicePath, t, type Lang } from '../i18n';
+import { breadcrumbSchema, businessSchema } from '../lib/schema';
+import cover from '../assets/gallery/38-dsc07326-2.webp';
+import side from '../assets/gallery/13-dsc01820.webp';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+const services = getServices(lang);
+const process = getProcess(lang);
+const landings = getLandings(lang);
+
+const words = {
+  en: {
+    metaTitle: 'About OFFSET — Creative Studio for Real Estate in Marrakech',
+    description:
+      'OFFSET is a creative studio in Marrakech bringing together photography, film, websites, SEO and branding for real estate and hospitality brands.',
+    label: 'THE STUDIO',
+    title: ['A studio for', 'places worth seeing.'],
+    lead: 'We are a creative agency bringing together film production, photography and web design to give real estate and hospitality brands a stronger digital presence.',
+    coverAlt: 'Terrace and pool of a villa photographed by OFFSET',
+    whyLabel: 'WHY ONE STUDIO',
+    why: [
+      'In real estate and hospitality, the photographs, the film and the website are often made by different people at different times. They rarely feel like they belong together.',
+      'OFFSET brings them into one studio. A villa, a riad, a hotel or an agency is shown with one eye and one standard, from the first shoot to the live website, so every place people meet the brand tells the same story.',
+    ],
+    principlesLabel: 'HOW WE THINK',
+    principlesTitle: ['What we', 'hold to.'],
+    principles: [
+      { title: 'Honest images', text: 'We show spaces as they are, at their best. Accurate images build trust, and trust brings the right buyers and guests.' },
+      { title: 'Calm, considered work', text: 'Light, timing and detail are planned before the camera comes out. Nothing is rushed or decorative for its own sake.' },
+      { title: 'One presence', text: 'Photography, film, website and brand are made to work together, so the whole is stronger than each part.' },
+    ],
+    doLabel: 'WHAT WE DO',
+    baseLabel: 'BASED IN MARRAKECH',
+    baseTitle: ['Rooted in', 'Marrakech.'],
+    base: 'We are based in Marrakech and work across the city, from riads in the Medina to villas in the Palmeraie, and travel across Morocco for projects. We work in English and French.',
+    howLabel: 'HOW WE WORK',
+    steps: 'STEPS',
+  },
+  fr: {
+    metaTitle: 'À propos d’OFFSET — Studio créatif pour l’immobilier à Marrakech',
+    description:
+      'OFFSET est un studio créatif à Marrakech qui réunit photographie, vidéo, sites web, SEO et identité visuelle pour les marques de l’immobilier et de l’hôtellerie.',
+    label: 'LE STUDIO',
+    title: ['Un studio pour', 'les lieux qui méritent d’être vus.'],
+    lead: 'Nous sommes une agence créative qui réunit production vidéo, photographie et création web pour donner aux marques de l’immobilier et de l’hôtellerie une présence digitale plus forte.',
+    coverAlt: 'Terrasse et piscine d’une villa photographiées par OFFSET',
+    whyLabel: 'POURQUOI UN SEUL STUDIO',
+    why: [
+      'Dans l’immobilier et l’hôtellerie, les photos, le film et le site web sont souvent réalisés par des personnes différentes, à des moments différents. Ils semblent rarement faire partie d’un même ensemble.',
+      'OFFSET les réunit dans un seul studio. Une villa, un riad, un hôtel ou une agence est présenté avec un même regard et une même exigence, de la première séance au site en ligne, pour que chaque point de contact raconte la même histoire.',
+    ],
+    principlesLabel: 'NOTRE APPROCHE',
+    principlesTitle: ['Ce qui nous', 'guide.'],
+    principles: [
+      { title: 'Des images honnêtes', text: 'Nous montrons les lieux tels qu’ils sont, sous leur meilleur jour. Des images fidèles créent la confiance, et la confiance attire les bons acheteurs et voyageurs.' },
+      { title: 'Un travail calme et réfléchi', text: 'La lumière, le moment et les détails sont préparés avant de sortir la caméra. Rien n’est précipité ni décoratif pour rien.' },
+      { title: 'Une seule présence', text: 'Photo, vidéo, site et identité sont conçus pour fonctionner ensemble, pour que l’ensemble soit plus fort que chaque partie.' },
+    ],
+    doLabel: 'CE QUE NOUS FAISONS',
+    baseLabel: 'BASÉS À MARRAKECH',
+    baseTitle: ['Ancrés à', 'Marrakech.'],
+    base: 'Nous sommes basés à Marrakech et intervenons dans toute la ville, des riads de la Médina aux villas de la Palmeraie, et nous nous déplaçons dans tout le Maroc pour nos projets. Nous travaillons en français et en anglais.',
+    howLabel: 'NOTRE MÉTHODE',
+    steps: 'ÉTAPES',
+  },
+}[lang];
+
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'AboutPage', name: words.metaTitle, description: words.description },
+  businessSchema(words.description),
+  breadcrumbSchema([
+    [ui.breadcrumbHome, path('home', lang)],
+    [ui.nav.studio, path('about', lang)],
+  ]),
+];
+---
+
+<Layout title={words.metaTitle} description={words.description} lang={lang} schema={schema}>
+  <Header dark lang={lang} />
+  <main id="top">
+    <section class="bg-ink px-[5%] pt-[calc(72px+40px)] pb-10 text-paper md:pt-[calc(72px+64px)] md:pb-14">
+      <SectionLabel left={words.label} right="OFFSET" dark />
+      <h1
+        data-split
+        class="mt-8 font-display text-[clamp(46px,8vw,132px)] leading-[.98] font-bold tracking-[-.07em] uppercase [&_em]:font-normal [&_em]:tracking-[-.055em] [&_em]:text-steel [&_em]:not-italic"
+      >
+        {words.title[0]}<br /><em>{words.title[1]}</em>
+      </h1>
+      <p data-reveal class="mt-8 max-w-[640px] text-lg leading-[1.55] text-light">{words.lead}</p>
+      <div data-reveal data-parallax="image" class="relative mt-10 aspect-[16/10] overflow-hidden bg-graphite md:mt-14 md:aspect-[21/9]">
+        <Image src={cover} alt={words.coverAlt} widths={[960, 1600, 2400]} sizes="90vw" loading="eager" fetchpriority="high" />
+      </div>
+    </section>
+
+    <!-- Why one studio -->
+    <section class="px-[5%] py-12 md:py-16">
+      <SectionLabel left={words.whyLabel} right="01" />
+      <div class="mt-8 md:grid md:grid-cols-12 md:gap-[30px]">
+        <div class="space-y-6 md:col-span-7">
+          {words.why.map((p) => <p data-reveal class="font-display text-[clamp(22px,2.2vw,34px)] leading-[1.3] font-medium tracking-[-.03em]">{p}</p>)}
+        </div>
+        <div data-reveal class="relative mt-10 aspect-[4/5] overflow-hidden bg-light md:col-span-4 md:col-start-9 md:mt-0">
+          <Image src={side} alt="" widths={[500, 900]} sizes="(min-width: 801px) 30vw, 100vw" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Principles -->
+    <section class="bg-white px-[5%] py-12 md:py-16">
+      <SectionLabel left={words.principlesLabel} right="03" />
+      <SectionTitle>{words.principlesTitle[0]}<br /><em>{words.principlesTitle[1]}</em></SectionTitle>
+      <ol class="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-[30px]">
+        {
+          words.principles.map((p, i) => (
+            <li data-reveal class="border-t border-light pt-5">
+              <span class="text-[10px] tracking-[.14em] text-steel">{String(i + 1).padStart(2, '0')}</span>
+              <h2 class="mt-3 font-display text-[26px] leading-tight font-semibold tracking-[-.03em]">{p.title}</h2>
+              <p class="mt-3 max-w-[400px] text-[15px] leading-[1.6] text-graphite">{p.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- What we do -->
+    <section class="px-[5%] py-12 md:py-16">
+      <SectionLabel left={words.doLabel} right={String(services.length).padStart(2, '0')} />
+      <ul class="mt-6">
+        {
+          services.map((s) => (
+            <li data-reveal class="border-b border-light">
+              <a href={servicePath(s.slug, lang)} class="group grid grid-cols-1 gap-2 py-5 md:grid-cols-12 md:items-center md:gap-[30px]">
+                <span class="text-[10px] tracking-[.14em] text-steel md:col-span-2">{s.number} / {s.eyebrow}</span>
+                <span class="font-display text-[clamp(26px,3vw,44px)] font-semibold tracking-[-.04em] md:col-span-4">{s.title}</span>
+                <span class="text-[15px] leading-[1.6] text-graphite md:col-span-5">{s.summary}</span>
+                <span aria-hidden="true" class="hidden justify-self-end transition-transform duration-200 ease-out group-hover:translate-x-[3px] group-hover:-translate-y-[3px] md:block">↗</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!--
+      TODO: team section. Add founder and team names, roles and a photo once provided.
+      Real names and faces are one of the strongest trust signals for this page.
+    -->
+
+    <!-- Marrakech -->
+    <section class="bg-white px-[5%] py-12 md:py-16">
+      <SectionLabel left={words.baseLabel} right="MA" />
+      <div class="mt-8 md:grid md:grid-cols-12 md:gap-[30px]">
+        <SectionTitle class="mt-0! md:col-span-5">{words.baseTitle[0]}<br /><em>{words.baseTitle[1]}</em></SectionTitle>
+        <div class="md:col-span-6 md:col-start-7">
+          <p data-reveal class="text-lg leading-[1.6] text-graphite">{words.base}</p>
+          <ul class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+            {landings.map((l) => <li data-reveal><a class="border-b pb-1 text-[13px] font-semibold" href={landingPath(l.slug, lang)}>{l.title.join(' ')}</a></li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Process -->
+    <section class="bg-ink px-[5%] py-12 text-paper md:py-16">
+      <SectionLabel left={words.howLabel} right={`${String(process.length).padStart(2, '0')} ${words.steps}`} dark />
+      <ol class="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-4 md:gap-[30px]">
+        {
+          process.map((p) => (
+            <li data-reveal class="border-t border-graphite pt-5">
+              <span class="text-[10px] tracking-[.14em] text-steel">{p.step}</span>
+              <h3 class="mt-3 font-display text-[24px] font-semibold tracking-[-.03em]">{p.title}</h3>
+              <p class="mt-3 text-[14px] leading-[1.6] text-light">{p.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <div class="h-px bg-graphite" aria-hidden="true"></div>
+    <Contact index="OFFSET" lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Layout>

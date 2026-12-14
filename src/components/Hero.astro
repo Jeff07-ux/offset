@@ -14,8 +14,31 @@
 import { getImage } from 'astro:assets';
 import Button from './Button.astro';
 import { photos } from '../data/gallery';
+import type { Lang } from '../i18n';
 
-const picks = [16, 63, 13, 30, 58, 38, 74, 22, 27, 42, 8, 47, 3, 69, 5, 19, 33, 56];
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'en' } = Astro.props;
+const copy = {
+  en: {
+    group: 'Photographs by OFFSET',
+    title: ['Ideas made', 'visible.'],
+    lead: 'Photography, videography and websites for properties worth seeing.',
+    work: 'Explore our work',
+    talk: 'Start a conversation',
+  },
+  fr: {
+    group: 'Photographies par OFFSET',
+    title: ['Des idées', 'rendues visibles.'],
+    lead: 'Photographie, vidéo et sites web pour les biens qui méritent d’être vus.',
+    work: 'Découvrir nos réalisations',
+    talk: 'Démarrer la conversation',
+  },
+}[lang];
+
+// Eight photos, as in the offset-final-ref build.
+const picks = [16, 63, 13, 30, 58, 38, 74, 22];
 const cards = await Promise.all(
   picks.map(async (n) => {
     const photo = photos.find((p) => p.n === n) ?? photos[n % photos.length];
@@ -25,10 +48,43 @@ const cards = await Promise.all(
 );
 ---
 
+<!--
+  Opening: the OFFSET logo assembles letter by letter (soft focus), a thin line draws under it,
+  then the cover disappears. Hidden unless the script below adds .play, so the page is never
+  covered when JavaScript is off.
+-->
+<div class="offset-intro" id="offset-intro" aria-hidden="true">
+  <div class="offset-logo-animated">
+    <img class="intro-o" src="/media/offset-logo.svg" alt="" />
+    {[1, 2, 3, 4, 5].map((n) => <img class={`intro-rest intro-letter-${n}`} src="/media/offset-logo.svg" alt="" />)}
+  </div>
+  <span class="offset-intro-line"></span>
+</div>
+<!-- Intro paused for now. To turn it back on, restore this inline script:
+  <script is:inline>document.getElementById('offset-intro').classList.add('play');</script>
+-->
+
+<!--
+  Effect runtime. PLACEHOLDER: add the licence key (data-aifx-key="...") before launch;
+  without one the live site shows a "Made in AIDesigner" badge (not on localhost).
+-->
+<script is:inline async src="https://cdn.aidesigner.ai/effects/runtime/v1.js"></script>
+
 <section data-passage class="passage relative bg-white">
-  <div class="passage-pin sticky top-0 h-svh overflow-hidden">
+  <div class="passage-pin sticky top-0 isolate h-svh overflow-hidden">
+    <!-- Fluid smoke background (aidesigner.ai effect). Sits behind the photos and copy. -->
+    <div
+      data-aifx="fluid-smoke"
+      data-aifx-colors="#ffffff,#ffffff"
+      data-aifx-bg="#bababa"
+      data-aifx-warp="0.52"
+      data-aifx-rise="1"
+      data-aifx-mouse="0"
+      class="pointer-events-none absolute inset-0 -z-10"
+      aria-hidden="true"
+    ></div>
     <!-- The passage -->
-    <div class="passage-view absolute inset-0" role="group" aria-label="Photographs by OFFSET">
+    <div class="passage-view absolute inset-0" role="group" aria-label={copy.group}>
       <div class="passage-world">
         {
           cards.map((c, i) => (
@@ -47,15 +103,15 @@ const cards = await Promise.all(
         data-split
         class="font-display text-[clamp(52px,14vw,96px)] leading-[.9] font-extrabold tracking-[-.045em] uppercase md:text-[clamp(72px,min(9.4vw,18svh),176px)] [&_em]:font-normal [&_em]:text-steel [&_em]:not-italic"
       >
-        <span class="block">Ideas made</span>
-        <em class="block">visible.</em>
+        <span class="block">{copy.title[0]}</span>
+        <em class="block">{copy.title[1]}</em>
       </h1>
       <p data-par class="mt-[3svh] max-w-[340px] text-[15px] leading-[1.55] text-graphite md:text-base">
-        Photography, videography and websites for properties worth seeing.
+        {copy.lead}
       </p>
       <div data-par class="pointer-events-auto mt-[3.5svh] flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
-        <Button href="#work" arrow>Explore our work</Button>
-        <a class="border-b pb-[5px] text-[13px]" href="#contact">Start a conversation</a>
+        <Button href="#work" arrow>{copy.work}</Button>
+        <a class="border-b pb-[5px] text-[13px]" href="#contact">{copy.talk}</a>
       </div>
     </div>
   </div>
@@ -92,6 +148,7 @@ const cards = await Promise.all(
     cursor: pointer;
     opacity: 0; /* placed and shown by the script */
     will-change: transform, opacity;
+    scale: var(--initial-photo-scale, 1); /* photos start slightly larger and settle as the trip begins */
   }
   .passage-card img {
     width: 100%;
@@ -107,7 +164,133 @@ const cards = await Promise.all(
       radial-gradient(ellipse 80% 75% at 50% 50%, transparent 60%, rgb(255 255 255 / 0.9) 100%);
   }
 
+  /* Intro cover */
+  .offset-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483646;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    background: #faf9f6;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .offset-intro.play {
+    visibility: visible;
+    animation: intro-exit 0.6s ease 2.35s both;
+  }
+  .offset-logo-animated {
+    position: relative;
+    width: clamp(200px, 22vw, 320px);
+    aspect-ratio: 134 / 29;
+  }
+  .offset-logo-animated img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  /* Each image shows one slice of the logo: the O, then each following letter. */
+  .intro-o {
+    clip-path: inset(0 68% 0 0);
+  }
+  .intro-letter-1 {
+    clip-path: inset(0 57.5% 0 32%);
+  }
+  .intro-letter-2 {
+    clip-path: inset(0 44.5% 0 42.5%);
+  }
+  .intro-letter-3 {
+    clip-path: inset(0 31% 0 55.5%);
+  }
+  .intro-letter-4 {
+    clip-path: inset(0 17% 0 69%);
+  }
+  .intro-letter-5 {
+    clip-path: inset(0 0 0 83%);
+  }
+  .offset-intro.play .offset-logo-animated img {
+    animation: soft-focus 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .offset-intro.play .intro-o {
+    animation-delay: 0.08s;
+  }
+  .offset-intro.play .intro-letter-1 {
+    animation-delay: 0.24s;
+  }
+  .offset-intro.play .intro-letter-2 {
+    animation-delay: 0.38s;
+  }
+  .offset-intro.play .intro-letter-3 {
+    animation-delay: 0.52s;
+  }
+  .offset-intro.play .intro-letter-4 {
+    animation-delay: 0.66s;
+  }
+  .offset-intro.play .intro-letter-5 {
+    animation-delay: 0.8s;
+  }
+  .offset-intro-line {
+    width: 96px;
+    height: 1px;
+    background: #555;
+    opacity: 0;
+  }
+  .offset-intro.play .offset-intro-line {
+    animation: line-in 1.8s ease 0.4s both;
+  }
+  @keyframes intro-exit {
+    0%,
+    99% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @keyframes soft-focus {
+    from {
+      opacity: 0;
+      filter: blur(9px);
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+      transform: scale(1);
+    }
+  }
+  @keyframes line-in {
+    0% {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+    40%,
+    75% {
+      opacity: 0.5;
+      transform: scaleX(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scaleX(0.5);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .offset-intro.play {
+      animation-duration: 0.01ms;
+      animation-delay: 0.2s;
+    }
+    .offset-intro.play .offset-logo-animated img {
+      animation-duration: 0.01ms;
+      animation-delay: 0s;
+    }
     .passage {
       height: auto;
     }
@@ -164,6 +347,7 @@ const cards = await Promise.all(
 
     const render = (vel: number) => {
       const bend = Math.max(-1, Math.min(1, vel / 1800)); // speed-based lean
+      world.style.setProperty('--initial-photo-scale', (1 + 0.2 * Math.max(0, 1 - cam / 450)).toFixed(3));
       world.style.transform = `rotateX(${tiltY.toFixed(2)}deg) rotateY(${tiltX.toFixed(2)}deg)`;
       for (let i = 0; i < N; i++) {
         const side = i % 2 ? 1 : -1;

@@ -1,6 +1,10 @@
 ---
+interface Props {
+  href?: string;
+}
+const { href = '/' } = Astro.props;
 ---
 
-<a class="inline-flex items-center" href="/" aria-label="OFFSET home">
+<a class="inline-flex items-center" href={href} aria-label="OFFSET home">
   <img class="h-auto w-[96px]" src="/media/offset-logo.svg" alt="OFFSET logo" width="134" height="29" />
 </a>

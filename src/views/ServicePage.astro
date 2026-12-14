@@ -1,0 +1,273 @@
+---
+// One service page, in English or French. Routes: /services/[slug] and /fr/services/[slug].
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Contact from '../components/Contact.astro';
+import Button from '../components/Button.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import SubServices from '../components/SubServices.astro';
+import { getServices, getProcess, type Service } from '../data/services';
+import { getLandings } from '../data/landings';
+import { landingPath, path, servicePath, t, type Lang } from '../i18n';
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../lib/schema';
+
+interface Props {
+  service: Service;
+  lang: Lang;
+}
+const { service, lang } = Astro.props;
+const all = getServices(lang);
+const others = all.filter((s) => s.key !== service.key);
+const process = getProcess(lang);
+const local = getLandings(lang).filter((l) => l.service === service.key);
+const ui = t(lang);
+const pad = (n: number) => String(n).padStart(2, '0');
+
+const words = {
+  en: {
+    overview: 'OVERVIEW',
+    receive: 'YOU RECEIVE',
+    included: 'WHAT’S INCLUDED',
+    parts: 'PARTS',
+    care: ['Made with', 'care, end to end.'],
+    frames: ['Selected', 'frames.'],
+    gallery: 'View the gallery',
+    how: 'HOW WE WORK',
+    steps: 'STEPS',
+    also: 'ALSO FROM THE STUDIO',
+    more: 'MORE',
+    all: 'All services',
+    by: 'By OFFSET, a creative studio in Marrakech.',
+  },
+  fr: {
+    overview: 'APERÇU',
+    receive: 'VOUS RECEVEZ',
+    included: 'CE QUI EST INCLUS',
+    parts: 'ÉTAPES',
+    care: ['Fait avec', 'soin, de bout en bout.'],
+    frames: ['Images', 'choisies.'],
+    gallery: 'Voir la galerie',
+    how: 'NOTRE MÉTHODE',
+    steps: 'ÉTAPES',
+    also: 'AUSSI AU STUDIO',
+    more: 'AUTRES',
+    all: 'Tous les services',
+    by: 'Par OFFSET, studio créatif à Marrakech.',
+  },
+}[lang];
+
+const url = servicePath(service.slug, lang);
+const schema = [
+  serviceSchema({ name: service.title, description: service.summary, path: url }),
+  faqSchema(service.faq),
+  breadcrumbSchema([
+    [ui.breadcrumbHome, path('home', lang)],
+    [ui.services, path('services', lang)],
+    [service.title, url],
+  ]),
+];
+const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `${service.title} in Marrakech — OFFSET`;
+---
+
+<Layout title={metaTitle} description={`${service.summary} ${words.by}`} lang={lang} schema={schema}>
+  <Header dark lang={lang} />
+  <main id="top">
+    <!-- Hero: dark, with the service name and its cover beneath -->
+    <section class="bg-ink px-[5%] pt-[calc(72px+40px)] pb-10 text-paper md:pt-[calc(72px+64px)] md:pb-14">
+      <nav aria-label="Breadcrumb" class="text-[11px] font-medium tracking-[.14em] text-steel">
+        <a href={path('services', lang)} class="hover:text-paper">{ui.services.toUpperCase()}</a>
+        <span aria-hidden="true" class="mx-2">/</span>
+        <span aria-current="page" class="text-silver">{service.eyebrow}</span>
+      </nav>
+      <h1
+        data-split
+        class="mt-6 font-display text-[clamp(48px,9vw,150px)] leading-[.95] font-bold tracking-[-.07em] uppercase"
+      >
+        {service.title}
+      </h1>
+      <div class="mt-8 border-t border-graphite pt-6 md:grid md:grid-cols-12 md:gap-[30px]">
+        <p data-reveal class="text-lg leading-[1.55] text-light md:col-span-6">{service.summary}</p>
+        <div data-reveal class="md:col-span-5 md:col-start-8 md:flex md:justify-end [&_ul]:mt-5 [&_ul]:text-light md:[&_ul]:mt-0">
+          <SubServices items={service.subs} label={service.title} />
+        </div>
+      </div>
+
+      <div data-reveal data-parallax="image" class="relative mt-10 aspect-[16/10] overflow-hidden bg-graphite md:mt-14 md:aspect-[21/9]">
+        {
+          service.film ? (
+            <video
+              class="absolute inset-0 size-full object-cover"
+              src={service.film.src}
+              poster={service.film.poster}
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              aria-label={service.coverAlt}
+            />
+          ) : (
+            <Image src={service.cover} alt={service.coverAlt} widths={[960, 1600, 2400]} sizes="90vw" loading="eager" fetchpriority="high" />
+          )
+        }
+      </div>
+    </section>
+
+    <!-- Overview -->
+    <section class="px-[5%] py-12 md:py-16">
+      <SectionLabel left={words.overview} right={`${service.number} / ${pad(all.length)}`} />
+      <div class="mt-8 md:grid md:grid-cols-12 md:gap-[30px]">
+        <p data-reveal class="font-display text-[clamp(24px,2.6vw,40px)] leading-[1.25] font-medium tracking-[-.03em] md:col-span-8">
+          {service.intro}
+        </p>
+        <div data-reveal class="mt-8 md:col-span-3 md:col-start-10 md:mt-2">
+          <h2 class="text-[10px] font-bold tracking-[.14em] text-steel">{words.receive}</h2>
+          <ul class="mt-4">
+            {service.deliverables.map((d) => <li class="border-b border-light py-3 text-[15px] text-graphite">{d}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- What's included -->
+    <section class="bg-white px-[5%] py-12 md:py-16">
+      <SectionLabel left={words.included} right={`${pad(service.included.length)} ${words.parts}`} />
+      <SectionTitle>{words.care[0]}<br /><em>{words.care[1]}</em></SectionTitle>
+      <ol class="grid grid-cols-1 gap-x-[30px] gap-y-8 md:grid-cols-2">
+        {
+          service.included.map((item, i) => (
+            <li data-reveal class="grid grid-cols-[48px_1fr] border-t border-light pt-5">
+              <span class="text-[10px] tracking-[.14em] text-steel">{pad(i + 1)}</span>
+              <div>
+                <h3 class="font-display text-[26px] leading-tight font-semibold tracking-[-.03em]">{item.title}</h3>
+                <p class="mt-3 max-w-[440px] text-[15px] leading-[1.6] text-graphite">{item.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- Frames from the work -->
+    <section class="px-[5%] py-12 md:py-16">
+      <div class="mb-8 flex items-end justify-between gap-6">
+        <SectionTitle class="m-0!">{words.frames[0]}<br /><em>{words.frames[1]}</em></SectionTitle>
+        <a data-reveal href={path('gallery', lang)} class="hidden shrink-0 border-b pb-1.5 text-[12px] font-bold md:inline-flex md:gap-[30px]">
+          {words.gallery} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="grid grid-cols-2 gap-3 md:grid-cols-12 md:gap-[30px]">
+        {
+          service.frames.map((frame, i) => (
+            <div
+              data-reveal
+              class:list={[
+                'relative overflow-hidden bg-light',
+                i === 0 && 'col-span-2 aspect-[4/3] md:col-span-7 md:row-span-2 md:aspect-auto',
+                i === 1 && 'col-span-2 aspect-[16/10] md:col-span-5',
+                i > 1 && 'aspect-square md:col-span-5 md:aspect-[16/10]',
+                i === 3 && 'md:hidden',
+              ]}
+            >
+              <Image src={frame.image} alt={frame.alt} widths={[600, 1000, 1500]} sizes="(min-width: 801px) 50vw, 100vw" />
+            </div>
+          ))
+        }
+      </div>
+      <a href={path('gallery', lang)} class="mt-8 inline-flex gap-[30px] border-b pb-1.5 text-[12px] font-bold md:hidden">
+        {words.gallery} <span aria-hidden="true">↗</span>
+      </a>
+    </section>
+
+    <!-- Process -->
+    <section class="bg-ink px-[5%] py-12 text-paper md:py-16">
+      <SectionLabel left={words.how} right={`${pad(process.length)} ${words.steps}`} dark />
+      <ol class="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-4 md:gap-[30px]">
+        {
+          process.map((p) => (
+            <li data-reveal class="border-t border-graphite pt-5">
+              <span class="text-[10px] tracking-[.14em] text-steel">{p.step}</span>
+              <h3 class="mt-3 font-display text-[24px] font-semibold tracking-[-.03em]">{p.title}</h3>
+              <p class="mt-3 text-[14px] leading-[1.6] text-light">{p.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- Questions -->
+    <section class="px-[5%] py-12 md:py-16">
+      <SectionLabel left={ui.questions} right={`${pad(service.faq.length)} ${ui.answers}`} />
+      <div class="mt-8 md:grid md:grid-cols-12 md:gap-[30px]">
+        <SectionTitle class="mt-0! md:col-span-5">{ui.goodToKnow[0]}<br /><em>{ui.goodToKnow[1]}</em></SectionTitle>
+        <div class="md:col-span-7">
+          {
+            service.faq.map((item) => (
+              <details data-reveal class="group border-b border-light py-5 first:border-t">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-[20px] font-semibold tracking-[-.02em] [&::-webkit-details-marker]:hidden">
+                  {item.q}
+                  <span aria-hidden="true" class="text-steel transition-transform duration-200 ease-out group-open:rotate-45">+</span>
+                </summary>
+                <p class="mt-4 max-w-[560px] text-[15px] leading-[1.6] text-graphite">{item.a}</p>
+              </details>
+            ))
+          }
+          {
+            local.length > 0 && (
+              <div data-reveal class="mt-10">
+                <p class="text-[10px] font-bold tracking-[.14em] text-steel">{ui.footerMarrakech.toUpperCase()}</p>
+                <ul class="mt-3 flex flex-wrap gap-x-8 gap-y-2">
+                  {local.map((l) => (
+                    <li>
+                      <a class="border-b pb-1 text-[13px] font-semibold" href={landingPath(l.slug, lang)}>{l.title.join(' ')}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Other services -->
+    <section class="bg-white px-[5%] py-12 md:py-16">
+      <SectionLabel left={words.also} right={`${pad(others.length)} ${words.more}`} />
+      <div class="mt-8 grid grid-cols-1 gap-[30px] sm:grid-cols-2 md:grid-cols-3">
+        {
+          others.map((other) => (
+            <a href={servicePath(other.slug, lang)} class="group block">
+              <div data-reveal class="relative aspect-[16/10] overflow-hidden bg-graphite">
+                <Image
+                  class="transition-[scale] duration-500 ease-out group-hover:scale-[1.03]"
+                  src={other.cover}
+                  alt={other.coverAlt}
+                  widths={[500, 800]}
+                  sizes="(min-width: 801px) 30vw, (min-width: 640px) 45vw, 100vw"
+                />
+              </div>
+              <div data-reveal class="flex items-end justify-between pt-5">
+                <div>
+                  <span class="text-[10px] tracking-[.14em] text-steel">
+                    {other.number} / {other.eyebrow}
+                  </span>
+                  <h2 class="mt-2 font-display text-[clamp(26px,2.4vw,36px)] font-semibold tracking-[-.05em]">{other.title}</h2>
+                </div>
+                <span aria-hidden="true" class="mb-2 transition-transform duration-200 ease-out group-hover:translate-x-[3px] group-hover:-translate-y-[3px]">↗</span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+      <div data-reveal class="mt-10">
+        <Button href={path('services', lang)} arrow>{words.all}</Button>
+      </div>
+    </section>
+
+    <Contact index="OFFSET" lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Layout>

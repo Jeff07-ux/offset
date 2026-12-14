@@ -1,0 +1,91 @@
+---
+// One case study, from src/content/work.
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Contact from '../../components/Contact.astro';
+import SectionLabel from '../../components/SectionLabel.astro';
+import { getProjects, type Project } from '../../lib/work';
+import { getServices } from '../../data/services';
+import { servicePath } from '../../i18n';
+import { breadcrumbSchema } from '../../lib/schema';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props as { project: Project };
+const { Content } = await render(project);
+const services = getServices('en').filter((s) => project.data.services.includes(s.key));
+const d = project.data;
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: d.title,
+    description: d.description,
+    dateCreated: d.date.toISOString(),
+    locationCreated: { '@type': 'Place', name: d.location },
+    creator: { '@type': 'Organization', name: SITE.name },
+  },
+  breadcrumbSchema([
+    ['Home', '/'],
+    ['Work', '/work'],
+    [d.title, `/work/${project.id}`],
+  ]),
+];
+---
+
+<Layout title={`${d.title} — OFFSET`} description={d.description} schema={schema}>
+  <Header />
+  <main id="top">
+    <article>
+      <header class="px-[5%] pt-[calc(72px+40px)] md:pt-[calc(72px+64px)]">
+        <nav aria-label="Breadcrumb" class="text-[11px] font-medium tracking-[.14em] text-steel">
+          <a href="/work" class="hover:text-ink">WORK</a>
+          <span aria-hidden="true" class="mx-2">/</span>
+          <span aria-current="page">{d.location.toUpperCase()}</span>
+        </nav>
+        <h1 class="mt-6 font-display text-[clamp(44px,7vw,120px)] leading-[.98] font-bold tracking-[-.07em] uppercase">{d.title}</h1>
+        <div class="mt-8 grid grid-cols-2 gap-6 border-t border-light pt-6 text-[14px] md:grid-cols-4">
+          {d.client && <div><p class="text-[10px] font-bold tracking-[.14em] text-steel">CLIENT</p><p class="mt-2">{d.client}</p></div>}
+          <div><p class="text-[10px] font-bold tracking-[.14em] text-steel">LOCATION</p><p class="mt-2">{d.location}</p></div>
+          <div>
+            <p class="text-[10px] font-bold tracking-[.14em] text-steel">SERVICES</p>
+            <p class="mt-2">{services.map((s, i) => <>{i > 0 && ', '}<a class="border-b" href={servicePath(s.slug, 'en')}>{s.title}</a></>)}</p>
+          </div>
+          {d.url && <div><p class="text-[10px] font-bold tracking-[.14em] text-steel">WEBSITE</p><a class="mt-2 inline-block border-b" href={d.url} target="_blank" rel="noopener">Visit ↗</a></div>}
+        </div>
+        <div class="relative mt-10 aspect-[16/10] overflow-hidden bg-light md:aspect-[21/9]">
+          <Image src={d.cover} alt={d.coverAlt} widths={[960, 1600, 2400]} sizes="90vw" loading="eager" fetchpriority="high" />
+        </div>
+      </header>
+
+      <div class="px-[5%] py-12 md:py-16">
+        <SectionLabel left="THE PROJECT" right={d.date.getFullYear().toString()} />
+        <div class="prose-offset mt-8 max-w-[720px] text-[17px] leading-[1.7] text-graphite [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:font-display [&_h2]:text-[28px] [&_h2]:font-semibold [&_h2]:tracking-[-.03em] [&_h2]:text-ink [&_p]:mt-4">
+          <Content />
+        </div>
+      </div>
+
+      {
+        d.images.length > 0 && (
+          <div class="grid grid-cols-1 gap-3 px-[5%] pb-16 md:grid-cols-2 md:gap-[30px]">
+            {d.images.map((img) => (
+              <div data-reveal class="relative aspect-[4/3] overflow-hidden bg-light">
+                <Image src={img.src} alt={img.alt} widths={[700, 1100, 1500]} sizes="(min-width: 801px) 45vw, 100vw" />
+              </div>
+            ))}
+          </div>
+        )
+      }
+    </article>
+    <Contact index="OFFSET" />
+  </main>
+  <Footer />
+</Layout>
