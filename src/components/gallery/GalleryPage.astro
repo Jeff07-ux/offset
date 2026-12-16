@@ -1,0 +1,385 @@
+---
+// The /gallery page: hero, filter bar, masonry of photographs and the viewer.
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../Header.astro';
+import Footer from '../Footer.astro';
+import SectionTitle from '../SectionTitle.astro';
+import { categories, orderedPhotos } from '../../data/gallery';
+import heroImage from '../../assets/gallery/37-dsc07317.webp';
+
+const counts = Object.fromEntries(categories.map((c) => [c.id, orderedPhotos.filter((p) => p.category === c.id).length]));
+const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...categories.map((c) => ({ id: c.id, label: c.label, count: counts[c.id] }))];
+---
+
+<Layout title="Gallery — OFFSET" description="Property photography by OFFSET: pools, living spaces, bedrooms, architecture and details.">
+  <Header dark />
+  <main id="top" class="bg-paper">
+    <!-- Hero: a wide villa-and-pool frame from the shoot sits behind the title. -->
+    <section class="relative isolate flex min-h-[78svh] items-center justify-center overflow-hidden bg-ink px-[5%] py-28 text-center text-paper">
+      <Image
+        src={heroImage}
+        alt=""
+        widths={[960, 1600, 2400]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="gallery-hero-img absolute inset-0 -z-10 size-full object-cover"
+      />
+      <SectionTitle class="m-0! [text-shadow:0_2px_32px_rgb(17_17_17/.5)]">The collection</SectionTitle>
+    </section>
+
+    <!-- Filters: a floating frosted bar of pills; one ink pill slides behind the active filter. -->
+    <div class="gallery-filters sticky top-0 z-40 flex justify-center px-[5%] py-3 transition-[top] duration-300">
+      <div class="fx-pills relative flex max-w-full gap-1 overflow-x-auto rounded-full p-1" role="toolbar" aria-label="Filter photographs">
+        <span data-pill aria-hidden="true" class="fx-pill-bg" />
+        {
+          filters.map((f, i) => (
+            <button type="button" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'} class="fx-pill">
+              <span>{f.label}</span>
+              <span class="fx-pill-count">{f.count}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <section class="px-[5%] py-8 md:py-12" aria-label="Photographs">
+      <ul id="gallery-grid" class="columns-1 gap-3.5 sm:columns-2 lg:columns-3">
+        {
+          orderedPhotos.map((photo, i) => (
+            <li data-category={photo.category} class="mb-3.5 break-inside-avoid">
+              <button
+                type="button"
+                data-index={i}
+                class="group block w-full cursor-zoom-in overflow-hidden bg-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                aria-label={`Open photograph ${i + 1}: ${photo.alt}`}
+              >
+                <Image
+                  src={photo.image}
+                  alt={photo.alt}
+                  widths={[480, 800, 1200]}
+                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+                  loading={i < 6 ? 'eager' : 'lazy'}
+                  class="h-auto! transition-[scale,filter] duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03] group-hover:brightness-95"
+                />
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </main>
+  <Footer />
+
+  <!--
+    Viewer. The photo grows out of the thumbnail that was clicked and settles in the middle
+    of the screen; closing sends it back to its place in the grid. The page stays visible
+    behind it, blurred under a light veil.
+  -->
+  <dialog id="lightbox" aria-label="Photograph viewer">
+    <div class="flex h-full flex-col">
+      <div class="lb-bar flex items-center justify-between px-[5%] py-4 text-[12px] font-semibold text-ink">
+        <span id="lb-count" class="tracking-[.14em]"></span>
+        <button type="button" id="lb-close" class="border-b border-ink/40 pb-0.5 hover:border-ink">Close</button>
+      </div>
+      <div id="lb-stage" class="relative flex min-h-0 flex-1 items-center justify-center px-[5%] pb-8">
+        <img id="lb-img" alt="" />
+        <button type="button" id="lb-prev" aria-label="Previous photograph" class="absolute top-0 left-0 h-full w-1/4 cursor-w-resize"></button>
+        <button type="button" id="lb-next" aria-label="Next photograph" class="absolute top-0 right-0 h-full w-1/4 cursor-e-resize"></button>
+      </div>
+    </div>
+  </dialog>
+</Layout>
+
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    .gallery-hero-img { animation: gallery-hero-settle 2.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    @keyframes gallery-hero-settle { from { scale: 1.08; opacity: 0; } to { scale: 1; opacity: 1; } }
+  }
+
+  /* Keep the filter bar just under the fixed header while the header is showing. */
+  body:has(#site-header:not([data-hidden])) .gallery-filters { top: 52px; }
+  @media (min-width: 801px) {
+    body:has(#site-header:not([data-hidden])) .gallery-filters { top: 56px; }
+  }
+
+  /* ---------- viewer ---------- */
+  #lightbox {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+  /* The page behind, blurred under a light veil (no black). */
+  #lightbox::backdrop {
+    background: rgb(249 249 247 / 0.42);
+    -webkit-backdrop-filter: blur(26px) saturate(1.15);
+    backdrop-filter: blur(26px) saturate(1.15);
+    transition: opacity 0.5s ease;
+  }
+  #lightbox[data-closing]::backdrop,
+  #lightbox[data-closing] .lb-bar {
+    opacity: 0;
+  }
+  .lb-bar {
+    transition: opacity 0.4s ease;
+  }
+  #lb-img {
+    display: block;
+    max-width: none;
+    object-fit: cover;
+    transform-origin: 0 0;
+    box-shadow: 0 30px 80px -30px rgb(66 71 78 / 0.45);
+  }
+  #lb-img[data-loading] {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #lightbox[open]::backdrop { animation: lb-fade 0.5s ease-out; }
+    #lightbox[open] .lb-bar { animation: lb-fade 0.6s 0.15s ease-out both; }
+    #lb-img { transition: opacity 0.35s ease; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    #lightbox::backdrop {
+      background: rgb(249 249 247 / 0.96);
+      backdrop-filter: none;
+    }
+  }
+  @keyframes lb-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ---------- filters ---------- */
+  .fx-pills {
+    background: rgb(249 249 247 / 0.72);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+    border: 1px solid rgb(197 202 208 / 0.7);
+    box-shadow: 0 14px 40px -18px rgb(66 71 78 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.7);
+    scrollbar-width: none;
+  }
+  .fx-pill {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-graphite);
+    transition: color 0.45s ease;
+  }
+  .fx-pill:hover { color: var(--color-ink); }
+  .fx-pill[aria-pressed='true'] { color: var(--color-paper); }
+  .fx-pill:active { scale: 0.98; }
+  .fx-pill-count {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    opacity: 0.6;
+  }
+  .fx-pill-bg {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    height: calc(100% - 8px);
+    width: 0;
+    border-radius: 999px;
+    background: var(--color-ink);
+    transition: translate 0.55s cubic-bezier(0.16, 1, 0.3, 1), width 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .fx-pills { background: var(--color-paper); backdrop-filter: none; }
+  }
+
+  /* Filter change: the grid dims out, re-lays, then comes back. */
+  @media (prefers-reduced-motion: no-preference) {
+    #gallery-grid { transition: opacity 0.3s ease; }
+    #gallery-grid[data-switching] { opacity: 0; }
+  }
+</style>
+
+<script>
+  const grid = document.getElementById('gallery-grid')!;
+  const items = [...grid.querySelectorAll<HTMLLIElement>('li')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
+  /* ---------- filters ---------- */
+  // One ink pill that slides behind the active filter.
+  const pill = document.querySelector<HTMLElement>('[data-pill]');
+  const movePill = (btn: HTMLElement) => {
+    if (!pill) return;
+    pill.style.width = `${btn.offsetWidth}px`;
+    pill.style.translate = `${btn.offsetLeft}px 0`;
+  };
+  const pressed = () => buttons.find((b) => b.getAttribute('aria-pressed') === 'true')!;
+  if (pill) {
+    movePill(pressed());
+    window.addEventListener('resize', () => movePill(pressed()));
+    document.fonts?.ready.then(() => movePill(pressed()));
+  }
+
+  const applyFilter = (id: string | undefined) => {
+    items.forEach((li) => (li.hidden = id !== 'all' && li.dataset.category !== id));
+    const top = grid.getBoundingClientRect().top + window.scrollY - 160;
+    if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
+  };
+
+  for (const btn of buttons) {
+    btn.addEventListener('click', () => {
+      if (btn.getAttribute('aria-pressed') === 'true') return;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      movePill(btn);
+      if (reduce) return applyFilter(btn.dataset.filter);
+      grid.setAttribute('data-switching', '');
+      window.setTimeout(() => {
+        applyFilter(btn.dataset.filter);
+        grid.removeAttribute('data-switching');
+      }, 300);
+    });
+  }
+
+  /* ---------- viewer ---------- */
+  const dialog = document.getElementById('lightbox') as HTMLDialogElement;
+  const stage = document.getElementById('lb-stage')!;
+  const img = document.getElementById('lb-img') as HTMLImageElement;
+  const count = document.getElementById('lb-count')!;
+  type Lenis = { stop(): void; start(): void };
+  const lenis = () => (window as unknown as { lenis?: Lenis }).lenis;
+  let visible: HTMLImageElement[] = [];
+  let current = 0;
+  let aspect = 1.5;
+  let busy = false;
+
+  const largest = (el: HTMLImageElement) => el.srcset.split(',').pop()?.trim().split(' ')[0] || el.currentSrc || el.src;
+
+  // Size the photo to fit the stage, keeping its proportions.
+  const fit = () => {
+    const cs = getComputedStyle(stage);
+    const w = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const h = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const fw = Math.min(w, h * aspect);
+    img.style.width = `${Math.round(fw)}px`;
+    img.style.height = `${Math.round(fw / aspect)}px`;
+  };
+
+  // Start with the thumbnail's own (already loaded) file, then swap in the large one.
+  const load = (thumb: HTMLImageElement) => {
+    aspect = thumb.naturalWidth && thumb.naturalHeight ? thumb.naturalWidth / thumb.naturalHeight : thumb.width / thumb.height || 1.5;
+    img.src = thumb.currentSrc || thumb.src;
+    img.alt = thumb.alt;
+    const big = largest(thumb);
+    const pre = new Image();
+    pre.onload = () => {
+      if (visible[current] === thumb) img.src = big;
+    };
+    pre.src = big;
+    count.textContent = `${String(current + 1).padStart(2, '0')} / ${String(visible.length).padStart(2, '0')}`;
+    fit();
+  };
+
+  const onScreen = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    return r.bottom > 0 && r.top < innerHeight && r.width > 0;
+  };
+
+  // FLIP: the transform that puts the viewer photo exactly over the thumbnail.
+  const fromThumb = (thumb: HTMLImageElement) => {
+    const a = thumb.getBoundingClientRect();
+    const b = img.getBoundingClientRect();
+    return `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+  };
+
+  const open = (i: number) => {
+    current = i;
+    const thumb = visible[i];
+    img.getAnimations().forEach((a) => a.cancel());
+    img.removeAttribute('data-loading');
+    load(thumb);
+    dialog.removeAttribute('data-closing');
+    dialog.showModal();
+    lenis()?.stop();
+    fit();
+    if (reduce) return;
+    thumb.style.visibility = 'hidden';
+    // The thumbnail comes back once the photo has landed (unless the viewer is already closing).
+    img.animate([{ transform: fromThumb(thumb) }, { transform: 'none' }], { duration: 750, easing: EASE }).onfinish = () => {
+      if (!dialog.hasAttribute('data-closing')) thumb.style.visibility = '';
+    };
+  };
+
+  const close = () => {
+    if (!dialog.open || busy) return;
+    const thumb = visible[current];
+    const done = () => {
+      dialog.close();
+      dialog.removeAttribute('data-closing');
+      if (thumb) thumb.style.visibility = '';
+      lenis()?.start();
+      busy = false;
+    };
+    dialog.setAttribute('data-closing', '');
+    if (reduce) return done();
+    busy = true;
+    // Closing during the opening zoom: start the return trip from where the photo is now.
+    const now = getComputedStyle(img).transform;
+    img.getAnimations().forEach((x) => x.cancel());
+    const from = now && now !== 'none' ? now : 'none';
+    if (thumb && onScreen(thumb)) {
+      thumb.style.visibility = 'hidden';
+      img.animate([{ transform: from }, { transform: fromThumb(thumb) }], { duration: 600, easing: EASE, fill: 'forwards' }).onfinish = done;
+    } else {
+      img.animate([{ opacity: 1, transform: from }, { opacity: 0, transform: 'scale(0.96)' }], { duration: 350, easing: 'ease-out', fill: 'forwards' }).onfinish = done;
+    }
+  };
+
+  // Next / previous: a quick crossfade between photos.
+  const step = (d: number) => {
+    if (busy) return;
+    current = (current + d + visible.length) % visible.length;
+    img.setAttribute('data-loading', '');
+    window.setTimeout(
+      () => {
+        load(visible[current]);
+        requestAnimationFrame(() => img.removeAttribute('data-loading'));
+      },
+      reduce ? 0 : 180,
+    );
+  };
+
+  grid.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-index]');
+    if (!btn) return;
+    visible = items.filter((li) => !li.hidden).map((li) => li.querySelector('img')!);
+    open(visible.indexOf(btn.querySelector('img')!));
+  });
+
+  document.getElementById('lb-prev')!.addEventListener('click', () => step(-1));
+  document.getElementById('lb-next')!.addEventListener('click', () => step(1));
+  document.getElementById('lb-close')!.addEventListener('click', close);
+  // A click on the empty space around the photo closes the viewer.
+  stage.addEventListener('click', (e) => {
+    if (e.target === stage || e.target === img) close();
+  });
+  dialog.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    close();
+  });
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+  window.addEventListener('resize', () => dialog.open && fit());
+</script>
