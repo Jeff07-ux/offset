@@ -77,7 +77,7 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
     of the screen; closing sends it back to its place in the grid. The page stays visible
     behind it, blurred under a light veil.
   -->
-  <dialog id="lightbox" aria-label="Photograph viewer">
+  <dialog id="lightbox" aria-label="Photograph viewer" tabindex="-1">
     <div class="flex h-full flex-col">
       <div class="lb-bar flex items-center justify-between px-[5%] py-4 text-[12px] font-semibold text-ink">
         <span id="lb-count" class="tracking-[.14em]"></span>
@@ -85,8 +85,8 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
       </div>
       <div id="lb-stage" class="relative flex min-h-0 flex-1 items-center justify-center px-[5%] pb-8">
         <img id="lb-img" alt="" />
-        <button type="button" id="lb-prev" aria-label="Previous photograph" class="absolute top-0 left-0 h-full w-1/4 cursor-w-resize"></button>
-        <button type="button" id="lb-next" aria-label="Next photograph" class="absolute top-0 right-0 h-full w-1/4 cursor-e-resize"></button>
+        <button type="button" id="lb-prev" aria-label="Previous photograph" class="lb-zone lb-zone-prev absolute cursor-pointer"><span class="lb-arrow" aria-hidden="true"></span></button>
+        <button type="button" id="lb-next" aria-label="Next photograph" class="lb-zone lb-zone-next absolute cursor-pointer"><span class="lb-arrow" aria-hidden="true"></span></button>
       </div>
     </div>
   </dialog>
@@ -119,8 +119,8 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
   /* The page behind, blurred under a light veil (no black). */
   #lightbox::backdrop {
     background: rgb(249 249 247 / 0.42);
-    -webkit-backdrop-filter: blur(26px) saturate(1.15);
-    backdrop-filter: blur(26px) saturate(1.15);
+    -webkit-backdrop-filter: blur(6px) saturate(1.1);
+    backdrop-filter: blur(6px) saturate(1.1);
     transition: opacity 0.5s ease;
   }
   #lightbox[data-closing]::backdrop,
@@ -136,6 +136,66 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
     object-fit: cover;
     transform-origin: 0 0;
     box-shadow: 0 30px 80px -30px rgb(66 71 78 / 0.45);
+  }
+  /* Previous / next: a round frosted button on each half of the photo, shown on hover. */
+  .lb-zone {
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+  }
+  .lb-zone-next {
+    justify-content: flex-end;
+  }
+  .lb-arrow {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    color: var(--color-ink);
+    background: rgb(249 249 247 / 0.78);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px -10px rgb(17 17 17 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.6);
+    opacity: 0;
+    translate: var(--lb-nudge, 0) 0;
+    transition: opacity 0.3s ease, translate 0.4s cubic-bezier(0.16, 1, 0.3, 1), scale 0.2s ease;
+  }
+  /* The chevron: two 3px strokes of a square turned 45deg, centred in the circle. */
+  .lb-arrow::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border-top: 3px solid currentColor;
+    border-right: 3px solid currentColor;
+    border-radius: 1px;
+  }
+  .lb-zone-prev .lb-arrow::before { transform: translateX(2px) rotate(-135deg); }
+  .lb-zone-next .lb-arrow::before { transform: translateX(-2px) rotate(45deg); }
+  .lb-zone-prev .lb-arrow { --lb-nudge: 8px; }
+  .lb-zone-next .lb-arrow { --lb-nudge: -8px; }
+  .lb-zone:hover .lb-arrow,
+  .lb-zone:focus-visible .lb-arrow {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .lb-zone:active .lb-arrow {
+    scale: 0.94;
+  }
+  .lb-zone:focus-visible {
+    outline: none;
+  }
+  .lb-zone:focus-visible .lb-arrow {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  #lightbox:focus {
+    outline: none;
+  }
+  #lightbox[data-closing] .lb-arrow { opacity: 0; }
+  /* Touch screens have no hover: keep the buttons visible. */
+  @media (hover: none) {
+    .lb-arrow { opacity: 1; translate: 0 0; }
   }
   #lb-img[data-loading] {
     opacity: 0;
@@ -266,6 +326,9 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
   const largest = (el: HTMLImageElement) => el.srcset.split(',').pop()?.trim().split(' ')[0] || el.currentSrc || el.src;
 
   // Size the photo to fit the stage, keeping its proportions.
+  const prevZone = document.getElementById('lb-prev')!;
+  const nextZone = document.getElementById('lb-next')!;
+
   const fit = () => {
     const cs = getComputedStyle(stage);
     const w = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -273,6 +336,15 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
     const fw = Math.min(w, h * aspect);
     img.style.width = `${Math.round(fw)}px`;
     img.style.height = `${Math.round(fw / aspect)}px`;
+    // Previous / next zones cover the left and right halves of the photo only;
+    // a click anywhere on the blurred page around it closes the viewer.
+    const half = img.offsetWidth / 2;
+    [prevZone, nextZone].forEach((z, k) => {
+      z.style.left = `${img.offsetLeft + k * half}px`;
+      z.style.top = `${img.offsetTop}px`;
+      z.style.width = `${half}px`;
+      z.style.height = `${img.offsetHeight}px`;
+    });
   };
 
   // Start with the thumbnail's own (already loaded) file, then swap in the large one.
@@ -310,6 +382,8 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
     load(thumb);
     dialog.removeAttribute('data-closing');
     dialog.showModal();
+    // Focus the viewer itself, not its first button, so no focus ring shows on Close.
+    dialog.focus({ preventScroll: true });
     lenis()?.stop();
     fit();
     if (reduce) return;
@@ -366,12 +440,13 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
     open(visible.indexOf(btn.querySelector('img')!));
   });
 
-  document.getElementById('lb-prev')!.addEventListener('click', () => step(-1));
-  document.getElementById('lb-next')!.addEventListener('click', () => step(1));
+  prevZone.addEventListener('click', () => step(-1));
+  nextZone.addEventListener('click', () => step(1));
   document.getElementById('lb-close')!.addEventListener('click', close);
-  // A click on the empty space around the photo closes the viewer.
-  stage.addEventListener('click', (e) => {
-    if (e.target === stage || e.target === img) close();
+  // A click on the blurred page around the photo (anywhere but the photo and the buttons)
+  // closes the viewer.
+  dialog.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('#lb-prev, #lb-next, #lb-close')) close();
   });
   dialog.addEventListener('cancel', (e) => {
     e.preventDefault();
