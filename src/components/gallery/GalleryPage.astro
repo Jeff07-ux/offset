@@ -1,6 +1,6 @@
 ---
 // The /gallery page: hero, filter bar, masonry of photographs and the viewer.
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Header from '../Header.astro';
 import Footer from '../Footer.astro';
@@ -9,6 +9,8 @@ import { categories, orderedPhotos } from '../../data/gallery';
 import heroImage from '../../assets/gallery/37-dsc07317.webp';
 
 const counts = Object.fromEntries(categories.map((c) => [c.id, orderedPhotos.filter((p) => p.category === c.id).length]));
+// A sharp file per photo for the viewer (the grid files top out at 1200px wide).
+const fulls = await Promise.all(orderedPhotos.map((p) => getImage({ src: p.image, width: 2400, format: 'webp' })));
 const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...categories.map((c) => ({ id: c.id, label: c.label, count: counts[c.id] }))];
 ---
 
@@ -52,6 +54,7 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
               <button
                 type="button"
                 data-index={i}
+                data-full={fulls[i].src}
                 class="group block w-full cursor-zoom-in overflow-hidden bg-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 aria-label={`Open photograph ${i + 1}: ${photo.alt}`}
               >
@@ -323,7 +326,26 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
   let aspect = 1.5;
   let busy = false;
 
-  const largest = (el: HTMLImageElement) => el.srcset.split(',').pop()?.trim().split(' ')[0] || el.currentSrc || el.src;
+  const fullSrc = (el: HTMLImageElement) =>
+    el.closest<HTMLElement>('[data-full]')?.dataset.full || el.srcset.split(',').pop()?.trim().split(' ')[0] || el.currentSrc || el.src;
+
+  // Sharp files are fetched and decoded ahead of time: when the pointer rests on a photo
+  // in the grid, and for the photos either side of the one on screen. So the viewer
+  // usually opens straight on the sharp file instead of sharpening after it lands.
+  const ready = new Map<string, Promise<void>>();
+  const preload = (src: string) => {
+    if (!ready.has(src)) {
+      const pre = new Image();
+      pre.src = src;
+      ready.set(src, pre.decode().catch(() => {}));
+    }
+    return ready.get(src)!;
+  };
+  const decoded = new Set<string>();
+  grid.addEventListener('pointerover', (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-full]');
+    if (el) preload(el.dataset.full!).then(() => decoded.add(el.dataset.full!));
+  });
 
   // Size the photo to fit the stage, keeping its proportions.
   const prevZone = document.getElementById('lb-prev')!;
@@ -350,14 +372,19 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
   // Start with the thumbnail's own (already loaded) file, then swap in the large one.
   const load = (thumb: HTMLImageElement) => {
     aspect = thumb.naturalWidth && thumb.naturalHeight ? thumb.naturalWidth / thumb.naturalHeight : thumb.width / thumb.height || 1.5;
-    img.src = thumb.currentSrc || thumb.src;
+    const big = fullSrc(thumb);
+    // Sharp file already decoded: use it from the first frame. Otherwise start on the
+    // thumbnail's file (already on screen) and swap once the sharp one is decoded.
+    img.src = decoded.has(big) ? big : thumb.currentSrc || thumb.src;
     img.alt = thumb.alt;
-    const big = largest(thumb);
-    const pre = new Image();
-    pre.onload = () => {
+    preload(big).then(() => {
+      decoded.add(big);
       if (visible[current] === thumb) img.src = big;
-    };
-    pre.src = big;
+    });
+    for (const d of [-1, 1]) {
+      const next = fullSrc(visible[(current + d + visible.length) % visible.length]);
+      preload(next).then(() => decoded.add(next));
+    }
     count.textContent = `${String(current + 1).padStart(2, '0')} / ${String(visible.length).padStart(2, '0')}`;
     fit();
   };
