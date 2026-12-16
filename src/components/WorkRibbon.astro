@@ -100,7 +100,9 @@ const work = await Promise.all(
     color: #f6f4ef;
   }
   .rb-track {
-    height: 450vh;
+    /* 350vh: with progress counted from the moment the section enters (one screen earlier),
+       the scroll distance per step of motion stays about what it was at 450vh. */
+    height: 350vh;
     position: relative;
   }
   .rb-stage {
@@ -337,6 +339,7 @@ const work = await Promise.all(
     const mix = (a: number, b: number, t: number) => a + (b - a) * t;
     const ease = (t: number) => t * t * (3 - 2 * t);
     const out = (t: number) => 1 - (1 - t) ** 3;
+    const soft = (t: number) => 1 - (1 - t) ** 5;
     const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
 
     /* ---------- renderer ---------- */
@@ -499,7 +502,9 @@ void main(){
     let p = 0;
     const track = $('track');
     const readScroll = () => {
-      target = clamp(-track.getBoundingClientRect().top / (track.offsetHeight - innerHeight));
+      // Progress starts as the section's top edge enters at the bottom of the screen,
+      // not once it reaches the top, so the motion is already running as it scrolls in.
+      target = clamp((innerHeight - track.getBoundingClientRect().top) / track.offsetHeight);
     };
     addEventListener('scroll', readScroll, { passive: true });
     readScroll();
@@ -566,7 +571,7 @@ void main(){
       cap.style.transform = `translate(-50%,calc(-50% + ${rise * 12}vh))`;
       const intro = 1 - span(pp, 0, 0.05);
       for (const el of intros) el.style.opacity = String(intro);
-      rule.style.transform = `scaleX(${ease(span(pp, 0.72, 0.86))})`;
+      rule.style.transform = `scaleX(${out(span(pp, 0.72, 0.92))})`;
       // Ribbon, then the grid: each card flies to its slot the moment it leaves the rail
       // (motion from vante-ribbon-hero.html), so nothing stops and restarts.
       const total = PATH_L + cards.length * STEP;
@@ -580,7 +585,8 @@ void main(){
           if (c.mesh.visible) poseRibbon(c, head);
         } else {
           const st = mix(RIB_A, RIB_B, (end + c.i * STEP) / total);
-          const q = out(span(pp, st, st + 0.13));
+          // Long, soft landing (quintic ease-out): fast off the rail, then a slow settle into the slot.
+          const q = soft(span(pp, st, st + 0.22));
           c.mesh.visible = q > 0.001;
           if (c.mesh.visible) poseGrid(c, q);
           else c.rect = null;
@@ -597,7 +603,7 @@ void main(){
     const nameEl = $('name');
     $('stage').addEventListener('pointermove', (e) => {
       let hit: (typeof cards)[number] | null = null;
-      if (p > 0.86) {
+      if (p > 0.9) {
         const nx = e.clientX / W - 0.5;
         const ny = 0.5 - (e.clientY + lift) / H;
         for (const c of cards) {
@@ -629,7 +635,10 @@ void main(){
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
       if (visible) {
-        const rate = hasLenis() ? 30 : 10;
+        // Once the cards head for the front grid, follow the scroll more loosely, so they
+        // keep gliding after the wheel stops and ease into their slots instead of halting.
+        const base = hasLenis() ? 30 : 10;
+        const rate = mix(base, 4, ease(span(p, 0.55, 0.75)));
         p += (target - p) * (1 - Math.exp(-dt * rate));
         if (Math.abs(target - p) < 0.0002) p = target;
         if (p !== last || dirty) {
