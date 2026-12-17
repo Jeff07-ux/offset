@@ -219,6 +219,11 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
     to { opacity: 1; }
   }
 
+  /* ---------- masonry (set by the script) ---------- */
+  #gallery-grid.is-masonry { position: relative; columns: auto; }
+  #gallery-grid.is-masonry > li { position: absolute; top: 0; left: 0; margin: 0; }
+  #gallery-grid.is-masonry img { width: 100%; }
+
   /* ---------- filters ---------- */
   .fx-pills {
     background: rgb(249 249 247 / 0.72);
@@ -294,8 +299,39 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
     document.fonts?.ready.then(() => movePill(pressed()));
   }
 
+  /* ---------- masonry ---------- */
+  // CSS columns fill top to bottom, which would stack the first photos in the left
+  // column. Here each photo goes into the shortest column in turn, so the grid reads
+  // left to right and the first photos sit along the top. Heights come from the
+  // width/height attributes, so no image has to load first. Without JS the CSS
+  // columns stay as the fallback.
+  const GAP = 14;
+  const layout = () => {
+    const cols = innerWidth >= 1024 ? 3 : innerWidth >= 640 ? 2 : 1;
+    const cw = (grid.clientWidth - GAP * (cols - 1)) / cols;
+    const heights: number[] = Array(cols).fill(0);
+    for (const li of items) {
+      if (li.hidden) continue;
+      const im = li.querySelector('img')!;
+      const ratio = Number(im.getAttribute('height')) / Number(im.getAttribute('width')) || 2 / 3;
+      const c = heights.indexOf(Math.min(...heights));
+      li.style.width = `${cw}px`;
+      li.style.transform = `translate(${c * (cw + GAP)}px, ${heights[c]}px)`;
+      heights[c] += cw * ratio + GAP;
+    }
+    grid.style.height = `${Math.max(0, Math.max(...heights) - GAP)}px`;
+  };
+  grid.classList.add('is-masonry');
+  layout();
+  let raf = 0;
+  new ResizeObserver(() => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(layout);
+  }).observe(grid);
+
   const applyFilter = (id: string | undefined) => {
     items.forEach((li) => (li.hidden = id !== 'all' && li.dataset.category !== id));
+    layout();
     const top = grid.getBoundingClientRect().top + window.scrollY - 160;
     if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
   };
