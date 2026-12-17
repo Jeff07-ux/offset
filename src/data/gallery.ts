@@ -50,4 +50,11 @@ const mix = (list: typeof photos) => {
   return out;
 };
 
-export const orderedPhotos = [...mix(photos.filter((p) => latest.has(p.n))), ...mix(photos.filter((p) => !latest.has(p.n)))];
+// Room 8 (89-91) and room 13 (97-99) open the gallery, ahead of the rest of the latest shoot.
+const pinned = [89, 90, 91, 97, 98, 99];
+
+export const orderedPhotos = [
+  ...pinned.map((n) => photos.find((p) => p.n === n)!),
+  ...mix(photos.filter((p) => latest.has(p.n) && !pinned.includes(p.n))),
+  ...mix(photos.filter((p) => !latest.has(p.n))),
+];
