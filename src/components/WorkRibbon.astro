@@ -23,7 +23,8 @@ const copy = {
     cap: 'Distinctive digital experiences for spaces and places.',
     bottom: 'A selection of possibilities',
     scroll: 'SCROLL TO EXPLORE ↓',
-    projects: ['Courtyard pool', 'Living room', 'Bedroom', 'Villa architecture', 'Kitchen', 'Pool at dusk'],
+    view: 'View project ↗',
+    soon: 'Coming soon',
   },
   fr: {
     label: 'RÉALISATIONS',
@@ -32,40 +33,33 @@ const copy = {
     cap: 'Des expériences digitales distinctives pour les lieux et les espaces.',
     bottom: 'Une sélection de possibles',
     scroll: 'FAITES DÉFILER ↓',
-    projects: ['Piscine de patio', 'Salon', 'Chambre', 'Architecture de villa', 'Cuisine', 'Piscine au crépuscule'],
+    view: 'Voir le projet ↗',
+    soon: 'Bientôt',
   },
 }[lang];
 
-// Six photographs from the gallery (src/assets/gallery), by file number.
-const picks = [16, 63, 30, 58, 74, 22];
-const alts = {
-  en: [
-    'Courtyard pool under a woven canopy',
-    'Living room of a villa with garden views',
-    'Bedroom with soft morning light',
-    'Facade of a contemporary villa',
-    'Kitchen with warm wood and stone',
-    'Pool and terrace at the end of the day',
-  ],
-  fr: [
-    'Piscine de patio sous une canopée tressée',
-    'Salon d’une villa avec vue sur le jardin',
-    'Chambre baignée d’une douce lumière du matin',
-    'Façade d’une villa contemporaine',
-    'Cuisine en bois chaleureux et pierre',
-    'Piscine et terrasse en fin de journée',
-  ],
-}[lang];
+// Project cards. Projects with a page link to it; the rest show "Coming soon" and use
+// illustrative gallery photographs until their own media arrives.
+import wResort from '../assets/work/w-resort/photo-08.jpg';
+import aliyah from '../assets/work/aliyah-estate/pool-terrace.jpg';
+const gallery = (n: number) => photos.find((ph) => ph.n === n)!.image;
+const projects: { title: string; href?: string; image: ImageMetadata; alt: string }[] = [
+  { title: 'W Resort', href: '/work/w-resort', image: wResort, alt: 'Dining room at W Resort, Marrakech' },
+  { title: 'Aliyah Estate', href: '/work/aliyah-estate', image: aliyah, alt: 'Aliyah Estate villa with a turquoise pool' },
+  { title: 'Villa Yasmine', image: gallery(30), alt: 'Bedroom with soft morning light' },
+  { title: 'Villa Montbel', image: gallery(58), alt: 'Facade of a contemporary villa' },
+  { title: 'Limal Group', image: gallery(74), alt: 'Kitchen with warm wood and stone' },
+  { title: 'Airbnb Projects', image: gallery(22), alt: 'Pool and terrace at the end of the day' },
+];
 const work = await Promise.all(
-  picks.map(async (n, i) => {
-    const photo = photos.find((ph) => ph.n === n)!;
-    const img = await getImage({ src: photo.image, width: 1400, format: 'webp' });
-    return { title: copy.projects[i], src: img.src, alt: alts[i] };
+  projects.map(async (pr) => {
+    const img = await getImage({ src: pr.image, width: 1400, format: 'webp' });
+    return { ...pr, src: img.src };
   }),
 );
 ---
 
-<section id="work" class="rb" aria-label={copy.headingLabel} data-ribbon data-work={JSON.stringify(work.map((w) => [w.title, w.src]))}>
+<section id="work" class="rb" aria-label={copy.headingLabel} data-ribbon data-work={JSON.stringify(work.map((w) => [w.title, w.src, w.href ?? '']))}>
   <div class="rb-track" data-rb="track">
     <div class="rb-stage" data-rb="stage">
       <div class="rb-glow" data-rb="glow"></div>
@@ -78,15 +72,28 @@ const work = await Promise.all(
       <div class="rb-rule" data-rb="rule"></div>
       <canvas class="rb-gl" data-rb="gl" aria-hidden="true"></canvas>
       <div class="rb-bottom">{copy.bottom} <span>{copy.scroll}</span></div>
-      <div class="rb-name" data-rb="name" aria-hidden="true"></div>
-      <div class="rb-fallback" data-rb="fallback">
+      <div class="rb-name" data-rb="name" aria-hidden="true">{copy.view}</div>
+      <ul class="rb-titles" data-rb="titles">
         {
           work.map((w) => (
-            <article>
-              <img src={w.src} alt={w.alt} loading="lazy" decoding="async" />
-              <h3>{w.title}</h3>
-            </article>
+            <li>
+              {w.href ? <a href={w.href}>{w.title}<span>{copy.view}</span></a> : <p>{w.title}<span>{copy.soon}</span></p>}
+            </li>
           ))
+        }
+      </ul>
+      <div class="rb-fallback" data-rb="fallback">
+        {
+          work.map((w) => {
+            const body = (
+              <>
+                <img src={w.src} alt={w.alt} loading="lazy" decoding="async" />
+                <h3>{w.title}</h3>
+                <p>{w.href ? copy.view : copy.soon}</p>
+              </>
+            );
+            return <article>{w.href ? <a href={w.href}>{body}</a> : body}</article>;
+          })
         }
       </div>
     </div>
@@ -229,6 +236,54 @@ const work = await Promise.all(
     transition: opacity 0.16s;
     white-space: nowrap;
   }
+  /* Project names under the settled cards, placed by the script. */
+  .rb-titles {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    pointer-events: none;
+  }
+  .rb-titles li {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .rb-titles li.is-on {
+    opacity: 1;
+  }
+  .rb-titles li.is-on a {
+    pointer-events: auto;
+  }
+  .rb-titles :is(a, p) {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin: 0;
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: clamp(14px, 1.25vw, 19px);
+    letter-spacing: -0.02em;
+    color: #f6f4ef;
+    white-space: nowrap;
+  }
+  .rb-titles span,
+  .rb-fallback p {
+    font: 600 9px 'DM Sans', sans-serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #92979a;
+  }
+  .rb-titles a:hover span,
+  .rb-titles a:focus-visible span {
+    color: #f6f4ef;
+  }
+  .rb-fallback p {
+    margin-top: 6px;
+  }
   .rb-fallback {
     position: absolute;
     inset: 18% 5% 15%;
@@ -266,6 +321,11 @@ const work = await Promise.all(
     .rb-fallback h3 {
       font-size: 13px;
     }
+    .rb-titles :is(a, p) {
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
   }
   /* Reduced motion, or WebGL unavailable: no pinning, the cards as a plain grid. */
   .rb[data-static] .rb-track {
@@ -276,7 +336,7 @@ const work = await Promise.all(
     min-height: 100svh;
     height: auto;
   }
-  .rb[data-static] :is(.rb-gl, .rb-heading, .rb-cap, .rb-glow) {
+  .rb[data-static] :is(.rb-gl, .rb-heading, .rb-cap, .rb-glow, .rb-titles) {
     display: none;
   }
   .rb[data-static] .rb-fallback {
@@ -295,6 +355,7 @@ const work = await Promise.all(
       height: auto;
     }
     .rb-gl,
+    .rb-titles,
     .rb-heading,
     .rb-cap,
     .rb-glow {
@@ -334,7 +395,7 @@ const work = await Promise.all(
 
   function start(root: HTMLElement) {
     const $ = (name: string) => root.querySelector<HTMLElement>(`[data-rb="${name}"]`)!;
-    const WORK = JSON.parse(root.dataset.work ?? '[]') as [string, string][];
+    const WORK = JSON.parse(root.dataset.work ?? '[]') as [string, string, string][];
     const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
     const mix = (a: number, b: number, t: number) => a + (b - a) * t;
     const ease = (t: number) => t * t * (3 - 2 * t);
@@ -416,7 +477,8 @@ void main(){
 }`;
     type Rect = ReturnType<typeof grid>;
     let dirty = true;
-    const cards = WORK.map(([title, src], i) => {
+    const titleEls = [...$('titles').children] as HTMLElement[];
+    const cards = WORK.map(([title, src, href], i) => {
       const tex = new Texture();
       tex.colorSpace = NoColorSpace;
       const geo = new PlaneGeometry(1, 1, NX, NY);
@@ -449,7 +511,7 @@ void main(){
         dirty = true;
       };
       image.src = src;
-      return { i, title, geo, mesh, rect: null as Rect | null };
+      return { i, title, href, geo, mesh, rect: null as Rect | null };
     });
 
     /* ---------- layout ---------- */
@@ -461,6 +523,7 @@ void main(){
     let rows = 2;
     let tanH = 0.3153;
     let lift = 0;
+    let label = 0;
     const centre = parseFloat(getComputedStyle(root).getPropertyValue('--rb-centre')) / 100 || 0.5;
     function resize() {
       W = innerWidth;
@@ -475,6 +538,8 @@ void main(){
       camera.setViewOffset(W, H, 0, lift, W, H);
       camera.updateProjectionMatrix();
       tanH = Math.tan((camera.fov * Math.PI) / 360);
+      // Height of the name line under each card, in scene units.
+      label = ((asp < 0.9 ? 56 : 44) * 2 * GZ * tanH) / H;
       cols = asp < 0.9 ? 2 : 3;
       rows = Math.ceil(WORK.length / cols);
       dirty = true;
@@ -489,12 +554,13 @@ void main(){
       const gap = gw * 0.017;
       const cw = (gw - gap * (cols - 1)) / cols;
       const ch = cw / (CARD_W / CARD_H);
-      const gh = ch * rows + gap * 1.6 * (rows - 1);
+      const rowGap = gap * 1.6 + label;
+      const gh = ch * rows + rowGap * (rows - 1) + label;
       const c = i % cols;
       const r = Math.floor(i / cols);
       // The grid sits lower than the headline (mid-screen), so two rows clear the label above.
       const down = vh * (0.5 - centre) * 0.85;
-      return { x: -gw / 2 + cw / 2 + c * (cw + gap), y: gh / 2 - ch / 2 - r * (ch + gap * 1.6) - down, w: cw, h: ch, vw, vh, c, r };
+      return { x: -gw / 2 + cw / 2 + c * (cw + gap), y: gh / 2 - ch / 2 - r * (ch + rowGap) - down, w: cw, h: ch, vw, vh, c, r };
     }
 
     /* ---------- scroll ---------- */
@@ -543,6 +609,13 @@ void main(){
       const tilt = (1 - q) * 0.22 * (g.c - 1 || 0.5) * dy;
       const cs = Math.cos(tilt);
       const sn = Math.sin(tilt);
+      // Name under the card, shown once it has landed.
+      const li = titleEls[c.i];
+      if (li) {
+        li.classList.toggle('is-on', q > 0.96);
+        const px = W / g.vw;
+        li.style.transform = `translate(${(g.x - g.w / 2 + g.vw / 2) * px}px,${(g.vh / 2 - (g.y - g.h / 2)) * px - lift + 12}px)`;
+      }
       for (let iy = 0; iy <= NY; iy++)
         for (let ix = 0; ix <= NX; ix++) {
           const k = iy * (NX + 1) + ix;
@@ -582,6 +655,7 @@ void main(){
         if (s < end) {
           c.mesh.visible = s > CARD_W;
           c.rect = null;
+          titleEls[c.i]?.classList.remove('is-on');
           if (c.mesh.visible) poseRibbon(c, head);
         } else {
           const st = mix(RIB_A, RIB_B, (end + c.i * STEP) / total);
@@ -589,7 +663,10 @@ void main(){
           const q = soft(span(pp, st, st + 0.22));
           c.mesh.visible = q > 0.001;
           if (c.mesh.visible) poseGrid(c, q);
-          else c.rect = null;
+          else {
+            c.rect = null;
+            titleEls[c.i]?.classList.remove('is-on');
+          }
         }
       }
       const titleFade = String(1 - ease(span(pp, 0.52, 0.68)));
@@ -611,14 +688,20 @@ void main(){
           if (!g) continue;
           const x = nx * g.vw;
           const y = ny * g.vh;
-          if (Math.abs(x - g.x) < g.w / 2 && Math.abs(y - g.y) < g.h / 2) hit = c;
+          if (c.href && Math.abs(x - g.x) < g.w / 2 && Math.abs(y - g.y) < g.h / 2) hit = c;
         }
       }
       nameEl.style.opacity = hit ? '1' : '0';
+      canvas.style.cursor = hit ? 'pointer' : '';
+      hovered = hit;
       if (hit) {
-        nameEl.textContent = hit.title;
         nameEl.style.transform = `translate(${e.clientX + 14}px,${e.clientY + 16}px)`;
       }
+    });
+
+    let hovered: (typeof cards)[number] | null = null;
+    $('stage').addEventListener('click', (e) => {
+      if (hovered?.href && e.target === canvas) location.href = hovered.href;
     });
 
     /* ---------- loop: only while the section is near the screen ---------- */
