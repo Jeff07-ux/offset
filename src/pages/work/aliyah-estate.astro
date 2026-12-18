@@ -1,0 +1,253 @@
+---
+// Aliyah Estate case study, built on the same chapter system as the W Resort page.
+// Photos and posters live in src/assets/work/aliyah-estate; films (web encodes) in public/media/aliyah-estate.
+import { Image, getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Contact from '../../components/Contact.astro';
+import { breadcrumbSchema } from '../../lib/schema';
+import { SITE } from '../../data/site';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/work/aliyah-estate/*.jpg', { eager: true });
+const img = (name: string) => files[`../../assets/work/aliyah-estate/${name}.jpg`].default;
+
+const poster = async (name: string, width: number) => (await getImage({ src: img(name), width, format: 'webp' })).src;
+const heroBg = await getImage({ src: img('pool-terrace'), width: 2400, format: 'webp' });
+
+const films = {
+  villa: { src: '/media/aliyah-estate/villa-film.mp4', poster: await poster('villa-film-poster', 1600), label: 'THE VILLA FILM: From the street to the living room.' },
+  contrast: { src: '/media/aliyah-estate/exterior-interior-film.mp4', poster: await poster('exterior-interior-film-poster', 720), label: 'THE VERTICAL FILM: Exterior and interior.' },
+  vertical: { src: '/media/aliyah-estate/villa-vertical-film.mp4', poster: await poster('villa-vertical-film-poster', 720), label: 'THE VERTICAL FILM: Around the pool.' },
+};
+
+// Landscape photographs. `wide` spans both columns.
+const photos: { name: string; alt: string; wide?: boolean }[] = [
+  { name: 'street', alt: 'Aliyah Estate villas seen from the street, behind a row of palm trees', wide: true },
+  { name: 'pool-terrace', alt: 'Villa facade with a turquoise pool and terrace' },
+  { name: 'pool-side', alt: 'Pool running along the side of the villa' },
+  { name: 'entrance', alt: 'Stone-clad entrance with a tall wooden door' },
+  { name: 'garden-side', alt: 'Side garden and garage of the villa' },
+  { name: 'living-room', alt: 'Furnished living room opening onto the garden', wide: true },
+  { name: 'living-room-2', alt: 'Living room with sofas and garden view' },
+  { name: 'bedroom', alt: 'Bedroom with a padded headboard and warm wall lighting' },
+  { name: 'bedroom-2', alt: 'Bedroom with sliding doors to a terrace' },
+  { name: 'garden-lounge', alt: 'Sunken lounge and pergola beside the pool' },
+  { name: 'hall-stairs', alt: 'Marble hall with a glass staircase', wide: true },
+  { name: 'stairs', alt: 'Marble staircase with a wooden shelving screen' },
+  { name: 'hall', alt: 'Entrance hall with wooden doors and marble floor' },
+  { name: 'landing', alt: 'Staircase landing under a lit ceiling', wide: true },
+];
+
+// Portrait details.
+const details = [
+  { name: 'detail-wallpaper', alt: 'Bedside table against orange botanical wallpaper' },
+  { name: 'detail-lights', alt: 'Glass pendant lights beside a curtain' },
+  { name: 'detail-lounge', alt: 'Armchairs below an abstract painting' },
+  { name: 'detail-sofa', alt: 'Sofa corner with cushions and a wooden side table' },
+  { name: 'detail-facade', alt: 'Facade and pool seen from below' },
+  { name: 'detail-window', alt: 'Tall window reflected in the pool' },
+];
+
+const description =
+  'Films and photography for Aliyah Estate, a real estate agency: a horizontal villa film, two vertical films for Instagram and property photography.';
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: 'Aliyah Estate',
+    description,
+    creator: { '@type': 'Organization', name: SITE.name },
+  },
+  breadcrumbSchema([
+    ['Home', '/'],
+    ['Work', '/work'],
+    ['Aliyah Estate', '/work/aliyah-estate'],
+  ]),
+];
+
+const wrap = 'mx-auto max-w-[1400px] px-5 py-[55px] md:px-[clamp(24px,5vw,72px)] md:py-[clamp(65px,8vw,115px)]';
+const h2 = 'm-0 text-[clamp(32px,4.4vw,64px)] leading-[1.1] tracking-[-.045em]!';
+const lead = 'mt-4 max-w-[680px] text-[15px] leading-[1.6] opacity-[.73] md:mt-6 md:text-[clamp(17px,1.35vw,21px)]';
+const sound =
+  'w-sound absolute right-[18px] bottom-[18px] z-[2] h-11 w-11 cursor-pointer border-0 bg-transparent p-[11px] text-white hover:outline-1 hover:outline-current focus-visible:outline-1 focus-visible:outline-current [&_svg]:block [&_svg]:h-[22px] [&_svg]:w-[22px]';
+const vertical = 'block aspect-[9/16] h-auto w-full bg-black object-cover';
+---
+
+<Layout title="Aliyah Estate — Real Estate Films & Photography — OFFSET" description={description} schema={schema} image={heroBg.src}>
+  <Header dark />
+  <main id="top" class="w-project">
+    <article>
+      <!-- Full-bleed introduction over the villa photograph. -->
+      <header
+        class="bg-cover bg-center bg-no-repeat text-white"
+        style={`background-image:linear-gradient(90deg,rgba(0,0,0,.64),rgba(0,0,0,.38)),url(${heroBg.src})`}
+      >
+        <div class="mx-auto flex min-h-svh max-w-[1400px] flex-col justify-between px-5 pt-[85px] pb-[55px] md:px-[clamp(24px,5vw,72px)] md:pt-[112px] md:pb-[clamp(56px,6vw,90px)]">
+          <div class="flex justify-start">
+            <a href="/work" class="border-b border-white pb-1.5 text-[9px] font-semibold tracking-[.12em] md:text-[10px]">BACK TO WORK ↗</a>
+          </div>
+          <div class="mt-auto flex flex-col gap-8 pt-[12vh] md:flex-row md:items-end md:justify-between md:gap-[6vw]">
+            <h1 class="m-0 text-[clamp(44px,11vw,78px)] leading-none whitespace-nowrap md:text-[clamp(54px,7.6vw,112px)]">
+              Aliyah Estate<span>.</span>
+            </h1>
+            <div class="max-w-[520px] md:mb-[.6em] [&_p]:mb-0 [&_p+p]:mt-5 [&_p]:text-[16px] [&_p]:leading-[1.6] [&_p]:text-white md:[&_p]:text-[clamp(16px,1.25vw,19px)]">
+              <p>Aliyah Estate is a real estate agency presenting contemporary villas, from the street and the garden to the rooms inside.</p>
+              <p>For Aliyah Estate, we created films and photography that show each villa the way a buyer would discover it: its architecture, its light and the way it is lived in.</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Horizontal film: stays pinned while the vertical films pass over it. -->
+      <section class="w-pin z-0 bg-black text-white">
+        <div class={wrap}>
+          <div class="mb-[clamp(35px,5vw,70px)]">
+            <h2 class={h2}>From the street to the sofa.</h2>
+            <p class={lead}>A short horizontal film that moves from the facade to the living spaces, made to be watched and shared on social media.</p>
+          </div>
+          <div class="w-film relative mx-auto w-[min(90%,1100px)]">
+            <video class="block h-auto max-h-[66svh] w-full bg-black object-contain" muted loop playsinline preload="none" poster={films.villa.poster} aria-label={films.villa.label}>
+              <source src={films.villa.src} type="video/mp4" />
+            </video>
+            <button type="button" class={sound} aria-label="Unmute video" aria-pressed="false"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Two vertical films -->
+      <section class="relative z-[1] bg-white text-ink">
+        <div class:list={[wrap, 'md:grid md:grid-cols-[1fr_minmax(0,1.3fr)] md:items-center md:gap-[clamp(30px,6vw,90px)]']}>
+          <div class="mb-[35px] md:mb-0">
+            <h2 class={h2}>Made for the feed.</h2>
+            <p class={lead}>Two vertical films for Instagram. One sets the exterior against the interior; the other circles the villa, from the pool to the water feature on its facade.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 md:gap-5">
+            <div class="w-film relative">
+              <video class={vertical} muted loop playsinline preload="none" poster={films.contrast.poster} aria-label={films.contrast.label}>
+                <source src={films.contrast.src} type="video/mp4" />
+              </video>
+              <button type="button" class={sound} aria-label="Unmute video" aria-pressed="false"></button>
+            </div>
+            <div class="w-film relative md:translate-y-[12%]">
+              <video class={vertical} muted loop playsinline preload="none" poster={films.vertical.poster} aria-label={films.vertical.label}>
+                <source src={films.vertical.src} type="video/mp4" />
+              </video>
+              <button type="button" class={sound} aria-label="Unmute video" aria-pressed="false"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Photography -->
+      <section class="relative z-[2] bg-white text-ink">
+        <div class={wrap}>
+          <div class="mx-auto mb-[clamp(35px,5vw,70px)] text-center">
+            <h2 class={h2}>The villa, inside and out.</h2>
+            <p class:list={[lead, 'mx-auto']}>Property photographs of the architecture, the pool and the interiors, created for Aliyah Estate's listings.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 md:gap-4">
+            {
+              photos.map((photo) => (
+                <figure data-reveal class:list={['m-0 overflow-hidden', photo.wide ? 'col-span-2 aspect-[4/3] md:aspect-[16/8]' : 'aspect-square md:aspect-[4/3]']}>
+                  <Image src={img(photo.name)} alt={photo.alt} widths={photo.wide ? [960, 1600, 2400] : [600, 1000, 1400]} sizes={photo.wide ? '(min-width: 1400px) 1256px, 90vw' : '(min-width: 801px) 45vw, 50vw'} />
+                </figure>
+              ))
+            }
+          </div>
+
+          <div class="mx-auto mt-[clamp(65px,8vw,115px)] mb-[clamp(35px,5vw,70px)] text-center">
+            <h2 class={h2}>In the details.</h2>
+          </div>
+          <div class="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4">
+            {
+              details.map((photo) => (
+                <figure data-reveal class="m-0 aspect-[2/3] overflow-hidden">
+                  <Image src={img(photo.name)} alt={photo.alt} widths={[500, 800, 1100]} sizes="(min-width: 801px) 30vw, 50vw" />
+                </figure>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <div class="mx-auto flex max-w-[1400px] justify-between border-t border-light px-5 py-[30px] text-[14px] md:px-[clamp(24px,5vw,72px)]">
+        <a href="/work">All projects</a>
+        <a href="/work/w-resort">Next project: W Resort ↗</a>
+      </div>
+    </article>
+    <Contact index="OFFSET" />
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  /* The film chapter stays in place while the next chapter scrolls over it. */
+  .w-pin {
+    position: sticky;
+    top: var(--chapter-pin-top, 0px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .w-pin {
+      position: relative;
+      top: auto;
+    }
+  }
+  .w-film video::-webkit-media-controls {
+    display: none !important;
+  }
+</style>
+
+<script>
+  // Sound toggles without timeline controls; films play only while in view.
+  const muted = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9l4 6m0-6-4 6"/></svg>';
+  const live = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9c1.5 1.5 1.5 4.5 0 6m2-9c3 3 3 9 0 12"/></svg>';
+  const videos = [...document.querySelectorAll<HTMLVideoElement>('.w-project video')];
+
+  const sync = (v: HTMLVideoElement) => {
+    const b = v.parentElement?.querySelector<HTMLButtonElement>('.w-sound');
+    if (!b) return;
+    b.innerHTML = v.muted ? muted : live;
+    b.setAttribute('aria-label', v.muted ? 'Unmute video' : 'Mute video');
+    b.setAttribute('aria-pressed', String(!v.muted));
+  };
+
+  videos.forEach((v) => {
+    v.muted = true;
+    v.parentElement?.querySelector('.w-sound')?.addEventListener('click', () => {
+      if (v.muted) videos.forEach((o) => { if (o !== v) { o.muted = true; sync(o); } });
+      v.muted = !v.muted;
+      sync(v);
+      if (v.paused) v.play().catch(() => {});
+    });
+    v.addEventListener('volumechange', () => sync(v));
+    sync(v);
+  });
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) v.play().catch(() => {});
+          else {
+            v.pause();
+            v.muted = true;
+            sync(v);
+          }
+        }),
+      { threshold: 0.35 },
+    );
+    videos.forEach((v) => io.observe(v));
+  }
+
+  // Pin so the chapter's bottom edge stays on screen when it is taller than the viewport.
+  const pin = document.querySelector<HTMLElement>('.w-project .w-pin');
+  if (pin) {
+    const update = () => pin.style.setProperty('--chapter-pin-top', `${Math.min(0, innerHeight - pin.offsetHeight)}px`);
+    addEventListener('resize', update, { passive: true });
+    new ResizeObserver(update).observe(pin);
+    update();
+  }
+</script>

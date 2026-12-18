@@ -1,0 +1,263 @@
+---
+// W Resort case study: a film-led sequence of black and white chapters.
+// Ported from the static offset_final page (projects/w-resort). Videos live in public/media/w-resort.
+import { Image, getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Contact from '../../components/Contact.astro';
+import { breadcrumbSchema } from '../../lib/schema';
+import { SITE } from '../../data/site';
+
+import hero from '../../assets/work/w-resort/photo-08.jpg';
+import nightPoster from '../../assets/work/w-resort/night-film-poster.jpg';
+import dayPoster from '../../assets/work/w-resort/daytime-film-poster.jpg';
+import teaserPoster from '../../assets/work/w-resort/w-resort-2-teaser-poster.jpg';
+import verticalPoster from '../../assets/work/w-resort/instagram-film-poster.jpg';
+import p01 from '../../assets/work/w-resort/photo-01.jpg';
+import p02 from '../../assets/work/w-resort/photo-02.jpg';
+import p03 from '../../assets/work/w-resort/photo-03.jpg';
+import p04 from '../../assets/work/w-resort/photo-04.jpg';
+import p05 from '../../assets/work/w-resort/photo-05.jpg';
+import p06 from '../../assets/work/w-resort/photo-06.jpg';
+import p07 from '../../assets/work/w-resort/photo-07.jpg';
+import p08 from '../../assets/work/w-resort/photo-08.jpg';
+import p09 from '../../assets/work/w-resort/photo-09.jpg';
+import p10 from '../../assets/work/w-resort/photo-10.jpg';
+
+const poster = async (src: ImageMetadata, width: number) => (await getImage({ src, width, format: 'webp' })).src;
+const heroBg = await getImage({ src: hero, width: 2200, format: 'webp' });
+
+const films = {
+  night: { src: '/media/w-resort/night-film.mp4', poster: await poster(nightPoster, 1600), label: 'THE NIGHT FILM: The night guest experience.' },
+  day: { src: '/media/w-resort/daytime-film.mp4', poster: await poster(dayPoster, 1600), label: 'THE DAY FILM: A quieter kind of day.' },
+  teaser: { src: '/media/w-resort/w-resort-2-teaser.mp4', poster: await poster(teaserPoster, 1400), label: 'THE TEASER: A new chapter begins.' },
+  vertical: { src: '/media/w-resort/instagram-film.mp4', poster: await poster(verticalPoster, 720), label: 'THE VERTICAL FILM: A different point of view.' },
+};
+
+const photos = [p01, p02, p03, p04, p05, p06, p07, p08, p09, p10].map((src, i) => ({ src, alt: `W Resort villa photograph ${i + 1}` }));
+
+const description =
+  'Films and photography for W Resort, residential destinations in Marrakech: a night film, a day film, the W Resort 2 teaser, a vertical Instagram film and property photography.';
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: 'W Resort',
+    description,
+    locationCreated: { '@type': 'Place', name: 'Marrakech' },
+    creator: { '@type': 'Organization', name: SITE.name },
+  },
+  breadcrumbSchema([
+    ['Home', '/'],
+    ['Work', '/work'],
+    ['W Resort', '/work/w-resort'],
+  ]),
+];
+
+const wrap = 'mx-auto max-w-[1400px] px-5 py-[55px] md:px-[clamp(24px,5vw,72px)] md:py-[clamp(65px,8vw,115px)]';
+const h2 = 'm-0 text-[clamp(32px,4.4vw,64px)] leading-[1.1] tracking-[-.045em]!';
+const lead = 'mt-4 max-w-[680px] text-[15px] leading-[1.6] opacity-[.73] md:mt-6 md:text-[clamp(17px,1.35vw,21px)]';
+const sound =
+  'w-sound absolute right-[18px] bottom-[18px] z-[2] h-11 w-11 cursor-pointer border-0 bg-transparent p-[11px] text-white hover:outline-1 hover:outline-current focus-visible:outline-1 focus-visible:outline-current [&_svg]:block [&_svg]:h-[22px] [&_svg]:w-[22px]';
+---
+
+<Layout title="W Resort — Films & Photography in Marrakech — OFFSET" description={description} schema={schema} image={heroBg.src}>
+  <Header dark />
+  <main id="top" class="w-resort">
+    <article>
+      <!-- Full-bleed introduction over the resort photograph. -->
+      <header
+        class="bg-cover bg-center bg-no-repeat text-white"
+        style={`background-image:linear-gradient(90deg,rgba(0,0,0,.64),rgba(0,0,0,.38)),url(${heroBg.src})`}
+      >
+        <div class="mx-auto flex min-h-svh max-w-[1400px] flex-col justify-between px-5 pt-[85px] pb-[55px] md:px-[clamp(24px,5vw,72px)] md:pt-[112px] md:pb-[clamp(56px,6vw,90px)]">
+          <div class="flex justify-start">
+            <a href="/work" class="border-b border-white pb-1.5 text-[9px] font-semibold tracking-[.12em] md:text-[10px]">BACK TO WORK ↗</a>
+          </div>
+          <div class="mt-auto flex flex-col gap-8 pt-[12vh] md:flex-row md:items-end md:justify-between md:gap-[6vw]">
+            <h1 class="m-0 text-[clamp(44px,11vw,78px)] leading-none whitespace-nowrap md:text-[clamp(54px,7.6vw,112px)]">
+              W Resort<span>.</span>
+            </h1>
+            <div class="max-w-[520px] md:mb-[.6em] [&_p]:mb-0 [&_p+p]:mt-5 [&_p]:text-[16px] [&_p]:leading-[1.6] [&_p]:text-white md:[&_p]:text-[clamp(16px,1.25vw,19px)]">
+              <p>W Resort creates residential destinations in Marrakech, bringing contemporary architecture, considered design and the character of the city together.</p>
+              <p>For W Resort, we created films and photography that explore the spaces, the atmosphere and the life around them.</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Night film -->
+      <section class="relative bg-black text-white">
+        <div class={wrap}>
+          <div class="mb-[clamp(35px,5vw,70px)]">
+            <h2 class={h2}>The night guest experience.</h2>
+            <p class={lead}>A portrait of the guest experience after dark, following the atmosphere, spaces and lifestyle that come alive through the evening at W Resort.</p>
+          </div>
+          <div class="w-film relative mx-auto w-[min(90%,1100px)]">
+            <video class="block h-auto max-h-[66svh] w-full bg-black object-contain" muted loop playsinline preload="none" poster={films.night.poster} aria-label={films.night.label}>
+              <source src={films.night.src} type="video/mp4" />
+            </video>
+            <button type="button" class={sound} aria-label="Unmute video" aria-pressed="false"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Day film -->
+      <section class="relative bg-black text-white">
+        <div class={wrap}>
+          <div class="mb-[clamp(35px,5vw,70px)]">
+            <h2 class={h2}>A quieter kind of day.</h2>
+            <p class={lead}>A slower look at the resort in daylight. Moving through the architecture and its surroundings, this film captures the quiet details, natural light and sense of space that shape a day at W Resort.</p>
+          </div>
+          <div class="w-film relative">
+            <video class="block h-auto max-h-[78vh] w-full bg-black object-contain" muted loop playsinline preload="none" poster={films.day.poster} aria-label={films.day.label}>
+              <source src={films.day.src} type="video/mp4" />
+            </video>
+            <button type="button" class={sound} aria-label="Unmute video" aria-pressed="false"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Teaser: stays pinned while the vertical film passes over it. -->
+      <section class="w-pin z-0 bg-black text-white">
+        <div class:list={[wrap, 'md:grid md:grid-cols-[1fr_1.25fr] md:items-center md:gap-[6vw]']}>
+          <div class="mb-[35px] md:mb-0">
+            <h2 class={h2}>A new chapter begins.</h2>
+            <p class={lead}>Before the villas take shape, the land tells the first part of the story. We created this teaser to introduce the future site of W Resort 2 and the vision for the villas to come.</p>
+          </div>
+          <div class="w-film relative">
+            <video class="block h-auto max-h-[64vh] w-full bg-black object-contain" muted loop playsinline preload="none" poster={films.teaser.poster} aria-label={films.teaser.label}>
+              <source src={films.teaser.src} type="video/mp4" />
+            </video>
+            <button type="button" class={sound} aria-label="Unmute video" aria-pressed="false"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vertical film -->
+      <section class="relative z-[1] bg-white text-ink">
+        <div class:list={[wrap, 'md:grid md:grid-cols-[1fr_minmax(250px,420px)] md:items-center md:gap-[clamp(30px,7vw,100px)]']}>
+          <div class="mb-[35px] md:mb-0">
+            <h2 class={h2}>A different point of view.</h2>
+            <p class={lead}>Made for Instagram, this vertical film brings the W Resort experience into a format designed to be discovered on a phone.</p>
+          </div>
+          <div class="w-film relative mx-auto w-max max-w-full">
+            <video
+              class="block aspect-[9/16] h-[min(72svh,620px)] w-auto max-w-full object-cover md:h-[min(75svh,720px)]"
+              muted
+              loop
+              playsinline
+              preload="none"
+              poster={films.vertical.poster}
+              aria-label={films.vertical.label}
+            >
+              <source src={films.vertical.src} type="video/mp4" />
+            </video>
+            <button type="button" class={sound} aria-label="Unmute video" aria-pressed="false"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Photography -->
+      <section class="relative z-[2] bg-white text-ink">
+        <div class={wrap}>
+          <div class="mx-auto mb-[clamp(35px,5vw,70px)] text-center">
+            <h2 class={h2}>Details worth staying for.</h2>
+            <p class:list={[lead, 'mx-auto']}>A collection of property photographs created to showcase the spaces and atmosphere of W Resort for sales and rental marketing.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 md:gap-4">
+            {
+              photos.map((photo, i) => {
+                const wide = i % 5 === 0;
+                return (
+                  <figure data-reveal class:list={['m-0 overflow-hidden', wide ? 'col-span-2 aspect-[4/3] md:aspect-[16/8]' : 'aspect-square md:aspect-[4/3]']}>
+                    <Image src={photo.src} alt={photo.alt} widths={wide ? [960, 1600, 2200] : [600, 1000, 1400]} sizes={wide ? '(min-width: 1400px) 1256px, 90vw' : '(min-width: 801px) 45vw, 50vw'} />
+                  </figure>
+                );
+              })
+            }
+          </div>
+        </div>
+      </section>
+
+      <div class="mx-auto flex max-w-[1400px] justify-between border-t border-light px-5 py-[30px] text-[14px] md:px-[clamp(24px,5vw,72px)]">
+        <a href="/work">All projects</a>
+        <a href="/work/aliyah-estate">Next project: Aliyah Estate ↗</a>
+      </div>
+    </article>
+    <Contact index="OFFSET" />
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  /* The teaser chapter stays in place while the next chapter scrolls over it. */
+  .w-pin {
+    position: sticky;
+    top: var(--chapter-pin-top, 0px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .w-pin {
+      position: relative;
+      top: auto;
+    }
+  }
+  .w-film video::-webkit-media-controls {
+    display: none !important;
+  }
+</style>
+
+<script>
+  // Sound toggles without timeline controls; films play only while in view.
+  const muted = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9l4 6m0-6-4 6"/></svg>';
+  const live = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9c1.5 1.5 1.5 4.5 0 6m2-9c3 3 3 9 0 12"/></svg>';
+  const videos = [...document.querySelectorAll<HTMLVideoElement>('.w-resort video')];
+
+  const sync = (v: HTMLVideoElement) => {
+    const b = v.parentElement?.querySelector<HTMLButtonElement>('.w-sound');
+    if (!b) return;
+    b.innerHTML = v.muted ? muted : live;
+    b.setAttribute('aria-label', v.muted ? 'Unmute video' : 'Mute video');
+    b.setAttribute('aria-pressed', String(!v.muted));
+  };
+
+  videos.forEach((v) => {
+    v.muted = true;
+    v.parentElement?.querySelector('.w-sound')?.addEventListener('click', () => {
+      if (v.muted) videos.forEach((o) => { if (o !== v) { o.muted = true; sync(o); } });
+      v.muted = !v.muted;
+      sync(v);
+      if (v.paused) v.play().catch(() => {});
+    });
+    v.addEventListener('volumechange', () => sync(v));
+    sync(v);
+  });
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) v.play().catch(() => {});
+          else {
+            v.pause();
+            v.muted = true;
+            sync(v);
+          }
+        }),
+      { threshold: 0.35 },
+    );
+    videos.forEach((v) => io.observe(v));
+  }
+
+  // Pin the teaser so its bottom edge stays on screen when it is taller than the viewport.
+  const pin = document.querySelector<HTMLElement>('.w-resort .w-pin');
+  if (pin) {
+    const update = () => pin.style.setProperty('--chapter-pin-top', `${Math.min(0, innerHeight - pin.offsetHeight)}px`);
+    addEventListener('resize', update, { passive: true });
+    new ResizeObserver(update).observe(pin);
+    update();
+  }
+</script>

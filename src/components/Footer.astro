@@ -14,7 +14,8 @@ const home = path('home', lang);
 
 const links = [
   { href: path('about', lang), label: words.nav.studio },
-  { href: `${home}#work`.replace('//', '/'), label: words.nav.work },
+  // No French work page yet: French links keep pointing at the homepage section.
+  { href: lang === 'en' ? '/work' : `${home}#work`.replace('//', '/'), label: words.nav.work },
   { href: path('services', lang), label: words.nav.services },
   { href: path('gallery', lang), label: words.nav.gallery },
   { href: path('blog', lang), label: words.nav.blog },

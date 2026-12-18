@@ -14,7 +14,8 @@ const home = path('home', lang);
 
 const links = [
   { href: path('about', lang), label: words.nav.studio },
-  { href: `${home}#work`.replace('//', '/'), label: words.nav.work },
+  // No French work page yet: French links keep pointing at the homepage section.
+  { href: lang === 'en' ? '/work' : `${home}#work`.replace('//', '/'), label: words.nav.work },
   { href: path('services', lang), label: words.nav.services },
   { href: path('gallery', lang), label: words.nav.gallery },
   { href: path('blog', lang), label: words.nav.blog },
@@ -28,7 +29,7 @@ const switchHref = alternatesFor(Astro.url.pathname)?.[other] ?? path('home', ot
 <header
   id="site-header"
   class:list={[
-    "fixed inset-x-0 top-0 z-50 flex h-[60px] items-center justify-between px-[5%] transition-[height,background-color,box-shadow,translate] duration-300 data-hidden:-translate-y-full data-scrolled:bg-paper/90 data-scrolled:shadow-[0_1px_0_var(--color-light)] data-scrolled:backdrop-blur-md data-scrolled:h-[52px] md:h-[72px] md:data-scrolled:h-[56px]",
+    "fixed inset-x-0 top-0 z-50 flex h-[68px] items-center justify-between px-[5%] transition-[height,background-color,box-shadow,translate] duration-300 data-hidden:-translate-y-full data-scrolled:bg-paper/90 data-scrolled:shadow-[0_1px_0_var(--color-light)] data-scrolled:backdrop-blur-md data-scrolled:h-[58px] md:h-[84px] md:data-scrolled:h-[66px]",
     dark && "text-paper [&_img]:invert data-scrolled:bg-ink/90! data-scrolled:shadow-[0_1px_0_rgb(255_255_255/.08)]!",
   ]}
 >
