@@ -44,6 +44,7 @@ import wResort from '../assets/work/w-resort/photo-08.jpg';
 import aliyah from '../assets/work/aliyah-estate/pool-terrace.jpg';
 import instagramContent from '../assets/work/instagram-content/riad-film-poster.jpg';
 import realtor from '../assets/work/realtor/property-tour.jpg';
+import airbnb from '../assets/work/airbnb-projects/hero-main.jpg';
 const gallery = (n: number) => photos.find((ph) => ph.n === n)!.image;
 const projects: { title: string; href?: string; image: ImageMetadata; alt: string }[] = [
   { title: 'W Resort', href: '/work/w-resort', image: wResort, alt: 'Dining room at W Resort, Marrakech' },
@@ -53,7 +54,7 @@ const projects: { title: string; href?: string; image: ImageMetadata; alt: strin
   { title: 'Villa Yasmine', image: gallery(30), alt: 'Bedroom with soft morning light' },
   { title: 'Villa Montbel', image: gallery(58), alt: 'Facade of a contemporary villa' },
   { title: 'Limal Group', image: gallery(74), alt: 'Kitchen with warm wood and stone' },
-  { title: 'Airbnb Projects', image: gallery(22), alt: 'Pool and terrace at the end of the day' },
+  { title: 'Airbnb Projects', href: '/work/airbnb-projects', image: airbnb, alt: 'Contemporary villa, garden and swimming pool' },
 ];
 const work = await Promise.all(
   projects.map(async (pr) => {

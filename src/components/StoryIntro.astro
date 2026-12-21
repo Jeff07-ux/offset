@@ -1,0 +1,124 @@
+---
+/*
+  Intro variants for the film-story case studies (Realtor, Instagram Content).
+  Compare them at /lab/story-intro. Styles live in src/styles/realtor.css (.si-*).
+
+  a: Split film. Title and text on the left, the first film playing in a tall frame on the right.
+  b: Full-bleed film. The first film fills the screen behind the title, text below it.
+  c: Film strip. Title and text on top, every film's poster in a row underneath, each one
+     jumping to its chapter.
+*/
+interface Film {
+  src: string;
+  poster: string;
+  label: string;
+  /** id of the chapter that holds this film, for variant c. */
+  target?: string;
+}
+interface Props {
+  variant: 'a' | 'b' | 'c';
+  /** Title lines; the last one gets the grey full stop. */
+  title: string[];
+  tagline: string;
+  text: string[];
+  films: Film[];
+}
+const { variant, title, tagline, text, films } = Astro.props;
+const lead = films[0];
+---
+
+{
+  variant === 'a' && (
+    <section class="si si-a">
+      <div class="realtor-wrap si-a-grid">
+        <div class="si-a-copy">
+          <a class="back" href="/work">BACK TO WORK ↗</a>
+          <h1 class="si-title">
+            {title.map((line, i) => (
+              <span class="block">
+                {line}
+                {i === title.length - 1 && <span class="si-dot">.</span>}
+              </span>
+            ))}
+          </h1>
+          <p class="si-tagline">{tagline}</p>
+          <div class="si-text">{text.map((p) => <p>{p}</p>)}</div>
+        </div>
+        <div class="si-a-film">
+          <video data-si-video muted loop playsinline preload="metadata" poster={lead.poster} aria-hidden="true" tabindex="-1">
+            <source src={lead.src} type="video/mp4" />
+          </video>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  variant === 'b' && (
+    <section class="si si-b">
+      <video class="si-b-bg" data-si-video muted loop playsinline preload="metadata" poster={lead.poster} aria-hidden="true" tabindex="-1">
+        <source src={lead.src} type="video/mp4" />
+      </video>
+      <div class="si-b-scrim" aria-hidden="true" />
+      <div class="realtor-wrap si-b-inner">
+        <a class="back" href="/work">BACK TO WORK ↗</a>
+        <div class="si-b-copy">
+          <h1 class="si-title">
+            {title.map((line, i) => (
+              <span class="block">
+                {line}
+                {i === title.length - 1 && <span class="si-dot">.</span>}
+              </span>
+            ))}
+          </h1>
+          <p class="si-tagline">{tagline}</p>
+          <p class="si-text si-b-text">{text[0]}</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  variant === 'c' && (
+    <section class="si si-c">
+      <div class="realtor-wrap">
+        <a class="back" href="/work">BACK TO WORK ↗</a>
+        <div class="si-c-head">
+          <h1 class="si-title">
+            {title.map((line, i) => (
+              <span class="block">
+                {line}
+                {i === title.length - 1 && <span class="si-dot">.</span>}
+              </span>
+            ))}
+          </h1>
+          <div>
+            <p class="si-tagline">{tagline}</p>
+            <div class="si-text">{text.map((p) => <p>{p}</p>)}</div>
+          </div>
+        </div>
+        <ul class="si-c-strip" style={`--n:${films.length}`}>
+          {films.map((film, i) => (
+            <li style={`--i:${i}`}>
+              <a href={film.target ? `#${film.target}` : undefined} aria-label={`Watch: ${film.label}`}>
+                <img src={film.poster} alt="" loading="eager" decoding="async" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  // Intro films are decorative and silent: play them unless the visitor prefers reduced motion.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLVideoElement>('[data-si-video]').forEach((v) => {
+      v.muted = true;
+      v.play().catch(() => {});
+    });
+  }
+</script>

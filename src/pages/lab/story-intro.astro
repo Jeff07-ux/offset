@@ -1,0 +1,87 @@
+---
+// Lab: three intro variants (StoryIntro a, b, c) for the Realtor and Instagram Content pages,
+// stacked for comparison. Not linked from the site and kept out of search results.
+import { getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import StoryIntro from '../../components/StoryIntro.astro';
+import '../../styles/realtor.css';
+
+import portrait from '../../assets/work/realtor/agent-portrait.jpg';
+import property from '../../assets/work/realtor/property-tour.jpg';
+import villaTour from '../../assets/work/realtor/villa-tour.jpg';
+import villa from '../../assets/work/instagram-content/villa-film-poster.jpg';
+import courtyard from '../../assets/work/instagram-content/courtyard-film-poster.jpg';
+import riad from '../../assets/work/instagram-content/riad-film-poster.jpg';
+import olive from '../../assets/work/instagram-content/olive-grove-film-poster.jpg';
+
+const poster = async (src: ImageMetadata) => (await getImage({ src, width: 900, format: 'webp' })).src;
+
+const projects = [
+  {
+    name: 'Realtor',
+    title: ['Realtor'],
+    tagline: 'The person behind the property.',
+    text: [
+      'A property is only part of the story. The person who knows it brings it to life.',
+      'We create films for real estate agents that bring together personality, place and a clear point of view.',
+    ],
+    films: [
+      { src: '/media/realtor/agent-portrait.mp4', poster: await poster(portrait), label: 'Agent portrait' },
+      { src: '/media/realtor/property-tour.mp4', poster: await poster(property), label: 'Property tour' },
+      { src: '/media/realtor/villa-tour.mp4', poster: await poster(villaTour), label: 'Villa tour' },
+    ],
+  },
+  {
+    name: 'Instagram Content',
+    title: ['Instagram', 'Content'],
+    tagline: 'Made to be discovered on a phone.',
+    text: [
+      'Four houses in and around Marrakech: a contemporary villa, a courtyard house, a riad and a villa in an olive grove.',
+      'For each one, a vertical film that follows the light, the materials and the small details a guest remembers.',
+    ],
+    films: [
+      { src: '/media/instagram-content/villa-film.mp4', poster: await poster(villa), label: 'Contemporary villa' },
+      { src: '/media/instagram-content/courtyard-film.mp4', poster: await poster(courtyard), label: 'Courtyard house' },
+      { src: '/media/instagram-content/riad-film.mp4', poster: await poster(riad), label: 'Riad' },
+      { src: '/media/instagram-content/olive-grove-film.mp4', poster: await poster(olive), label: 'Olive grove villa' },
+    ],
+  },
+];
+const variants = [
+  { id: 'a', name: 'Split film' },
+  { id: 'b', name: 'Full-bleed film' },
+  { id: 'c', name: 'Film strip' },
+] as const;
+---
+
+<Layout title="Lab: case study intros — OFFSET" description="Intro variants for the film-story case studies." noindex>
+  <Header />
+  <main class="realtor-page">
+    {
+      variants.map((v) =>
+        projects.map((p) => (
+          <>
+            <div class="lab-tag">
+              Variant {v.id.toUpperCase()}: {v.name}. {p.name}
+            </div>
+            <StoryIntro variant={v.id} title={p.title} tagline={p.tagline} text={p.text} films={p.films} />
+          </>
+        )),
+      )
+    }
+  </main>
+</Layout>
+
+<style is:global>
+  .lab-tag {
+    position: relative;
+    z-index: 2;
+    padding: 10px 5%;
+    background: #e9e7e2;
+    color: #171717;
+    font: 600 11px 'DM Sans', sans-serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+</style>

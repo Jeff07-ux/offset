@@ -1,0 +1,237 @@
+---
+// Airbnb Projects case study: photography chapters for short-stay properties.
+// Layout and copy from the standalone page (offset-final-website/airbnb-standalone 2),
+// photographs from offset-final-website/for zaml. Styles in src/styles/airbnb.css.
+import { Image, getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { breadcrumbSchema } from '../../lib/schema';
+import { SITE } from '../../data/site';
+import '../../styles/airbnb.css';
+
+// Every photograph in src/assets/work/airbnb-projects, by file name without extension.
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/work/airbnb-projects/*.jpg', { eager: true });
+const img = (name: string) => {
+  const hit = Object.entries(files).find(([path]) => path.endsWith(`/${name}.jpg`));
+  if (!hit) throw new Error(`Missing Airbnb photo: ${name}`);
+  return hit[1].default;
+};
+type Shot = [name: string, alt: string];
+
+const hero = await getImage({ src: img('hero-main'), width: 2200, format: 'webp' });
+
+const living = {
+  feature: ['current-03', 'Wide view of the Samira apartment living room'] as Shot,
+  side: [
+    ['dekka-living', 'Dekka Duplex living room'],
+    ['selected-29', 'W Resort kitchen and breakfast counter'],
+  ] as Shot[],
+  three: [
+    ['current-14', 'Samira dining and living spaces'],
+    ['selected-28', 'W Resort dining area and interiors'],
+    ['photo-10', 'Dekka Duplex living room'],
+  ] as Shot[],
+  portraits: [
+    ['portrait-04', 'Samira dining area'],
+    ['portrait-24', 'Living room with timber details'],
+    ['portrait-30', 'Living room artwork and seating'],
+  ] as Shot[],
+};
+const details: Shot[] = [
+  ['photo-06', 'Flowers and furnishings'],
+  ['photo-01', 'Folded towels beside a basin'],
+  ['new-065', 'Bedroom with patterned wallpaper'],
+  ['current-00', 'Illuminated wall niches'],
+  ['new-079', 'Pendant light and patterned wallpaper'],
+  ['photo-03', 'Dining chairs and timber detail'],
+  ['current-01', 'Sculptural pendant light'],
+  ['photo-04', 'Towel by the pool'],
+];
+const rooms = {
+  feature: ['new-047', 'Bedroom opening onto greenery'] as Shot,
+  side: [
+    ['selected-18', 'Bedroom with golden accents opening to a terrace'],
+    ['selected-19', 'Another view of the bedroom and terrace'],
+  ] as Shot[],
+  grid: [
+    ['current-21', 'Bedroom with warm natural details'],
+    ['current-23', 'Bedroom with orange accents'],
+    ['current-25', 'Bedroom with patterned feature wall'],
+    ['selected-22', 'Bedroom with orange accents and a chandelier'],
+    ['selected-23', 'Closer view of the bedroom with orange accents'],
+    ['selected-26', 'Bedroom with a turquoise seating area'],
+    ['selected-27', 'Bedroom with a turquoise rug and timber headboard'],
+    ['room-extra-1', 'Another angle of a bedroom'],
+    ['room-extra-2', 'Bedroom and its furnishings'],
+  ] as Shot[],
+};
+const outside = {
+  wide: [
+    ['new-103', 'W Resort villa and swimming pool'],
+    ['terrace-feature', 'Covered terrace and swimming pool at W Resort'],
+    ['photo-08', 'Pool and seating beneath a pergola'],
+    ['outdoor-this', 'Outdoor property photograph'],
+    ['outdoor-this-2', 'Outdoor property and architecture'],
+  ] as Shot[],
+  portraits: [
+    ['portrait-27', 'Pool and villa seen vertically'],
+    ['portrait-37', 'Poolside window and architecture'],
+  ] as Shot[],
+};
+const corners: Shot[] = [
+  ['samira-detail-09', 'Bathroom sink and wall-mounted tap'],
+  ['samira-detail-12', 'Bathroom basin and illuminated mirror'],
+  ['samira-detail-15', 'Bathroom vanity in the Samira apartment'],
+  ['samira-detail-20', 'Apartment hallway and doorways'],
+  ['selected-11', 'Dekka Duplex bathroom with wood cabinetry'],
+  ['selected-12', 'Dekka Duplex bathroom basin and round mirror'],
+  ['selected-16', 'Dekka Duplex bathroom with illuminated mirror'],
+  ['selected-17', 'Dekka Duplex bathroom vanity and towels'],
+];
+
+// Responsive widths per slot size.
+const W = {
+  full: { widths: [960, 1600, 2200], sizes: '90vw' },
+  big: { widths: [800, 1200, 1700], sizes: '(min-width: 761px) 58vw, 90vw' },
+  side: { widths: [500, 800, 1100], sizes: '(min-width: 761px) 30vw, 45vw' },
+  third: { widths: [400, 700, 1000], sizes: '(min-width: 761px) 30vw, 45vw' },
+  half: { widths: [500, 900, 1300], sizes: '(min-width: 451px) 45vw, 90vw' },
+  quarter: { widths: [320, 520, 800], sizes: '(min-width: 761px) 22vw, 45vw' },
+};
+
+const description = 'Airbnb photography by OFFSET: living spaces, bedrooms, details and outdoor spaces for short-stay properties in Marrakech.';
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: 'Airbnb Projects',
+    description,
+    locationCreated: { '@type': 'Place', name: 'Marrakech' },
+    creator: { '@type': 'Organization', name: SITE.name },
+  },
+  breadcrumbSchema([
+    ['Home', '/'],
+    ['Work', '/work'],
+    ['Airbnb Projects', '/work/airbnb-projects'],
+  ]),
+];
+---
+
+<Layout title="Airbnb Projects — Short-Stay Property Photography in Marrakech — OFFSET" description={description} schema={schema} image={hero.src}>
+  <Header dark />
+  <main id="top" class="airbnb-page">
+    <article>
+      <section class="hero">
+        <img src={hero.src} alt="Contemporary villa, garden and swimming pool" fetchpriority="high" />
+        <div class="hero-overlay"></div>
+        <div class="wrap hero-content">
+          <a href="/work" class="back">BACK TO WORK ↗</a>
+          <div>
+            <p class="eyebrow">A COLLECTION OF SPACES</p>
+            <h1>Airbnb<br />Projects<span>.</span></h1>
+            <p class="hero-intro">Spaces made to be discovered.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter living">
+        <div class="wrap">
+          <div class="chapter-head">
+            <h2>Spaces to<br />live in<span>.</span></h2>
+            <p>Living rooms, kitchens and dining spaces photographed as places to spend time — with their proportions, textures and natural light in view.</p>
+          </div>
+          <div class="living-feature">
+            <Image src={img(living.feature[0])} alt={living.feature[1]} {...W.big} />
+            <div class="living-side">
+              {living.side.map(([n, alt]) => <Image src={img(n)} alt={alt} {...W.side} />)}
+            </div>
+          </div>
+          <div class="gallery three">
+            {living.three.map(([n, alt]) => <Image src={img(n)} alt={alt} {...W.third} />)}
+          </div>
+          <div class="portrait-strip">
+            {living.portraits.map(([n, alt]) => <Image src={img(n)} alt={alt} {...W.third} />)}
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter details">
+        <div class="wrap">
+          <div class="chapter-head">
+            <h2>The details<br />of a stay<span>.</span></h2>
+            <p>Finishes, objects and quiet corners bring a space to life and help guests imagine being there.</p>
+          </div>
+          <div class="details-grid">
+            {details.map(([n, alt]) => <Image src={img(n)} alt={alt} {...W.quarter} />)}
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter rooms">
+        <div class="wrap">
+          <div class="chapter-head">
+            <h2>Rooms to<br />remember<span>.</span></h2>
+            <p>Spaces for rest, photographed to bring out their light, textures and individual character.</p>
+          </div>
+          <div class="rooms-feature">
+            <Image src={img(rooms.feature[0])} alt={rooms.feature[1]} {...W.big} />
+            <div>
+              {rooms.side.map(([n, alt]) => <Image src={img(n)} alt={alt} {...W.side} />)}
+            </div>
+          </div>
+          <div class="gallery three">
+            {rooms.grid.map(([n, alt]) => <Image src={img(n)} alt={alt} {...W.third} />)}
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter architecture">
+        <div class="wrap">
+          <div class="chapter-head">
+            <h2>Space to<br />arrive<span>.</span></h2>
+            <p>From sunlit terraces to landscaped pools, the outside spaces set the scene and give each property its sense of place.</p>
+          </div>
+          <div class="architecture-grid">
+            {outside.wide.map(([n, alt]) => <Image class="architecture-wide" src={img(n)} alt={alt} {...W.full} />)}
+          </div>
+          <div class="portrait-strip outdoor-portraits">
+            {outside.portraits.map(([n, alt]) => <Image src={img(n)} alt={alt} {...W.half} />)}
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter interiors">
+        <div class="wrap">
+          <div class="chapter-head">
+            <h2>Every corner<br />considered<span>.</span></h2>
+            <p>A complete view of the property, from the social spaces to the bathrooms and the transitions in between.</p>
+          </div>
+          <div class="gallery two">
+            {corners.map(([n, alt]) => <Image src={img(n)} alt={alt} {...W.half} />)}
+          </div>
+        </div>
+      </section>
+
+      <section class="outro">
+        <div class="wrap outro-grid">
+          <div>
+            <p class="eyebrow">LET’S WORK TOGETHER</p>
+            <h2>Show your space<br />at its best<span>.</span></h2>
+          </div>
+          <div>
+            <p>Have a property with a story to tell? Let’s create images that bring your space to life.</p>
+            <a class="cta" href="/contact">START A PROJECT <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap project-nav">
+        <a href="/work">All projects</a>
+        <a href="/work/w-resort">Next project: W Resort ↗</a>
+      </div>
+    </article>
+  </main>
+  <Footer />
+</Layout>
