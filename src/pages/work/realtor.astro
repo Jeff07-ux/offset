@@ -1,0 +1,98 @@
+---
+// Realtor case study: films for real estate agents. Layout and copy from the standalone
+// Realtor page (offset-final-website/Realtors/realtor-standalone); styles in src/styles/realtor.css.
+// Videos live in public/media/realtor.
+import { getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import StoryFilm from '../../components/StoryFilm.astro';
+import StoryClose from '../../components/StoryClose.astro';
+import { breadcrumbSchema } from '../../lib/schema';
+import { SITE } from '../../data/site';
+import '../../styles/realtor.css';
+
+import portraitPoster from '../../assets/work/realtor/agent-portrait.jpg';
+import propertyPoster from '../../assets/work/realtor/property-tour.jpg';
+import villaPoster from '../../assets/work/realtor/villa-tour.jpg';
+
+const poster = async (src: ImageMetadata) => (await getImage({ src, width: 720, format: 'webp' })).src;
+
+const films = {
+  portrait: { src: '/media/realtor/agent-portrait.mp4', poster: await poster(portraitPoster), label: 'Real estate agent portrait' },
+  property: { src: '/media/realtor/property-tour.mp4', poster: await poster(propertyPoster), label: 'Real estate agent property tour' },
+  villa: { src: '/media/realtor/villa-tour.mp4', poster: await poster(villaPoster), label: 'Real estate agent villa tour' },
+};
+
+const description = 'Films for real estate agents by OFFSET: an agent portrait and property tours that bring together personality, place and a clear point of view.';
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: 'Realtor',
+    description,
+    locationCreated: { '@type': 'Place', name: 'Marrakech' },
+    creator: { '@type': 'Organization', name: SITE.name },
+  },
+  breadcrumbSchema([
+    ['Home', '/'],
+    ['Work', '/work'],
+    ['Realtor', '/work/realtor'],
+  ]),
+];
+---
+
+<Layout title="Realtor — Films for Real Estate Agents in Marrakech — OFFSET" description={description} schema={schema} image={films.portrait.poster}>
+  <Header />
+  <main id="top" class="realtor-page">
+    <article>
+      <section class="realtor-intro">
+        <div class="realtor-wrap">
+          <a class="back" href="/work">BACK TO WORK ↗</a>
+          <div class="intro-grid">
+            <div>
+              <h1>Realtor<span>.</span></h1>
+              <p class="intro-copy">The person behind the property.</p>
+            </div>
+            <div class="intro-text">
+              <p>A property is only part of the story. The person who knows it brings it to life.</p>
+              <p>We create films for real estate agents that bring together personality, place and a clear point of view — from the first introduction to the details that make a space memorable.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="realtor-story story-dark">
+        <div class="realtor-wrap story-layout">
+          <div class="story-copy">
+            <h2>A point of<br />view<span>.</span></h2>
+            <p>A good introduction begins with the person, not the listing. In this film, the agent speaks directly to the viewer, bringing a personal perspective to the way they work.</p>
+            <p>We combine a confident on-camera presence with the atmosphere of the setting, creating a portrait that feels natural, considered and distinctly their own.</p>
+          </div>
+          <StoryFilm {...films.portrait} />
+        </div>
+      </section>
+
+      <section class="realtor-story story-light">
+        <div class="realtor-wrap combined-story">
+          <div class="story-copy">
+            <h2>A space,<br />introduced<span>.</span></h2>
+            <p>Every property has a story. In these films, the agents guide viewers through the spaces, bringing their own perspective to each introduction.</p>
+            <p>From interiors and details to the atmosphere around a villa, we pair natural on-camera moments with a closer look at the places they represent.</p>
+          </div>
+          <div class="combined-films">
+            <StoryFilm {...films.property} />
+            <StoryFilm {...films.villa} />
+          </div>
+        </div>
+      </section>
+
+      <StoryClose
+        lead="Ready to introduce yourself and your properties in a new way? Let’s create something worth watching."
+        next={{ title: 'W Resort', href: '/work/w-resort' }}
+      />
+    </article>
+  </main>
+  <Footer />
+</Layout>

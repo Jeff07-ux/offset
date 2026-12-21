@@ -1,0 +1,32 @@
+---
+// Closing call to action and project navigation for the film-story case studies.
+import { SITE, whatsappLink } from '../data/site';
+
+interface Props {
+  lead: string;
+  next: { title: string; href: string };
+}
+const { lead, next } = Astro.props;
+const instagram = SITE.social.find((s) => /instagram/i.test(s.label));
+---
+
+<section class="realtor-close">
+  <div class="realtor-wrap close-layout">
+    <div>
+      <p class="close-label">LET’S WORK TOGETHER</p>
+      <h2>Your story<br />starts here<span>.</span></h2>
+    </div>
+    <div class="close-contact">
+      <p>{lead}</p>
+      <a class="close-cta" href="/contact">START A PROJECT <span aria-hidden="true">↗</span></a>
+      <div class="close-details flex items-center justify-between gap-5">
+        <a href={whatsappLink()} target="_blank" rel="noopener">{SITE.whatsappDisplay}</a>
+        {instagram && <a href={instagram.url} target="_blank" rel="noopener">Instagram ↗</a>}
+      </div>
+    </div>
+  </div>
+</section>
+<div class="realtor-wrap project-nav">
+  <a href="/work">All projects</a>
+  <a href={next.href}>Next project: {next.title} ↗</a>
+</div>

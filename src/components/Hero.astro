@@ -84,7 +84,7 @@ const cards = await Promise.all(
       aria-hidden="true"
     ></div>
     <!-- The passage -->
-    <div class="passage-view absolute inset-0" role="group" aria-label={copy.group}>
+    <div class="passage-view absolute inset-x-0 top-[78px] bottom-0 md:top-[90px]" role="group" aria-label={copy.group}>
       <div class="passage-world">
         {
           cards.map((c, i) => (
@@ -98,7 +98,7 @@ const cards = await Promise.all(
     <div class="passage-vignette pointer-events-none absolute inset-0"></div>
 
     <!-- Copy in the middle of the passage, at the far end of the corridor -->
-    <div data-hero-copy class="pointer-events-none relative z-10 flex h-full flex-col items-center justify-center px-[5vw] pt-[60px] pb-[14svh] text-center md:pt-[72px]">
+    <div data-hero-copy class="pointer-events-none relative z-10 flex h-full flex-col items-center justify-center px-[5vw] pt-[100px] pb-[10svh] text-center md:pt-[124px]">
       <h1
         data-split
         class="font-display text-[clamp(52px,14vw,96px)] leading-[.9] font-extrabold tracking-[-.045em] uppercase md:text-[clamp(72px,min(9.4vw,18svh),176px)] [&_em]:font-normal [&_em]:text-steel [&_em]:not-italic"

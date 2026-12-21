@@ -3,7 +3,11 @@ import Logo from './Logo.astro';
 import { alternatesFor, langOf, path, t, type Lang } from '../i18n';
 
 interface Props {
-  /** Light text for pages with a dark background. */
+  /**
+   * The header is always the dark version (light text, black bar once scrolled), as on the gallery.
+   * `dark`: the page opens on a dark image or section, so the bar stays transparent at the top.
+   * Without it, the black bar shows from the top, so the light text stays readable on light pages.
+   */
   dark?: boolean;
   lang?: Lang;
 }
@@ -29,8 +33,8 @@ const switchHref = alternatesFor(Astro.url.pathname)?.[other] ?? path('home', ot
 <header
   id="site-header"
   class:list={[
-    "fixed inset-x-0 top-0 z-50 flex h-[68px] items-center justify-between px-[5%] transition-[height,background-color,box-shadow,translate] duration-300 data-hidden:-translate-y-full data-scrolled:bg-paper/90 data-scrolled:shadow-[0_1px_0_var(--color-light)] data-scrolled:backdrop-blur-md data-scrolled:h-[58px] md:h-[84px] md:data-scrolled:h-[66px]",
-    dark && "text-paper [&_img]:invert data-scrolled:bg-ink/90! data-scrolled:shadow-[0_1px_0_rgb(255_255_255/.08)]!",
+    "fixed inset-x-0 top-0 z-50 flex h-[58px] items-center justify-between px-[5%] text-paper transition-[height,background-color,box-shadow,translate] duration-300 [&_img]:invert data-hidden:-translate-y-full data-scrolled:bg-ink/90 data-scrolled:shadow-[0_1px_0_rgb(255_255_255/.08)] data-scrolled:backdrop-blur-md md:h-[66px]",
+    !dark && "bg-ink/90 backdrop-blur-md",
   ]}
 >
   <Logo href={home} />

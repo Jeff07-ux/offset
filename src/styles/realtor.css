@@ -1,0 +1,283 @@
+/*
+  Film-story case study layout, ported from the standalone Realtor page
+  (offset-final-website/Realtors/realtor-standalone). Shared by /work/realtor and
+  /work/instagram-content. Everything is scoped under .realtor-page.
+*/
+.realtor-page .realtor-wrap {
+  width: 90%;
+  max-width: 1600px;
+  margin: auto;
+}
+.realtor-page .realtor-intro,
+.realtor-page .realtor-story,
+.realtor-page .realtor-close {
+  width: 100%;
+}
+
+/* Introduction: white, big serif title, text on the right. Top padding clears the fixed header. */
+.realtor-page .realtor-intro {
+  background: #fff;
+  color: #171717;
+  padding: calc(72px + clamp(32px, 4vw, 56px)) 0 clamp(35px, 4vw, 60px);
+}
+.realtor-page .back {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  text-decoration: none;
+}
+.realtor-page .intro-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: end;
+  gap: 6vw;
+  margin-top: clamp(38px, 5vw, 70px);
+}
+.realtor-page .realtor-intro h1 {
+  font-family: 'Libre Baskerville', serif;
+  font-size: clamp(64px, 12vw, 190px);
+  line-height: 0.95;
+  letter-spacing: -0.075em;
+  margin: 0;
+  white-space: nowrap;
+}
+.realtor-page :is(.realtor-intro h1, .story-copy h2, .realtor-close h2) span {
+  color: #888;
+}
+.realtor-page .intro-copy {
+  font-size: clamp(18px, 2vw, 27px);
+  margin: 28px 0 0;
+}
+.realtor-page .intro-text {
+  max-width: 520px;
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.6;
+}
+.realtor-page .intro-text p + p {
+  margin-top: 1.2em;
+}
+
+/* Story chapters: copy beside a vertical film, or beside a pair of films. */
+.realtor-page .realtor-story {
+  padding: clamp(80px, 9vw, 140px) 0;
+}
+.realtor-page .realtor-intro + .realtor-story {
+  padding-top: clamp(35px, 4vw, 60px);
+}
+.realtor-page .story-dark {
+  background: #000;
+  color: #fff;
+}
+.realtor-page .story-light {
+  background: #fff;
+  color: #171717;
+}
+.realtor-page .story-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.8fr);
+  gap: clamp(50px, 9vw, 150px);
+  align-items: center;
+}
+.realtor-page .story-reverse .story-copy {
+  grid-column: 2;
+  grid-row: 1;
+}
+.realtor-page .story-reverse .story-media {
+  grid-column: 1;
+  grid-row: 1;
+}
+.realtor-page .story-copy {
+  max-width: 610px;
+}
+.realtor-page .story-copy h2 {
+  font-family: 'Libre Baskerville', serif;
+  font-size: clamp(48px, 6.4vw, 100px);
+  line-height: 1.06;
+  letter-spacing: -0.055em;
+  margin: 0 0 35px;
+}
+.realtor-page .story-copy p {
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.7;
+  max-width: 470px;
+  margin: 0;
+}
+.realtor-page .story-copy p + p {
+  margin-top: 1.2em;
+}
+.realtor-page .story-media {
+  position: relative;
+  width: min(100%, 430px);
+  justify-self: center;
+}
+.realtor-page .story-media video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+}
+.realtor-page .combined-story {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(40px, 6vw, 100px);
+  align-items: center;
+}
+.realtor-page .combined-films {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 24px);
+  align-items: start;
+}
+.realtor-page .combined-films .story-media {
+  width: 100%;
+  max-width: none;
+}
+
+/* Sound toggle on each film. */
+.realtor-page .story-sound {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: #0009;
+  color: #fff;
+  cursor: pointer;
+}
+.realtor-page .story-sound:hover,
+.realtor-page .story-sound:focus-visible {
+  background: #000;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.realtor-page .story-sound svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.realtor-page .story-sound .sound-waves {
+  display: none;
+}
+.realtor-page .story-sound[aria-pressed='true'] .sound-waves {
+  display: block;
+}
+.realtor-page .story-sound[aria-pressed='true'] .sound-off {
+  display: none;
+}
+
+/* Closing call to action. */
+.realtor-page .realtor-close {
+  background: #fff;
+  color: #111;
+  padding: clamp(90px, 12vw, 180px) 0;
+}
+.realtor-page .close-layout {
+  display: grid;
+  grid-template-columns: 1fr minmax(250px, 0.65fr);
+  gap: 8vw;
+  align-items: end;
+}
+.realtor-page .close-label {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  margin: 0 0 36px;
+}
+.realtor-page .realtor-close h2 {
+  font-family: 'Libre Baskerville', serif;
+  font-size: clamp(42px, 5.5vw, 84px);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+.realtor-page .close-contact {
+  max-width: 460px;
+}
+.realtor-page .close-contact p {
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.6;
+  margin: 0;
+}
+.realtor-page .close-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #111;
+  padding: 20px 0;
+  margin: 35px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.realtor-page .close-cta:hover {
+  opacity: 0.6;
+}
+.realtor-page .close-cta span {
+  font-size: 20px;
+}
+.realtor-page .close-details {
+  margin-top: 30px;
+  font-size: 14px;
+}
+.realtor-page .close-details a:hover {
+  opacity: 0.6;
+}
+
+/* All projects / next project. */
+.realtor-page .project-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid #e5e5e5;
+  padding: 30px 0;
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .realtor-page .intro-grid {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+  .realtor-page .realtor-intro h1 {
+    font-size: clamp(58px, 15vw, 115px);
+  }
+  .realtor-page .story-layout,
+  .realtor-page .combined-story {
+    grid-template-columns: 1fr;
+    gap: 42px;
+  }
+  .realtor-page .story-reverse .story-copy,
+  .realtor-page .story-reverse .story-media {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .realtor-page .story-copy h2 {
+    margin-bottom: 24px;
+  }
+  .realtor-page .story-media {
+    width: min(100%, 420px);
+  }
+  .realtor-page .combined-films {
+    gap: 12px;
+  }
+  .realtor-page .close-layout {
+    grid-template-columns: 1fr;
+    gap: 45px;
+  }
+}
+@media (max-width: 420px) {
+  .realtor-page .combined-films {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .realtor-page .combined-films .story-media {
+    width: min(100%, 420px);
+  }
+}

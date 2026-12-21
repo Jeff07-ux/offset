@@ -15,7 +15,7 @@ import { SITE } from '../../data/site';
 
 export async function getStaticPaths() {
   // Projects with their own page in src/pages/work are skipped here.
-  const custom = new Set(['w-resort', 'aliyah-estate']);
+  const custom = new Set(['w-resort', 'aliyah-estate', 'instagram-content', 'realtor']);
   const projects = (await getProjects()).filter((p) => !custom.has(p.id));
   return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
 }

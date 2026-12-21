@@ -1,0 +1,63 @@
+---
+// One vertical film with a sound toggle, for the film-story case studies (src/styles/realtor.css).
+// Films play only while on screen and start muted; turning one on mutes the others.
+interface Props {
+  src: string;
+  poster: string;
+  label: string;
+}
+const { src, poster, label } = Astro.props;
+---
+
+<div class="story-media">
+  <video muted loop playsinline preload="none" poster={poster} aria-label={label}>
+    <source src={src} type="video/mp4" />
+  </video>
+  <button class="story-sound" type="button" aria-label="Unmute video" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"></path><path class="sound-waves" d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"></path><path class="sound-off" d="m16 9 5 6m0-6-5 6"></path></svg>
+  </button>
+</div>
+
+<script>
+  const items = [...document.querySelectorAll<HTMLElement>('.story-media')].map((media) => ({
+    video: media.querySelector('video')!,
+    button: media.querySelector<HTMLButtonElement>('.story-sound')!,
+  }));
+
+  const sync = ({ video, button }: (typeof items)[number]) => {
+    button.setAttribute('aria-pressed', String(!video.muted));
+    button.setAttribute('aria-label', video.muted ? 'Unmute video' : 'Mute video');
+  };
+
+  items.forEach((item) => {
+    item.video.muted = true;
+    item.button.addEventListener('click', () => {
+      const unmute = item.video.muted;
+      items.forEach((other) => {
+        other.video.muted = true;
+        sync(other);
+      });
+      item.video.muted = !unmute;
+      sync(item);
+      item.video.play().catch(() => {});
+    });
+  });
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const item = items.find((i) => i.video === e.target);
+          if (!item) return;
+          if (e.isIntersecting) item.video.play().catch(() => {});
+          else {
+            item.video.pause();
+            item.video.muted = true;
+            sync(item);
+          }
+        }),
+      { threshold: 0.35 },
+    );
+    items.forEach((i) => io.observe(i.video));
+  }
+</script>

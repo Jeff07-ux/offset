@@ -1,0 +1,111 @@
+---
+// Instagram Content case study: four vertical films, in the same film-story layout as the
+// Realtor page (src/styles/realtor.css). Videos live in public/media/instagram-content.
+import { getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import StoryFilm from '../../components/StoryFilm.astro';
+import StoryClose from '../../components/StoryClose.astro';
+import { breadcrumbSchema } from '../../lib/schema';
+import { SITE } from '../../data/site';
+import '../../styles/realtor.css';
+
+import riadPoster from '../../assets/work/instagram-content/riad-film-poster.jpg';
+import courtyardPoster from '../../assets/work/instagram-content/courtyard-film-poster.jpg';
+import villaPoster from '../../assets/work/instagram-content/villa-film-poster.jpg';
+import olivePoster from '../../assets/work/instagram-content/olive-grove-film-poster.jpg';
+
+const poster = async (src: ImageMetadata) => (await getImage({ src, width: 720, format: 'webp' })).src;
+
+const films = {
+  riad: { src: '/media/instagram-content/riad-film.mp4', poster: await poster(riadPoster), label: 'Instagram film: a riad in Marrakech' },
+  courtyard: { src: '/media/instagram-content/courtyard-film.mp4', poster: await poster(courtyardPoster), label: 'Instagram film: a courtyard house with arcades' },
+  villa: { src: '/media/instagram-content/villa-film.mp4', poster: await poster(villaPoster), label: 'Instagram film: a contemporary villa with a long pool' },
+  olive: { src: '/media/instagram-content/olive-grove-film.mp4', poster: await poster(olivePoster), label: 'Instagram film: a villa in an olive grove' },
+};
+
+const description =
+  'Vertical films for Instagram by OFFSET: a riad, a courtyard house, a contemporary villa and a villa in an olive grove in Marrakech, made to be discovered on a phone.';
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: 'Instagram Content',
+    description,
+    locationCreated: { '@type': 'Place', name: 'Marrakech' },
+    creator: { '@type': 'Organization', name: SITE.name },
+  },
+  breadcrumbSchema([
+    ['Home', '/'],
+    ['Work', '/work'],
+    ['Instagram Content', '/work/instagram-content'],
+  ]),
+];
+---
+
+<Layout title="Instagram Content — Vertical Property Films in Marrakech — OFFSET" description={description} schema={schema} image={films.riad.poster}>
+  <Header />
+  <main id="top" class="realtor-page">
+    <article>
+      <section class="realtor-intro">
+        <div class="realtor-wrap">
+          <a class="back" href="/work">BACK TO WORK ↗</a>
+          <div class="intro-grid">
+            <div>
+              <h1>Instagram<br />Content<span>.</span></h1>
+              <p class="intro-copy">Made to be discovered on a phone.</p>
+            </div>
+            <div class="intro-text">
+              <p>Four houses in and around Marrakech: a riad, a courtyard house, a contemporary villa and a villa set in an olive grove.</p>
+              <p>For each one, we made a vertical film that follows the light, the materials and the small details a guest remembers.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="realtor-story story-dark">
+        <div class="realtor-wrap story-layout">
+          <div class="story-copy">
+            <h2>A riad,<br />slowly<span>.</span></h2>
+            <p>Mint tea, a tiled pool, carved plaster and a straw hat left on the bed.</p>
+            <p>A quiet walk through a riad, from the courtyard to the roof terrace.</p>
+          </div>
+          <StoryFilm {...films.riad} />
+        </div>
+      </section>
+
+      <section class="realtor-story story-light">
+        <div class="realtor-wrap combined-story">
+          <div class="story-copy">
+            <h2>Two houses,<br />two moods<span>.</span></h2>
+            <p>Carved cedar, zellige floors and long arcades under a latticed roof, where the sun draws patterns on the ground.</p>
+            <p>Then a contemporary villa: a long pool lined with palms, a hall under a glass roof and bedrooms that open onto the garden.</p>
+          </div>
+          <div class="combined-films">
+            <StoryFilm {...films.courtyard} />
+            <StoryFilm {...films.villa} />
+          </div>
+        </div>
+      </section>
+
+      <section class="realtor-story story-dark story-reverse">
+        <div class="realtor-wrap story-layout">
+          <div class="story-copy">
+            <h2>Among the<br />olive trees<span>.</span></h2>
+            <p>From the air, then through the garden and into the living room.</p>
+            <p>A villa surrounded by olive groves, filmed in a format made for the feed.</p>
+          </div>
+          <StoryFilm {...films.olive} />
+        </div>
+      </section>
+
+      <StoryClose
+        lead="Want your property to stop the scroll? Let’s make films people watch to the end."
+        next={{ title: 'Realtor', href: '/work/realtor' }}
+      />
+    </article>
+  </main>
+  <Footer />
+</Layout>
