@@ -11,6 +11,7 @@ import { breadcrumbSchema, faqSchema, serviceSchema } from '../lib/schema';
 import heroPhoto from '../assets/photography/hero.jpg';
 import airbnb from '../assets/photography/airbnb.jpg';
 import architecture from '../assets/photography/architecture.jpg';
+import closer from '../assets/photography/closer.jpg';
 import closeup from '../assets/photography/closeup.jpg';
 import closeup2 from '../assets/photography/closeup-2.jpg';
 import interior from '../assets/photography/interior.jpg';
@@ -41,6 +42,7 @@ const c = {
       ['03 / AIRBNB PROJECTS', 'A stay worth', 'imagining.', 'Thoughtful photography brings the experience of a stay to life, from inviting rooms to the spaces around them.'],
       ['04 / CLOSE UPS', 'The details', 'make the story.', 'The finishing touches, materials and quiet moments reveal the character of a place.'],
     ],
+    closer: { title: ['Look a', 'little', 'closer.'], text: 'The atmosphere of a space is often found in the things you almost overlook.', alt: 'Bathroom shelf with rolled towels, hand soap and basin' },
     process: 'The process',
     method: ['Made with care,', 'from start to finish.'],
     methodText: 'One thoughtful process, shaped around your property.',
@@ -84,6 +86,7 @@ const c = {
       ['03 / PROJETS AIRBNB', 'Un séjour que', 'l’on imagine.', 'Une photographie soignée donne vie à l’expérience d’un séjour, des pièces accueillantes aux espaces alentour.'],
       ['04 / DÉTAILS', 'Les détails', 'font l’histoire.', 'Les finitions, les matières et les instants calmes révèlent le caractère d’un lieu.'],
     ],
+    closer: { title: ['Regardez', 'd’un peu', 'plus près.'], text: 'L’atmosphère d’un lieu se trouve souvent dans ce que l’on remarque à peine.', alt: 'Étagère de salle de bain avec serviettes roulées, savon et vasque' },
     process: 'La méthode',
     method: ['Fait avec soin,', 'du début à la fin.'],
     methodText: 'Une démarche attentive, adaptée à votre bien.',
@@ -161,9 +164,9 @@ const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `
     </section>
 
     {
-      c.categories.map(([label, a, b, text], i) => (
+      c.categories.slice(0, 3).map(([label, a, b, text], i) => (
         <section id={`category-${i + 1}`} class:list={['pad', 'category', { alt: i % 2 }]}>
-          <div class:list={['wrap', 'category-grid', { trio: i === 3 }]}>
+          <div class="wrap category-grid">
             <div class="category-copy">
               <p class="eyebrow">{label}</p>
               <h2>{a}<br />{b}</h2>
@@ -172,13 +175,23 @@ const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `
             </div>
             <div class:list={['category-images', { whole: i < 3 }]}>
               {categoryImages[i].map(([src, alt]) => (
-                <Image src={src} alt={alt} widths={[500, 900, 1300]} sizes="(max-width: 800px) 90vw, 50vw" loading={i === 3 ? 'eager' : 'lazy'} />
+                <Image src={src} alt={alt} widths={[500, 900, 1300]} sizes="(max-width: 800px) 90vw, 50vw" />
               ))}
             </div>
           </div>
         </section>
       ))
     }
+
+    <section id="category-4" class="closer">
+      <div>
+        <p class="eyebrow">{c.categories[3][0]}</p>
+        <h2>{c.closer.title.map((line) => <span>{line}</span>)}</h2>
+        <p class="copy closer-text">{c.closer.text}</p>
+        <a class="cta-btn" href={path('gallery', lang) + '#details'}>{c.more[3]} ↗</a>
+      </div>
+      <Image class="closer-image" src={closer} alt={c.closer.alt} widths={[700, 1100, 1681]} sizes="(max-width: 800px) 90vw, 55vw" />
+    </section>
 
     <section class="pad method">
       <div class="wrap">
@@ -236,7 +249,6 @@ const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `
   .wrap { width: 90%; max-width: 1500px; margin: auto; }
   .pad { padding: clamp(40px, 4vw, 64px) 0; }
   .category.pad { padding: clamp(20px, 2.5vw, 40px) 0; }
-  #category-4 { display: flex; align-items: flex-start; min-height: 100svh; }
   .eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; }
   h1 { margin: 26px 0; font-size: clamp(50px, 6.5vw, 110px); line-height: 1.04; }
   h2 { margin: 22px 0 0; font-size: clamp(40px, 5.5vw, 90px); line-height: 1.08; }
@@ -266,16 +278,15 @@ const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `
   .whole > :global(img) { height: auto; object-fit: contain; }
   .alt .category-copy { grid-column: 2; grid-row: 1; }
   .alt .category-images { grid-column: 1; grid-row: 1; }
-  .alt .category-grid:not(.trio) { grid-template-columns: 1.2fr 0.8fr; }
+  .alt .category-grid { grid-template-columns: 1.2fr 0.8fr; }
 
-  /* Close ups: photo, text, photo. */
-  .category-grid.trio { grid-template-columns: 1.5fr 0.8fr 1.5fr; gap: 2%; width: 96%; max-width: none; }
-  .trio .category-images { display: contents; }
-  .trio .category-images > :global(img) { grid-row: 1; grid-column: 1; height: auto; aspect-ratio: 5 / 4; object-fit: cover; }
-  .trio .category-images > :global(img:last-child) { grid-column: 3; }
-  .trio .category-copy { grid-column: 2; grid-row: 1; text-align: center; }
-  .trio .copy { margin-inline: auto; }
-  .trio h2 { font-size: clamp(30px, 2.8vw, 52px); }
+
+  .closer { display: grid; grid-template-columns: 1fr 0.72fr; gap: 6%; align-items: center; min-height: 100svh; padding: 40px 3.5% 40px 5%; background: #fff; }
+  .closer > div { order: 2; }
+  .closer h2 { font-size: clamp(40px, 5.5vw, 90px); }
+  .closer h2 span { display: block; }
+  .closer-text { margin-top: 25px; }
+  .closer-image { height: min(84svh, 860px); min-height: 420px; object-position: 40% 50%; }
 
   .method, .uses, .cta { background: #111; color: #fff; }
   .head { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: clamp(45px, 6vw, 85px); }
@@ -299,15 +310,16 @@ const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `
   .cta .copy { margin-bottom: 30px; }
 
   @media (max-width: 800px) {
+    .closer { grid-template-columns: 1fr; gap: 30px; min-height: 0; padding-block: 50px; }
+    .closer > div { order: 0; }
+    .closer-image { height: auto; min-height: 0; aspect-ratio: 5 / 4; }
     .hero, .two, .category-grid { grid-template-columns: 1fr; gap: 35px; }
-    .alt .category-grid:not(.trio) { grid-template-columns: 1fr; }
+    .alt .category-grid { grid-template-columns: 1fr; }
     .hero > .copy { justify-self: start; }
     .hero-image { justify-self: center; width: 100%; height: auto; min-height: 0; }
     .alt .category-copy, .alt .category-images { grid-column: auto; grid-row: auto; }
     .category-images { height: 55vh; min-height: 320px; }
     .category-images.whole { height: auto; min-height: 0; }
-    .category-grid.trio { grid-template-columns: 1fr; gap: 20px; }
-    .trio .category-copy, .trio .category-images > :global(img), .trio .category-images > :global(img:last-child) { grid-column: auto; grid-row: auto; }
     .head { display: block; }
     .head > p, .head > a { margin-top: 25px; }
     .steps { grid-template-columns: 1fr 1fr; }
