@@ -1,0 +1,152 @@
+---
+// Homepage hero: full-screen film behind the OFFSET wordmark. Each letter is drawn in outline,
+// and a filled copy shows through a soft circle that follows the pointer.
+import Button from './Button.astro';
+import { path, type Lang } from '../i18n';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'en' } = Astro.props;
+const copy = {
+  en: {
+    lead: 'Photography, videography and websites for properties worth seeing.',
+    work: 'Explore our work',
+    talk: 'Start a conversation',
+  },
+  fr: {
+    lead: 'Photographie, vidéo et sites web pour les biens qui méritent d’être vus.',
+    work: 'Découvrir nos réalisations',
+    talk: 'Démarrer la conversation',
+  },
+}[lang];
+---
+
+<section data-film class="film">
+  <video autoplay muted loop playsinline preload="auto" poster="/media/hero/poster.jpg" aria-hidden="true">
+    <source src="/media/hero/hero.mp4" type="video/mp4" />
+  </video>
+  <h1 class="letters" aria-label="OFFSET">
+    <!-- Drawn as SVG so the stretched letters stay vector sharp. -->
+    <svg viewBox="0 0 1000 184" aria-hidden="true">
+      <defs>
+        <radialGradient id="film-light">
+          <stop offset="0" stop-color="#fff" />
+          <stop offset="0.6" stop-color="#fff" stop-opacity="0.55" />
+          <stop offset="1" stop-color="#fff" stop-opacity="0" />
+        </radialGradient>
+        <mask id="film-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="184">
+          <circle cx="500" cy="92" r="150" fill="url(#film-light)" />
+        </mask>
+      </defs>
+      <text class="stroked" x="500" y="174" textLength="990" lengthAdjust="spacingAndGlyphs">OFFSET</text>
+      <text class="fill" x="500" y="174" textLength="990" lengthAdjust="spacingAndGlyphs" mask="url(#film-mask)">OFFSET</text>
+    </svg>
+  </h1>
+  <p class="lead">{copy.lead}</p>
+  <div class="actions">
+    <Button href="#work" arrow>{copy.work}</Button>
+    <a class="talk" href={path('contact', lang)}>{copy.talk}</a>
+  </div>
+</section>
+
+<style>
+  .film {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100svh;
+    overflow: hidden;
+    padding: 90px 20px 40px;
+    background: #111;
+    color: #fff;
+    text-align: center;
+  }
+  video {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .film::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(0 0 0 / 0.45);
+  }
+  .letters {
+    width: clamp(340px, min(80vw, 188svh), 1600px);
+    max-width: 94vw;
+    margin: 0;
+    line-height: 0;
+    user-select: none;
+  }
+  .letters svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .letters text {
+    font-family: var(--font-heading);
+    font-size: 214px;
+    letter-spacing: 0.04em;
+    text-anchor: middle;
+    text-rendering: geometricPrecision;
+  }
+  .fill {
+    fill: #fff;
+  }
+  .stroked {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+  .lead {
+    max-width: min(90vw, 40ch);
+    margin: 1.4vw 0 0;
+    font-size: clamp(15px, 1.35vw, 24px);
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: clamp(22px, 2.4vw, 44px);
+  }
+  .talk {
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 5px;
+    font-size: 13px;
+  }
+</style>
+
+<script>
+  const film = document.querySelector<HTMLElement>('[data-film]');
+  const svg = film?.querySelector<SVGSVGElement>('.letters svg');
+  const light = svg?.querySelector<SVGCircleElement>('mask circle');
+  if (film && svg && light) {
+    film.addEventListener('pointermove', (e) => {
+      const matrix = svg.getScreenCTM();
+      if (!matrix) return;
+      const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+      light.setAttribute('cx', String(at.x));
+      light.setAttribute('cy', String(at.y));
+    });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const video = film.querySelector('video')!;
+      video.removeAttribute('autoplay');
+      video.pause();
+    }
+  }
+</script>

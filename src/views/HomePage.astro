@@ -2,7 +2,7 @@
 // Homepage, in English or French. Routes: / and /fr/.
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
-import Hero from '../components/Hero.astro';
+import Hero from '../components/HeroFilm.astro';
 import About from '../components/About.astro';
 import WorkRibbon from '../components/WorkRibbon.astro';
 import Services from '../components/Services.astro';
@@ -22,7 +22,7 @@ const description = {
 ---
 
 <Layout lang={lang} description={description} schema={[businessSchema(description), websiteSchema()]}>
-  <Header lang={lang} />
+  <Header dark lang={lang} />
   <main id="top">
     <Hero lang={lang} />
     <About lang={lang} />
