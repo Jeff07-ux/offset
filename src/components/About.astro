@@ -35,10 +35,10 @@ const copy = {
 
 <section
   id="about"
-  class="flex min-h-svh w-full flex-col bg-ink *:relative *:z-20 px-[5%] pt-8 pb-5 text-paper md:pt-10 md:pb-6"
+  class="flex min-h-svh w-full flex-col bg-ink *:relative *:z-20 md:grid md:grid-cols-[2fr_3fr] md:grid-rows-[auto_1fr] md:gap-x-12 md:[&>:first-child]:col-span-2 px-[5%] pt-8 pb-5 text-paper md:pt-10 md:pb-6"
 >
   <SectionLabel left={copy.label} right="01 / 04" />
-  <div class="pt-4 pb-0 md:relative">
+  <div class="pt-4 pb-0 md:self-center">
     <SectionTitle class="mt-2! mb-4!">{copy.title[0]}<br />{copy.title[1]} <em>{copy.title[2]}</em></SectionTitle>
     <p data-reveal class="max-w-[570px] text-lg leading-[1.55] text-light">{copy.lead}</p>
     <div class="mt-7 flex flex-wrap gap-5 md:mt-9 md:mb-6 md:flex-nowrap md:gap-[50px]">
@@ -53,11 +53,11 @@ const copy = {
     </div>
   </div>
   <!-- Studio film: fills the rest of the screen and plays on a silent loop. -->
-  <div data-reveal class="relative min-h-[360px] flex-1 overflow-hidden bg-graphite">
+  <div data-reveal class="relative mt-8 aspect-video w-full self-center overflow-hidden bg-graphite">
     <video
       class="absolute inset-0 size-full object-cover"
-      src="/media/studio-film.mp4"
-      poster="/media/studio-film-poster.jpg"
+      src="/media/mdina-film.mp4"
+      poster="/media/mdina-film-poster.jpg"
       autoplay
       muted
       loop
