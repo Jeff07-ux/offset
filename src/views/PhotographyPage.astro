@@ -281,12 +281,12 @@ const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `
   .alt .category-grid { grid-template-columns: 1.2fr 0.8fr; }
 
 
-  .closer { display: grid; grid-template-columns: 1fr 0.72fr; gap: 6%; align-items: center; min-height: 100svh; padding: 40px 3.5% 40px 5%; background: #fff; }
+  .closer { display: grid; grid-template-columns: 2fr 0.8fr; gap: 4%; align-items: center; min-height: 100svh; padding: 40px 3.5% 40px 2.5%; background: #fff; }
   .closer > div { order: 2; }
   .closer h2 { font-size: clamp(40px, 5.5vw, 90px); }
   .closer h2 span { display: block; }
   .closer-text { margin-top: 25px; }
-  .closer-image { height: min(84svh, 860px); min-height: 420px; object-position: 40% 50%; }
+  .closer-image { height: auto; aspect-ratio: 1681 / 936; }
 
   .method, .uses, .cta { background: #111; color: #fff; }
   .head { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: clamp(45px, 6vw, 85px); }
@@ -312,7 +312,7 @@ const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `
   @media (max-width: 800px) {
     .closer { grid-template-columns: 1fr; gap: 30px; min-height: 0; padding-block: 50px; }
     .closer > div { order: 0; }
-    .closer-image { height: auto; min-height: 0; aspect-ratio: 5 / 4; }
+    .closer-image { min-height: 0; }
     .hero, .two, .category-grid { grid-template-columns: 1fr; gap: 35px; }
     .alt .category-grid { grid-template-columns: 1fr; }
     .hero > .copy { justify-self: start; }
