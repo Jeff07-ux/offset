@@ -151,16 +151,19 @@ const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `
       <div>
         <p class="eyebrow">{c.eyebrow}</p>
         <h1>{c.title[0]}<br />{c.title[1]}</h1>
-        <p class="intro">{c.intro}</p>
-        <div class="actions">
-          <Button href={path('contact', lang)} light>{c.start} ↗</Button>
-          <a class="line" href="#frames">{c.explore} ↓</a>
-        </div>
+        {c.statementText.map((text) => <p class="intro">{text}</p>)}
       </div>
       <div class="hero-image">
         <Image src={heroPhoto} alt={c.alt[0]} widths={[600, 900, 1200]} sizes="(max-width: 800px) 90vw, 36vw" loading="eager" fetchpriority="high" />
       </div>
-      <div class="copy">{c.statementText.map((text) => <p>{text}</p>)}</div>
+      <ul class="index">
+        {c.categories.map(([label], i) => {
+          const [number, name] = label.split(' / ');
+          return (
+            <li><a href={`#category-${i + 1}`}><span>{number}</span>{name}</a></li>
+          );
+        })}
+      </ul>
     </section>
 
     {
@@ -258,7 +261,12 @@ const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `
 
   .hero { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4%; align-items: center; padding: 120px 5% 45px; background: #111; color: #fff; }
   .hero h1 { font-size: clamp(38px, 4.2vw, 76px); }
-  .hero > .copy { justify-self: end; max-width: 340px; }
+  .index { justify-self: end; width: 100%; max-width: 360px; list-style: none; margin: 0; padding: 0; }
+  .index li { border-top: 1px solid #555; }
+  .index li:last-child { border-bottom: 1px solid #555; }
+  .index a { display: grid; grid-template-columns: 56px 1fr; align-items: baseline; padding: 26px 0; font-size: 15px; letter-spacing: 0.08em; }
+  .index a:hover { color: #bbb; }
+  .index span { font-size: 11px; color: #999; }
   .intro { max-width: 430px; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.6; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 34px; }
   /* The vertical photo keeps its own shape, never cropped. */
@@ -315,7 +323,7 @@ const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `
     .closer-image { min-height: 0; }
     .hero, .two, .category-grid { grid-template-columns: 1fr; gap: 35px; }
     .alt .category-grid { grid-template-columns: 1fr; }
-    .hero > .copy { justify-self: start; }
+    .index { justify-self: stretch; max-width: none; }
     .hero-image { justify-self: center; width: 100%; height: auto; min-height: 0; }
     .alt .category-copy, .alt .category-images { grid-column: auto; grid-row: auto; }
     .category-images { height: 55vh; min-height: 320px; }
