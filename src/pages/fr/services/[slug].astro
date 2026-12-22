@@ -1,5 +1,6 @@
 ---
 import ServicePage from '../../../views/ServicePage.astro';
+import PhotographyPage from '../../../views/PhotographyPage.astro';
 import { getServices, type Service } from '../../../data/services';
 
 export function getStaticPaths() {
@@ -8,4 +9,4 @@ export function getStaticPaths() {
 const { service } = Astro.props as { service: Service };
 ---
 
-<ServicePage service={service} lang="fr" />
+{service.key === 'photography' ? <PhotographyPage service={service} lang="fr" /> : <ServicePage service={service} lang="fr" />}

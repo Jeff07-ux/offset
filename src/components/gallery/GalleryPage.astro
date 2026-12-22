@@ -107,6 +107,7 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
     body:has(#site-header:not([data-hidden])) .gallery-filters { top: 56px; }
   }
 
+
   /* ---------- viewer ---------- */
   #lightbox {
     margin: 0;
@@ -349,6 +350,9 @@ const filters = [{ id: 'all', label: 'All', count: orderedPhotos.length }, ...ca
       }, 300);
     });
   }
+
+  // Links such as /gallery#pools open with that filter already chosen.
+  buttons.find((b) => b.dataset.filter === location.hash.slice(1))?.click();
 
   /* ---------- viewer ---------- */
   const dialog = document.getElementById('lightbox') as HTMLDialogElement;

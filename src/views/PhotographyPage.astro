@@ -1,0 +1,319 @@
+---
+// Photography service page. Routes: /services/photography and /fr/services/photographie.
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Button from '../components/Button.astro';
+import type { Service } from '../data/services';
+import { path, servicePath, t, type Lang } from '../i18n';
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../lib/schema';
+import heroPhoto from '../assets/photography/hero.jpg';
+import airbnb from '../assets/photography/airbnb.jpg';
+import architecture from '../assets/photography/architecture.jpg';
+import closeup from '../assets/photography/closeup.jpg';
+import closeup2 from '../assets/photography/closeup-2.jpg';
+import interior from '../assets/photography/interior.jpg';
+import interior2 from '../assets/photography/interior-2.jpg';
+
+interface Props {
+  service: Service;
+  lang: Lang;
+}
+const { service, lang } = Astro.props;
+const ui = t(lang);
+
+const c = {
+  en: {
+    eyebrow: 'Photography / OFFSET',
+    title: ['The art of', 'capturing space.'],
+    intro: 'A thoughtful approach to photography, from the first walk-through to the final frame.',
+    start: 'Start a project',
+    explore: 'Explore the work',
+    statement: ['Spaces with', 'a story to tell.'],
+    statementText: [
+      'We photograph spaces with attention to their proportions, their atmosphere and the moments that make them distinct.',
+      'From a full property to a single detail, the aim is simple: show what it feels like to be there.',
+    ],
+    categories: [
+      ['01 / INTERIORS', 'Spaces made', 'to be lived in.', 'From considered compositions to the textures and light that bring a room to life, we capture interiors with warmth and clarity.'],
+      ['02 / ARCHITECTURE', 'Form, light', 'and perspective.', 'We frame the lines, proportions and setting that give a building its identity.'],
+      ['03 / AIRBNB PROJECTS', 'A stay worth', 'imagining.', 'Thoughtful photography brings the experience of a stay to life, from inviting rooms to the spaces around them.'],
+      ['04 / CLOSE UPS', 'The details', 'make the story.', 'The finishing touches, materials and quiet moments reveal the character of a place.'],
+    ],
+    process: 'The process',
+    method: ['Made with care,', 'from start to finish.'],
+    methodText: 'One thoughtful process, shaped around your property.',
+    steps: [
+      ['Understand', 'We start with your space, your audience and how the images will be used.'],
+      ['Plan', 'We consider the rooms, the timing and the natural light before the shoot.'],
+      ['Photograph', 'We work through the space, balancing wide views and smaller details.'],
+      ['Refine', 'Images are carefully edited to keep the space natural and true to life.'],
+    ],
+    work: 'A selection of work',
+    frames: 'Selected frames.',
+    gallery: 'View the gallery',
+    more: ['See more interiors', 'See more architecture', 'See more Airbnb projects', 'See more close ups'],
+    where: 'Where images live',
+    uses: ['Made for the way', 'people discover.'],
+    usesText: 'Photography made for the places where people meet your property.',
+    useList: [
+      ['Listings & hospitality', 'Give future guests a clear, inviting sense of the stay.'],
+      ['Interior design', 'Show the materials, details and ideas behind a space.'],
+      ['Websites & social', 'Carry the same visual story across your digital presence.'],
+    ],
+    talk: 'Let’s talk',
+    cta: ['Let’s make', 'something matter.'],
+    ctaText: 'Have a property in mind? Tell us about it and we’ll take it from there.',
+    alt: ['Interior', 'Interior, second view', 'Architecture', 'Airbnb property', 'Close-up detail', 'Close-up detail, second view'],
+  },
+  fr: {
+    eyebrow: 'Photographie / OFFSET',
+    title: ['L’art de', 'saisir l’espace.'],
+    intro: 'Une approche attentive de la photographie, de la première visite à la dernière image.',
+    start: 'Démarrer un projet',
+    explore: 'Voir le travail',
+    statement: ['Des lieux qui ont', 'une histoire.'],
+    statementText: [
+      'Nous photographions les lieux en étant attentifs à leurs proportions, à leur atmosphère et aux instants qui les distinguent.',
+      'D’un bien entier à un simple détail, le but reste le même : montrer ce que l’on ressent quand on y est.',
+    ],
+    categories: [
+      ['01 / INTÉRIEURS', 'Des lieux faits', 'pour être vécus.', 'Des compositions réfléchies aux textures et à la lumière qui animent une pièce, nous photographions les intérieurs avec chaleur et clarté.'],
+      ['02 / ARCHITECTURE', 'Forme, lumière', 'et perspective.', 'Nous cadrons les lignes, les proportions et le cadre qui donnent son identité à un bâtiment.'],
+      ['03 / PROJETS AIRBNB', 'Un séjour que', 'l’on imagine.', 'Une photographie soignée donne vie à l’expérience d’un séjour, des pièces accueillantes aux espaces alentour.'],
+      ['04 / DÉTAILS', 'Les détails', 'font l’histoire.', 'Les finitions, les matières et les instants calmes révèlent le caractère d’un lieu.'],
+    ],
+    process: 'La méthode',
+    method: ['Fait avec soin,', 'du début à la fin.'],
+    methodText: 'Une démarche attentive, adaptée à votre bien.',
+    steps: [
+      ['Comprendre', 'Nous partons de votre lieu, de votre public et de l’usage prévu des images.'],
+      ['Préparer', 'Nous étudions les pièces, l’horaire et la lumière naturelle avant la séance.'],
+      ['Photographier', 'Nous parcourons le lieu, entre vues larges et petits détails.'],
+      ['Retoucher', 'Les images sont retouchées avec soin pour rester naturelles et fidèles.'],
+    ],
+    work: 'Une sélection',
+    frames: 'Images choisies.',
+    gallery: 'Voir la galerie',
+    more: ['Voir plus d’intérieurs', 'Voir plus d’architecture', 'Voir plus de projets Airbnb', 'Voir plus de détails'],
+    where: 'Où vivent les images',
+    uses: ['Pensé pour la façon', 'dont on découvre.'],
+    usesText: 'Des photographies faites pour les endroits où le public rencontre votre bien.',
+    useList: [
+      ['Annonces et hôtellerie', 'Donnez aux futurs hôtes une idée claire et engageante du séjour.'],
+      ['Architecture intérieure', 'Montrez les matières, les détails et les idées d’un lieu.'],
+      ['Sites web et réseaux', 'Gardez le même récit visuel sur tous vos supports.'],
+    ],
+    talk: 'Parlons-en',
+    cta: ['Créons quelque chose', 'qui compte.'],
+    ctaText: 'Vous avez un bien en tête ? Parlez-nous-en, nous prenons la suite.',
+    alt: ['Intérieur', 'Intérieur, autre vue', 'Architecture', 'Bien Airbnb', 'Détail', 'Détail, autre vue'],
+  },
+}[lang];
+
+const categoryImages = [
+  [[interior, c.alt[0]]],
+  [[architecture, c.alt[2]]],
+  [[airbnb, c.alt[3]]],
+  [[closeup, c.alt[4]], [closeup2, c.alt[5]]],
+] as const;
+// Gallery filter behind each section's button; empty means all photos.
+const categoryFilters = ['living', 'architecture', '', 'details'];
+const frames = [
+  [architecture, c.alt[2]],
+  [closeup2, c.alt[5]],
+  [interior2, c.alt[1]],
+  [airbnb, c.alt[3]],
+  [closeup, c.alt[4]],
+] as const;
+
+const url = servicePath(service.slug, lang);
+const schema = [
+  serviceSchema({ name: service.title, description: service.summary, path: url }),
+  faqSchema(service.faq),
+  breadcrumbSchema([
+    [ui.breadcrumbHome, path('home', lang)],
+    [ui.services, path('services', lang)],
+    [service.title, url],
+  ]),
+];
+const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `${service.title} in Marrakech — OFFSET`;
+---
+
+<Layout title={metaTitle} description={service.summary} lang={lang} schema={schema}>
+  <Header dark lang={lang} />
+  <main id="top" class="ph">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">{c.eyebrow}</p>
+        <h1>{c.title[0]}<br />{c.title[1]}</h1>
+        <p class="intro">{c.intro}</p>
+        <div class="actions">
+          <Button href={path('contact', lang)} light>{c.start} ↗</Button>
+          <a class="line" href="#frames">{c.explore} ↓</a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <Image src={heroPhoto} alt={c.alt[0]} widths={[600, 900, 1200]} sizes="(max-width: 800px) 90vw, 36vw" loading="eager" fetchpriority="high" />
+      </div>
+      <div class="copy">{c.statementText.map((text) => <p>{text}</p>)}</div>
+    </section>
+
+    {
+      c.categories.map(([label, a, b, text], i) => (
+        <section id={`category-${i + 1}`} class:list={['pad', 'category', { alt: i % 2 }]}>
+          <div class:list={['wrap', 'category-grid', { trio: i === 3 }]}>
+            <div class="category-copy">
+              <p class="eyebrow">{label}</p>
+              <h2>{a}<br />{b}</h2>
+              <p class="copy">{text}</p>
+              <a class="cta-btn" href={path('gallery', lang) + (categoryFilters[i] && '#' + categoryFilters[i])}>{c.more[i]} ↗</a>
+            </div>
+            <div class:list={['category-images', { whole: i < 3 }]}>
+              {categoryImages[i].map(([src, alt]) => (
+                <Image src={src} alt={alt} widths={[500, 900, 1300]} sizes="(max-width: 800px) 90vw, 50vw" loading={i === 3 ? 'eager' : 'lazy'} />
+              ))}
+            </div>
+          </div>
+        </section>
+      ))
+    }
+
+    <section class="pad method">
+      <div class="wrap">
+        <div class="head">
+          <div><p class="eyebrow">{c.process}</p><h2>{c.method[0]}<br />{c.method[1]}</h2></div>
+          <p>{c.methodText}</p>
+        </div>
+        <div class="steps">
+          {c.steps.map(([title, text], i) => (
+            <article><span>0{i + 1}</span><h3>{title}</h3><p>{text}</p></article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad frames" id="frames">
+      <div class="wrap">
+        <div class="head">
+          <div><p class="eyebrow">{c.work}</p><h2>{c.frames}</h2></div>
+          <a class="line" href={path('gallery', lang)}>{c.gallery} ↗</a>
+        </div>
+        <div class="gallery">
+          {frames.map(([src, alt]) => <Image src={src} alt={alt} widths={[500, 900, 1300]} sizes="(max-width: 800px) 50vw, 33vw" />)}
+        </div>
+      </div>
+    </section>
+
+    <section class="pad uses">
+      <div class="wrap">
+        <div class="head">
+          <div><p class="eyebrow">{c.where}</p><h2>{c.uses[0]}<br />{c.uses[1]}</h2></div>
+          <p>{c.usesText}</p>
+        </div>
+        {c.useList.map(([title, text], i) => (
+          <div class="use"><span>0{i + 1}</span><h3>{title}</h3><p>{text}</p></div>
+        ))}
+      </div>
+    </section>
+
+    <section class="pad cta">
+      <div class="wrap two">
+        <div><p class="eyebrow">{c.talk}</p><h2>{c.cta[0]}<br />{c.cta[1]}</h2></div>
+        <div>
+          <p class="copy">{c.ctaText}</p>
+          <Button href={path('contact', lang)} light>{c.start} ↗</Button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+</Layout>
+
+<style>
+  .ph { color: #171717; }
+  .wrap { width: 90%; max-width: 1500px; margin: auto; }
+  .pad { padding: clamp(40px, 4vw, 64px) 0; }
+  .category.pad { padding: clamp(20px, 2.5vw, 40px) 0; }
+  .eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; }
+  h1 { margin: 26px 0; font-size: clamp(50px, 6.5vw, 110px); line-height: 1.04; }
+  h2 { margin: 22px 0 0; font-size: clamp(40px, 5.5vw, 90px); line-height: 1.08; }
+  .copy { font-size: 17px; line-height: 1.7; max-width: 480px; }
+  .copy p + p { margin-top: 1.4em; }
+  .line { display: inline-block; border-bottom: 1px solid; padding: 12px 0; font-size: 13px; }
+
+  .hero { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4%; align-items: center; padding: 120px 5% 45px; background: #111; color: #fff; }
+  .hero h1 { font-size: clamp(38px, 4.2vw, 76px); }
+  .hero > .copy { justify-self: end; max-width: 340px; }
+  .intro { max-width: 430px; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.6; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 34px; }
+  /* The vertical photo keeps its own shape, never cropped. */
+  .hero-image { justify-self: center; height: min(calc(100svh - 165px), 900px); min-height: 440px; max-width: 100%; aspect-ratio: 1800 / 3030; }
+
+  .two { display: grid; grid-template-columns: 1fr 0.8fr; gap: 9%; align-items: start; }
+
+  .category { background: #fff; }
+  .cta-btn { display: inline-block; margin-top: 30px; padding: 16px 22px; background: #171717; color: #fff; font-size: 13px; font-weight: 600; }
+  .cta-btn:hover { background: #444; }
+  .category-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 9%; align-items: center; }
+  .category-copy .copy { margin-top: 25px; }
+  .category-images { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 100%; gap: 12px; height: clamp(400px, 55vw, 720px); min-width: 0; }
+  .category-images > :global(img) { min-width: 0; min-height: 0; }
+  .category-images > :global(img:only-child) { grid-column: 1 / -1; }
+  .category-images.whole { height: auto; grid-template-rows: auto; align-items: center; }
+  .whole > :global(img) { height: auto; object-fit: contain; }
+  .alt .category-copy { grid-column: 2; grid-row: 1; }
+  .alt .category-images { grid-column: 1; grid-row: 1; }
+  .alt .category-grid:not(.trio) { grid-template-columns: 1.2fr 0.8fr; }
+
+  /* Close ups: photo, text, photo. */
+  .category-grid.trio { grid-template-columns: 1fr 0.8fr 1fr; gap: 4%; }
+  .trio .category-images { display: contents; }
+  .trio .category-images > :global(img) { grid-row: 1; grid-column: 1; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+  .trio .category-images > :global(img:last-child) { grid-column: 3; }
+  .trio .category-copy { grid-column: 2; grid-row: 1; text-align: center; }
+  .trio .copy { margin-inline: auto; }
+  .trio h2 { font-size: clamp(34px, 3.4vw, 60px); }
+
+  .method, .uses, .cta { background: #111; color: #fff; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: clamp(45px, 6vw, 85px); }
+  .head > p { max-width: 320px; line-height: 1.6; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; border-top: 1px solid #666; }
+  .steps article { padding-top: 22px; }
+  h3 { margin: 48px 0 20px; font-size: clamp(22px, 2vw, 32px); line-height: 1.2; }
+  .steps p, .use p { max-width: 250px; font-size: 15px; line-height: 1.65; }
+  .steps span, .use span { font-size: 11px; color: #999; }
+
+  .frames { background: #fff; }
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+  .gallery > :global(img) { aspect-ratio: 4 / 3; min-height: 0; }
+  .gallery > :global(img:first-child) { grid-column: span 2; aspect-ratio: 1.9; }
+  .gallery > :global(img:nth-child(2)) { grid-row: span 2; aspect-ratio: auto; }
+
+  .use { display: grid; grid-template-columns: 100px 1fr 1fr; gap: 35px; align-items: baseline; border-top: 1px solid #555; padding: 35px 0; }
+  .use h3 { margin: 0; }
+  .cta { border-top: 1px solid #333; }
+  .cta .two { align-items: end; }
+  .cta .copy { margin-bottom: 30px; }
+
+  @media (max-width: 800px) {
+    .hero, .two, .category-grid { grid-template-columns: 1fr; gap: 35px; }
+    .alt .category-grid:not(.trio) { grid-template-columns: 1fr; }
+    .hero > .copy { justify-self: start; }
+    .hero-image { justify-self: center; width: 100%; height: auto; min-height: 0; }
+    .alt .category-copy, .alt .category-images { grid-column: auto; grid-row: auto; }
+    .category-images { height: 55vh; min-height: 320px; }
+    .category-images.whole { height: auto; min-height: 0; }
+    .category-grid.trio { grid-template-columns: 1fr; gap: 20px; }
+    .trio .category-copy, .trio .category-images > :global(img), .trio .category-images > :global(img:last-child) { grid-column: auto; grid-row: auto; }
+    .head { display: block; }
+    .head > p, .head > a { margin-top: 25px; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .use { grid-template-columns: 40px 1fr; gap: 15px; }
+    .use p { grid-column: 2; }
+    .gallery { grid-template-columns: 1fr 1fr; }
+    .gallery > :global(img:first-child) { grid-column: 1 / -1; aspect-ratio: 1.5; }
+    .gallery > :global(img:nth-child(2)) { grid-row: auto; aspect-ratio: 4 / 3; }
+  }
+</style>
