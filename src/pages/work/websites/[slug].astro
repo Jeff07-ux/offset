@@ -1,0 +1,132 @@
+---
+// Website case study: a colour panel tells the story while the screens scroll past.
+// Content in src/data/websites.ts, styles in src/styles/websites.css.
+import { Image } from 'astro:assets';
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import SectionLabel from '../../../components/SectionLabel.astro';
+import { websites, websitePath, type Website } from '../../../data/websites';
+import { breadcrumbSchema } from '../../../lib/schema';
+import { SITE } from '../../../data/site';
+import '../../../styles/websites.css';
+
+export function getStaticPaths() {
+  return websites.map((site, i) => ({
+    params: { slug: site.slug },
+    props: { site, i, next: websites[(i + 1) % websites.length] },
+  }));
+}
+const { site, i, next } = Astro.props as { site: Website; i: number; next: Website };
+const pad = (n: number) => String(n).padStart(2, '0');
+const words = site.name.split(' ');
+const last = words.pop();
+
+// A near-white site colour would vanish on the paper opening, so its button falls back to ink.
+const n = parseInt(site.tone.bg.slice(1), 16);
+const pale = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255 > 0.85;
+const btn = pale ? { bg: '#111', fg: '#f9f9f7' } : site.tone;
+const vars = `--tone-bg:${site.tone.bg};--tone-fg:${site.tone.fg};--btn-bg:${btn.bg};--btn-fg:${btn.fg};--next-bg:${next.tone.bg};--next-fg:${next.tone.fg}`;
+const visit = site.live ? 'Visit the website' : 'View the concept';
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: site.name,
+    description: site.summary,
+    creator: { '@type': 'Organization', name: SITE.name },
+  },
+  breadcrumbSchema([['Home', '/'], ['Work', '/work'], ['Websites', '/work/websites'], [site.name, websitePath(site.slug)]]),
+];
+---
+
+<Layout title={`${site.name} — Website Case Study — OFFSET`} description={site.summary} schema={schema}>
+  <Header lang="en" />
+  <main id="top" class="case-page" style={vars}>
+    <section class="case-hero">
+      <a class="case-back" href={`/work/websites#${site.slug}`}><span aria-hidden="true">←</span> All websites</a>
+      <SectionLabel left="CASE STUDY" right={`${pad(i + 1)} / ${pad(websites.length)}`} />
+      <div class="case-row">
+        <h1 data-split>{words.length > 0 ? <>{words.join(' ')}<br /><em>{last}.</em></> : <>{last}<em>.</em></>}</h1>
+        <p data-reveal>{site.intro}</p>
+      </div>
+      <div class="case-facts">
+        <dl>{site.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <a class="case-visit" href={site.url} target="_blank" rel="noopener">{visit} <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="case-split" aria-label="The website, page by page">
+      <div class="case-panel">
+        <div aria-hidden="true">
+          <span class="case-num">01 / {pad(site.chapters.length)}</span>
+          <h2>{site.chapters[0].title}</h2>
+          <p>{site.chapters[0].text}</p>
+          <div class="case-prog">{site.chapters.map((_, j) => <span class:list={{ on: j === 0 }} />)}</div>
+        </div>
+        <a class="case-visit" href={site.url} target="_blank" rel="noopener">{visit} <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="case-shots">
+        {
+          site.chapters.map((c) => (
+            <figure>
+              <div class="case-desk">
+                <Image src={c.img} alt={`${site.name}: ${c.title}`} widths={[700, 1100, 1700]} sizes="(min-width: 861px) 50vw, 90vw" />
+              </div>
+              {c.phone && (
+                <div class="case-phone">
+                  <Image src={c.phone} alt={`${site.name}: ${c.title}, phone`} widths={[300, 600]} sizes="(min-width: 861px) 20vw, 35vw" />
+                </div>
+              )}
+              <figcaption><b>{c.title}</b>{' '}<span>{c.text}</span></figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="case-next">
+      <small>NEXT CASE STUDY</small>
+      <h2><a href={websitePath(next.slug)}>{next.name}</a></h2>
+      <p>{next.summary}</p>
+      <div>
+        <a href={websitePath(next.slug)}>Read the case study <span aria-hidden="true">↗</span></a>
+        <a href="/contact">Start a project <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+  <Footer lang="en" />
+</Layout>
+
+<script>
+  // The panel follows the screen at the middle of the viewport.
+  const panel = document.querySelector<HTMLElement>('.case-panel')!;
+  const num = panel.querySelector('.case-num')!;
+  const title = panel.querySelector('h2')!;
+  const text = panel.querySelector('p')!;
+  const bars = [...panel.querySelectorAll('.case-prog span')];
+  const figures = [...document.querySelectorAll<HTMLElement>('.case-shots figure')];
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let current = 0;
+  let timer = 0;
+
+  const show = (j: number) => {
+    if (j === current) return;
+    current = j;
+    bars.forEach((b, k) => b.classList.toggle('on', k === j));
+    title.classList.add('swap');
+    text.classList.add('swap');
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      title.textContent = figures[j].querySelector('figcaption b')!.textContent;
+      text.textContent = figures[j].querySelector('figcaption span')!.textContent;
+      num.textContent = `${pad(j + 1)} / ${pad(figures.length)}`;
+      title.classList.remove('swap');
+      text.classList.remove('swap');
+    }, still ? 0 : 200);
+  };
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && show(figures.indexOf(e.target as HTMLElement))), { rootMargin: '-45% 0px -45% 0px' });
+  figures.forEach((f) => io.observe(f));
+</script>

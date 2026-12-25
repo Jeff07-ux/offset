@@ -1,6 +1,8 @@
 ---
 import ServicePage from '../../views/ServicePage.astro';
 import PhotographyPage from '../../views/PhotographyPage.astro';
+import VideographyPage from '../../views/VideographyPage.astro';
+import WebsitesPage from '../../views/WebsitesPage.astro';
 import { getServices, type Service } from '../../data/services';
 
 export function getStaticPaths() {
@@ -9,4 +11,7 @@ export function getStaticPaths() {
 const { service } = Astro.props as { service: Service };
 ---
 
-{service.key === 'photography' ? <PhotographyPage service={service} lang="en" /> : <ServicePage service={service} lang="en" />}
+{service.key === 'photography' && <PhotographyPage service={service} lang="en" />}
+{service.key === 'videography' && <VideographyPage service={service} lang="en" />}
+{service.key === 'websites' && <WebsitesPage service={service} />}
+{!['photography', 'videography', 'websites'].includes(service.key) && <ServicePage service={service} lang="en" />}

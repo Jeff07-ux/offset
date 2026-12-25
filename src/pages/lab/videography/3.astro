@@ -1,0 +1,12 @@
+---
+// Lab: videography page, variant 3. Not linked from the site and kept out of search results.
+import VideoShell from '../../../components/video-lab/VideoShell.astro';
+import TheProgramme from '../../../components/video/TheProgramme.astro';
+import { getServices } from '../../../data/services';
+
+const service = getServices('en').find((s) => s.key === 'videography')!;
+---
+
+<VideoShell variant={3}>
+  <TheProgramme service={service} />
+</VideoShell>

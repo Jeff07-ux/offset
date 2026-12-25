@@ -1,0 +1,77 @@
+---
+// Videography service page. Routes: /services/videography and /fr/services/videographie.
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Contact from '../components/Contact.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import TheProgramme from '../components/video/TheProgramme.astro';
+import { getServices, type Service } from '../data/services';
+import { getLandings } from '../data/landings';
+import { landingPath, path, servicePath, t, type Lang } from '../i18n';
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../lib/schema';
+
+interface Props {
+  service: Service;
+  lang: Lang;
+}
+const { service, lang } = Astro.props;
+const ui = t(lang);
+const others = getServices(lang).filter((s) => s.key !== service.key);
+const local = getLandings(lang).filter((l) => l.service === service.key);
+const also = lang === 'fr' ? 'Aussi au studio' : 'Also from the studio';
+
+const url = servicePath(service.slug, lang);
+const schema = [
+  serviceSchema({ name: service.title, description: service.summary, path: url }),
+  faqSchema(service.faq),
+  breadcrumbSchema([
+    [ui.breadcrumbHome, path('home', lang)],
+    [ui.services, path('services', lang)],
+    [service.title, url],
+  ]),
+];
+const title = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `${service.title} in Marrakech — OFFSET`;
+const by = lang === 'fr' ? 'Par OFFSET, studio créatif à Marrakech.' : 'By OFFSET, a creative studio in Marrakech.';
+const link = 'inline-block border-b py-2';
+---
+
+<Layout title={title} description={`${service.summary} ${by}`} lang={lang} schema={schema}>
+  <Header lang={lang} />
+  <main id="top">
+    <TheProgramme service={service} lang={lang} />
+
+    <section class="px-[5%] py-12 md:py-16">
+      <SectionLabel left={ui.questions} right={`0${service.faq.length} ${ui.answers}`} />
+      <div class="md:grid md:grid-cols-12 md:gap-[30px]">
+        <SectionTitle class="md:col-span-5">{ui.goodToKnow[0]}<br /><em>{ui.goodToKnow[1]}</em></SectionTitle>
+        <div class="md:col-span-7 md:mt-[22px]">
+          {
+            service.faq.map((item) => (
+              <details class="group border-b border-light first:border-t">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[19px] [&::-webkit-details-marker]:hidden">
+                  {item.q}
+                  <span aria-hidden="true" class="text-steel transition-transform duration-200 ease-out group-open:rotate-45">+</span>
+                </summary>
+                <p class="max-w-[560px] pb-6 text-[16px] leading-[1.6] text-graphite">{item.a}</p>
+              </details>
+            ))
+          }
+          <div class="mt-10 grid gap-8 text-[13px] sm:grid-cols-2">
+            <div>
+              <h3 class="mb-2 text-[20px]">{ui.footerMarrakech}</h3>
+              {local.map((l) => <a class={link} href={landingPath(l.slug, lang)}>{l.title.join(' ')}</a>)}
+            </div>
+            <div>
+              <h3 class="mb-2 text-[20px]">{also}</h3>
+              <p class="flex flex-wrap gap-x-6 gap-y-1">{others.map((o) => <a class={link} href={servicePath(o.slug, lang)}>{o.title}</a>)}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <Contact index="OFFSET" lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Layout>

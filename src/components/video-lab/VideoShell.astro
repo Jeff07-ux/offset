@@ -1,0 +1,67 @@
+---
+// Shared frame for the three videography page variants: head, header, questions,
+// other services, contact, footer and the variant switcher. The variant fills the slot.
+import Layout from '../../layouts/Layout.astro';
+import Header from '../Header.astro';
+import Footer from '../Footer.astro';
+import Contact from '../Contact.astro';
+import SectionLabel from '../SectionLabel.astro';
+import SectionTitle from '../SectionTitle.astro';
+import { getServices } from '../../data/services';
+import { getLandings } from '../../data/landings';
+import { landingPath, servicePath } from '../../i18n';
+
+interface Props {
+  variant: 1 | 2 | 3;
+  dark?: boolean;
+}
+const { variant, dark = false } = Astro.props;
+const names = ['Day to night', 'The cut', 'The programme'];
+const service = getServices('en').find((s) => s.key === 'videography')!;
+const others = getServices('en').filter((s) => s.key !== 'videography');
+const local = getLandings('en').filter((l) => l.service === 'videography');
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Layout title={`Lab: videography ${variant}, ${names[variant - 1]} — OFFSET`} description={service.summary} noindex>
+  <Header dark={dark} lang="en" />
+  <main id="top">
+    <slot />
+
+    <section class="bg-paper px-[5%] py-12 md:py-16">
+      <SectionLabel left="QUESTIONS" right={`${pad(service.faq.length)} ANSWERS`} />
+      <div class="md:grid md:grid-cols-12 md:gap-[30px]">
+        <SectionTitle class="md:col-span-5">Good to<br /><em>know.</em></SectionTitle>
+        <div class="md:col-span-7 md:mt-[22px]">
+          {
+            service.faq.map((item) => (
+              <details class="group border-b border-light first:border-t">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[19px] [&::-webkit-details-marker]:hidden">
+                  {item.q}
+                  <span aria-hidden="true" class="text-steel transition-transform duration-200 ease-out group-open:rotate-45">+</span>
+                </summary>
+                <p class="max-w-[560px] pb-6 text-[16px] leading-[1.6] text-graphite">{item.a}</p>
+              </details>
+            ))
+          }
+          <p class="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-[13px]">
+            {local.map((l) => <a class="border-b py-2" href={landingPath(l.slug, 'en')}>{l.title.join(' ')}</a>)}
+            {others.slice(0, 2).map((o) => <a class="border-b py-2" href={servicePath(o.slug, 'en')}>{o.title}</a>)}
+          </p>
+        </div>
+      </div>
+    </section>
+    <Contact index="OFFSET" lang="en" />
+  </main>
+  <Footer lang="en" />
+  <nav class="switch" aria-label="Page variants">
+    {names.map((name, i) => <a href={`/lab/videography/${i + 1}`} aria-current={i + 1 === variant ? 'page' : undefined}>{i + 1}<span> {name}</span></a>)}
+  </nav>
+</Layout>
+
+<style>
+  .switch { position: fixed; left: 50%; bottom: 14px; z-index: 60; display: flex; padding: 4px; translate: -50% 0; background: #f9f9f7; color: #111; box-shadow: 0 6px 26px #0005; font-size: 13px; white-space: nowrap; }
+  .switch a { display: grid; grid-auto-flow: column; gap: 6px; place-items: center; min-width: 44px; min-height: 40px; padding: 0 14px; }
+  .switch a[aria-current] { background: #111; color: #f9f9f7; }
+  @media (max-width: 600px) { .switch a:not([aria-current]) span { display: none; } }
+</style>

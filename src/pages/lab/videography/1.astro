@@ -1,0 +1,12 @@
+---
+// Lab: videography page, variant 1. Not linked from the site and kept out of search results.
+import VideoShell from '../../../components/video-lab/VideoShell.astro';
+import DayToNight from '../../../components/video-lab/DayToNight.astro';
+import { getServices } from '../../../data/services';
+
+const service = getServices('en').find((s) => s.key === 'videography')!;
+---
+
+<VideoShell variant={1}>
+  <DayToNight service={service} />
+</VideoShell>

@@ -1,0 +1,212 @@
+---
+// Variant 2. The page as an edit: one film, its real timeline, and a note on each shot.
+// Selecting a frame jumps the film to that shot.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Film from '../video/Film.astro';
+import SectionLabel from '../SectionLabel.astro';
+import SectionTitle from '../SectionTitle.astro';
+import { films, verticalFilms } from '../../data/films';
+import type { Service } from '../../data/services';
+import still from '../../assets/videography/dining-day.jpg';
+
+interface Props { service: Service }
+const { service } = Astro.props;
+
+const stills = Object.values(import.meta.glob<{ default: ImageMetadata }>('../../assets/videography/shot-*.jpg', { eager: true })).map((m) => m.default);
+/** Start of each shot in studio-film.mp4, in seconds, measured from the file. */
+const starts = [0, 1.75, 3.125, 4.833, 6.167, 7.375, 8.917, 10, 10.958, 12.417, 13.833, 15.583, 17.625, 19.792, 21.292, 22.667, 24.375];
+const length = 26.917;
+const notes = [
+  ['The street', 'Start outside, so the viewer arrives.'],
+  ['The gate', 'Planting hides the house. A reason to go in.'],
+  ['The car', 'Someone is coming home. The scale is clear.'],
+  ['The corner', 'First sight of the walls, against open sky.'],
+  ['The windows', 'Stone, plaster and glass in one frame.'],
+  ['The parasol', 'Slow down. Fabric and shade.'],
+  ['The water', 'Only the surface, before the pool itself.'],
+  ['The eave', 'A line of concrete that leads the eye on.'],
+  ['The pool', 'The widest view, held until it is needed.'],
+  ['The bench', 'A place to sit. Evening is easy to picture.'],
+  ['The poolside', 'Leaf shadow on stone, moving with the wind.'],
+  ['The dining room', 'Inside at last, square to the marble.'],
+  ['The flowers', 'The garden, seen again from the table.'],
+  ['The living room', 'Two walls of glass in a single view.'],
+  ['The bedroom', 'Quieter, and lower to the floor.'],
+  ['The armchair', 'One object and one patch of sun.'],
+  ['The last detail', 'End on texture and let it rest.'],
+];
+const shots = starts.map((at, i) => ({ at, span: (starts[i + 1] ?? length) - at, name: notes[i][0], note: notes[i][1], image: stills[i] }));
+const clock = (s: number) => `0:${String(Math.floor(s)).padStart(2, '0')}`;
+// Where each part of the work sits along the project, as [start column, columns].
+const tracks = [[1, 5], [4, 6], [6, 4], [8, 5]];
+---
+
+<section class="desk" data-edit>
+  <div class="head">
+    <h1>Seventeen shots,<br /><em>twenty-seven seconds.</em></h1>
+    <div class="note">
+      <p class="name"><span data-name>{shots[0].name}</span> <span class="time" data-time>0:00</span></p>
+      <p data-note>{shots[0].note}</p>
+    </div>
+  </div>
+  <div class="monitor"><Film src="/media/studio-film.mp4" poster="/media/studio-film-poster.jpg" label="Property film of a villa, from the street to the last interior detail" /></div>
+  <div class="strip" data-lenis-prevent-touch>
+    <ol>
+      {
+        shots.map((s) => (
+          <li style={`flex-grow:${s.span.toFixed(3)}`}>
+            <button type="button" data-at={s.at} data-note={s.note} aria-label={`${s.name}, ${clock(s.at)}. ${s.note}`}>
+              <Image src={s.image} alt="" width={320} loading="eager" />
+            </button>
+          </li>
+        ))
+      }
+      <li class="head-line" aria-hidden="true"></li>
+    </ol>
+  </div>
+</section>
+
+<section class="bg-paper px-[5%] py-14 md:py-24">
+  <div class="md:grid md:grid-cols-12 md:gap-[30px]">
+    <p data-reveal class="text-[clamp(22px,2.3vw,36px)] leading-[1.4] tracking-[-.02em] md:col-span-9">{service.intro}</p>
+  </div>
+</section>
+
+<section class="bg-white px-[5%] py-12 md:py-16">
+  <SectionLabel left="WHAT’S INCLUDED" right="FIRST CALL TO FINAL FILE" />
+  <SectionTitle>Four tracks,<br /><em>one film.</em></SectionTitle>
+  <ol class="tracks">
+    {
+      service.included.map((item, i) => (
+        <li style={`--from:${tracks[i][0]};--span:${tracks[i][1]}`}>
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<section class="bg-paper px-[5%] py-12 md:py-16">
+  <SectionLabel left="YOU RECEIVE" right="FROM THE SAME SHOOT" />
+  <SectionTitle>Cut to fit<br /><em>every screen.</em></SectionTitle>
+  <div class="formats">
+    <figure class="f-main"><div><Film {...films.day} sound /></div><figcaption><b>16:9</b> The main film, for your website and listings</figcaption></figure>
+    <figure class="f-tall"><div><Film {...verticalFilms.resort} width={720} sound /></div><figcaption><b>9:16</b> Vertical, for Reels and TikTok</figcaption></figure>
+    <figure class="f-loop"><div><Film src="/media/hero/hero.mp4" poster="/media/hero/poster.jpg" label="Short loop of the villa and its pool" /></div><figcaption><b>Loop</b> A few seconds for the top of a web page</figcaption></figure>
+    <figure class="f-still"><div><Image src={still} alt="Dining room of the villa, a frame from the film" widths={[500, 900]} sizes="(min-width: 801px) 30vw, 90vw" /></div><figcaption><b>Still</b> Frames for posts and thumbnails</figcaption></figure>
+  </div>
+  <a class="mt-10 inline-flex gap-[30px] border-b py-2.5 text-[13px]" href="/work">See the films in our work <span aria-hidden="true">↗</span></a>
+</section>
+
+<style>
+  .desk { display: flex; flex-direction: column; gap: 22px; min-height: 100svh; padding: 92px 0 76px; background: #111; color: #f9f9f7; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding: 0 5%; }
+  .head h1 { font-size: clamp(34px, 4.2vw, 68px); }
+  .head em { color: #a7adb5; }
+  .note { flex: 0 0 min(340px, 30vw); min-height: 74px; }
+  .note p { font-size: 16px; line-height: 1.5; color: #c5cad0; }
+  .note .name { display: flex; justify-content: space-between; margin-bottom: 4px; color: #f9f9f7; }
+  .time { font-variant-numeric: tabular-nums; }
+  .monitor { position: relative; flex: 1; min-height: 300px; margin: 0 5%; }
+  .strip { padding: 0 5%; }
+  .strip ol { position: relative; display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .strip li { flex: 1 1 0; min-width: 0; }
+  .strip button { display: block; width: 100%; height: 76px; opacity: 0.45; cursor: pointer; transition: opacity 0.25s; }
+  .strip button:hover, .strip button[aria-current] { opacity: 1; }
+  .strip button:focus-visible { opacity: 1; outline: 2px solid #f9f9f7; outline-offset: 3px; }
+  .strip .head-line { position: absolute; top: -8px; bottom: -8px; left: 0; width: 2px; background: #f9f9f7; pointer-events: none; will-change: transform; }
+
+  .tracks { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; background: repeating-linear-gradient(90deg, #e4e7eb 0 1px, transparent 1px calc(100% / 12)); }
+  .tracks li { display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; width: calc(100% / 12 * var(--span)); margin-left: calc(100% / 12 * (var(--from) - 1)); padding: 24px; background: #111; color: #f9f9f7; }
+  .tracks li:nth-child(even) { background: #42474e; }
+  .tracks h3 { font-size: clamp(20px, 1.7vw, 27px); line-height: 1.25; }
+  .tracks p { font-size: 15px; line-height: 1.6; color: #e4e7eb; }
+
+  .formats { display: grid; grid-template-columns: repeat(12, 1fr); gap: 34px 30px; }
+  .formats figure { margin: 0; }
+  .formats figure > div { position: relative; overflow: hidden; background: #c5cad0; }
+  .f-main { grid-column: 1 / 9; }
+  .f-main > div { aspect-ratio: 16 / 9; }
+  .f-tall { grid-column: 9 / 13; grid-row: 1 / 3; }
+  .f-tall > div { aspect-ratio: 9 / 16; }
+  .f-loop { grid-column: 1 / 5; }
+  .f-still { grid-column: 5 / 9; }
+  .f-loop > div, .f-still > div { aspect-ratio: 16 / 10; }
+  figcaption { padding-top: 14px; font-size: 15px; line-height: 1.5; color: #42474e; }
+  figcaption b { margin-right: 12px; font-family: var(--font-heading); font-size: 20px; font-weight: 400; color: #111; }
+
+  @media (max-width: 1100px) {
+    .tracks { background: none; }
+    .tracks li { width: 100%; margin-left: 0; }
+  }
+  @media (max-width: 800px) {
+    .desk { min-height: 0; padding-top: 84px; padding-bottom: 50px; }
+    .head { display: contents; }
+    .head h1 { padding: 0 5%; }
+    .note { order: 3; flex: none; padding: 0 5%; }
+    .monitor { order: 1; flex: none; width: 100%; min-height: 0; margin: 0; aspect-ratio: 16 / 9; }
+    .strip { order: 2; overflow-x: auto; padding: 8px 5%; scrollbar-width: none; }
+    .strip ol { width: 1200px; }
+    .tracks li { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .formats { display: flex; flex-direction: column; }
+  }
+</style>
+
+<script>
+  const desk = document.querySelector<HTMLElement>('[data-edit]');
+  if (desk) {
+    const video = desk.querySelector('video')!;
+    const strip = desk.querySelector<HTMLElement>('.strip')!;
+    const head = desk.querySelector<HTMLElement>('.head-line')!;
+    const buttons = [...desk.querySelectorAll<HTMLButtonElement>('.strip button')];
+    const starts = buttons.map((b) => Number(b.dataset.at));
+    const name = desk.querySelector('[data-name]')!;
+    const note = desk.querySelector('p[data-note]')!;
+    const time = desk.querySelector('[data-time]')!;
+    const total = 26.917;
+    let current = -1;
+    let frame = 0;
+
+    const draw = () => {
+      const t = Math.min(video.currentTime, total);
+      // A seek can land a hair before the cut, so allow a few hundredths.
+      const i = starts.findLastIndex((s) => s <= t + 0.03);
+      const li = buttons[i].parentElement!;
+      const part = (t - starts[i]) / ((starts[i + 1] ?? total) - starts[i]);
+      const x = li.offsetLeft + li.offsetWidth * Math.max(0, part);
+      head.style.transform = `translateX(${x}px)`;
+      if (strip.scrollWidth > strip.clientWidth && !video.paused) strip.scrollLeft = x - strip.clientWidth / 2;
+      time.textContent = `0:${String(Math.floor(t + 0.03)).padStart(2, '0')}`;
+      if (i === current) return;
+      buttons[current]?.removeAttribute('aria-current');
+      buttons[i].setAttribute('aria-current', 'true');
+      name.textContent = buttons[i].getAttribute('aria-label')!.split(',')[0];
+      note.textContent = buttons[i].dataset.note!;
+      current = i;
+    };
+    const loop = () => {
+      draw();
+      frame = requestAnimationFrame(loop);
+    };
+    video.addEventListener('play', () => {
+      cancelAnimationFrame(frame);
+      loop();
+    });
+    video.addEventListener('pause', () => cancelAnimationFrame(frame));
+    video.addEventListener('seeked', draw);
+    buttons.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        const seek = () => (video.currentTime = starts[i] + 0.01);
+        if (video.readyState > 0) seek();
+        else {
+          video.addEventListener('loadedmetadata', seek, { once: true });
+          video.preload = 'auto';
+          video.load();
+        }
+      }),
+    );
+    draw();
+  }
+</script>

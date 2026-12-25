@@ -1,0 +1,214 @@
+---
+// Body of the videography page (src/views/VideographyPage.astro), as a cinema programme: a letterbox opens to a full screen on scroll,
+// the films are listed like titles on a bill, and the vertical ones run in a row.
+import { getImage } from 'astro:assets';
+import FilmPlayer from './Film.astro';
+import SectionLabel from '../SectionLabel.astro';
+import SectionTitle from '../SectionTitle.astro';
+import { films, verticalFilms, type Film } from '../../data/films';
+import type { Service } from '../../data/services';
+import type { Lang } from '../../i18n';
+
+interface Props {
+  service: Service;
+  lang?: Lang;
+}
+const { service, lang = 'en' } = Astro.props;
+
+const c = {
+  en: {
+    title: ['Films for places', 'worth entering.'],
+    heroLabel: 'A guest arrives at a villa and walks through to the pool',
+    programme: 'THE PROGRAMME',
+    films: 'FILMS',
+    view: 'View project',
+    vertical: 'VERTICAL',
+    held: ['Made to be', 'held.'],
+    row: 'Vertical films, scroll sideways',
+    before: ['Before the', 'lights go down.'],
+    receive: 'You receive',
+  },
+  fr: {
+    title: ['Des films pour des lieux', 'où l’on veut entrer.'],
+    heroLabel: 'Un hôte arrive dans une villa et la traverse jusqu’à la piscine',
+    programme: 'LE PROGRAMME',
+    films: 'FILMS',
+    view: 'Voir le projet',
+    vertical: 'VERTICAL',
+    held: ['Faits pour tenir', 'dans la main.'],
+    row: 'Films verticaux, à faire défiler sur le côté',
+    before: ['Avant que', 'la salle s’éteigne.'],
+    receive: 'Vous recevez',
+  },
+}[lang];
+
+// French titles, kinds and descriptions, by film file. English ones live in src/data/films.ts.
+const fr: Record<string, [title: string, kind: string, label: string]> = {
+  '/media/w-resort/night-film.mp4': ['W Resort, la nuit', 'Film de resort', 'Villa du W Resort filmée de nuit'],
+  '/media/w-resort/daytime-film.mp4': ['W Resort, le jour', 'Film de resort', 'Villa du W Resort filmée de jour'],
+  '/media/w-resort/w-resort-2-teaser.mp4': ['W Resort 2', 'Teaser de lancement', 'Teaser de W Resort 2 : des voitures traversent les champs au crépuscule'],
+  '/media/aliyah-estate/villa-film.mp4': ['Aliyah Estate', 'Film immobilier', 'Film d’une villa contemporaine pour Aliyah Estate'],
+  '/media/w-resort/instagram-film.mp4': ['W Resort', 'Film de resort', 'Film vertical de la villa du W Resort et de sa piscine'],
+  '/media/aliyah-estate/exterior-interior-film.mp4': ['Aliyah Estate', 'Visite de villa', 'Film vertical, de la piscine à l’intérieur d’une villa'],
+  '/media/instagram-content/riad-film.mp4': ['Riad', 'Maison d’hôtes', 'Film vertical d’un riad, de son patio et de ses chambres'],
+  '/media/instagram-content/courtyard-film.mp4': ['Maison à patio', 'Maison d’hôtes', 'Film vertical d’une maison à patio et de sa piscine'],
+  '/media/instagram-content/olive-grove-film.mp4': ['Villa dans l’oliveraie', 'Maison d’hôtes', 'Film vertical d’une villa au milieu des oliviers'],
+  '/media/realtor/agent-portrait.mp4': ['Portrait d’agent', 'Film d’agent immobilier', 'Film portrait d’un agent immobilier'],
+};
+const local = (f: Film): Film => (lang === 'fr' ? { ...f, title: fr[f.src][0], kind: fr[f.src][1], label: fr[f.src][2] } : f);
+const bill = await Promise.all(
+  [films.night, films.villa, films.teaser, films.day].map(local).map(async (f) => ({ ...f, still: (await getImage({ src: f.poster, width: 1400, format: 'webp' })).src })),
+);
+const tall = Object.values(verticalFilms).map(local);
+const names: Record<string, string> = { 'The night film': 'W Resort, by night', 'The day film': 'W Resort, by day' };
+---
+
+<section class="opening">
+  <div class="title">
+    <h1>{c.title[0]}<br /><em>{c.title[1]}</em></h1>
+    <p>{service.summary}</p>
+  </div>
+  <div class="stage"><div class="pin"><div class="gate"><FilmPlayer src="/media/hero/hero.mp4" poster="/media/hero/poster.jpg" label={c.heroLabel} lang={lang} /></div></div></div>
+</section>
+
+<section class="bill" data-bill>
+  <SectionLabel left={c.programme} right={`0${bill.length} ${c.films}`} dark />
+  <div class="bill-grid">
+    <ol>
+      {
+        bill.map((f, i) => (
+          <li data-row data-src={f.src} data-still={f.still} data-label={f.label} class:list={{ on: i === 0 }}>
+            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{names[f.title] ?? f.title}</button>
+            <p><span>{f.kind}</span><span>{f.length}</span><a href={f.href}>{c.view}<span class="sr-only">: {f.project}</span> ↗</a></p>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="screen"><FilmPlayer {...bill[0]} width={1400} lang={lang} sound /></div>
+  </div>
+</section>
+
+<section class="bg-paper py-14 md:py-20">
+  <div class="px-[5%]">
+    <SectionLabel left={c.vertical} right={`0${tall.length} ${c.films}`} />
+    <SectionTitle>{c.held[0]}<br /><em>{c.held[1]}</em></SectionTitle>
+  </div>
+  <ul class="row" tabindex="0" aria-label={c.row}>
+    {
+      tall.map((f) => (
+        <li>
+          <div class="phone"><FilmPlayer {...f} width={720} lang={lang} sound hover /></div>
+          <h3>{f.title}</h3>
+          <p>{f.kind}, {f.length}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<section class="bg-white px-[5%] py-14 md:py-24">
+  <div class="md:grid md:grid-cols-12 md:gap-[30px]">
+    <div class="md:sticky md:top-[100px] md:col-span-6 md:self-start">
+      <SectionTitle class="mt-0!">{c.before[0]}<br /><em>{c.before[1]}</em></SectionTitle>
+      <p class="max-w-[440px] text-[17px] leading-[1.7] text-graphite">{service.intro}</p>
+    </div>
+    <div class="mt-12 md:col-span-5 md:col-start-8 md:mt-0">
+      {
+        service.included.map((item) => (
+          <div class="border-b border-light py-7 first:pt-0">
+            <h3 class="text-[clamp(22px,2vw,30px)] leading-[1.25]">{item.title}</h3>
+            <p class="mt-3 text-[16px] leading-[1.65] text-graphite">{item.text}</p>
+          </div>
+        ))
+      }
+      <h3 class="mt-12 text-[clamp(22px,2vw,30px)] leading-[1.25]">{c.receive}</h3>
+      <ul class="mt-3 text-[16px] leading-[2] text-graphite">{service.deliverables.map((d) => <li>{d}</li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .opening { background: #f9f9f7; }
+  .title { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 52svh; padding: 100px 5% 44px; text-align: center; }
+  .title p { max-width: 460px; margin-top: 22px; font-size: 17px; line-height: 1.6; color: #42474e; }
+  .stage { position: relative; }
+  .pin { height: 100svh; }
+  .gate { position: relative; width: 100%; height: 100%; }
+
+  .bill { padding: clamp(60px, 7vw, 110px) 5%; background: #111; color: #f9f9f7; }
+  .bill-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 5%; align-items: center; margin-top: 40px; }
+  .bill ol { margin: 0; padding: 0; list-style: none; }
+  .bill li { padding: 22px 0; border-bottom: 1px solid #42474e; }
+  .bill button { display: block; width: 100%; min-height: 44px; font-family: var(--font-heading); font-size: clamp(28px, 3.3vw, 54px); line-height: 1.15; letter-spacing: -0.04em; text-align: left; color: #a7adb5; cursor: pointer; transition: color 0.3s, translate 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+  .bill button:hover, .bill .on button { color: #f9f9f7; }
+  .bill .on button { translate: 14px 0; }
+  .bill button:focus-visible { outline: 2px solid #f9f9f7; outline-offset: 4px; }
+  .bill li p { display: flex; gap: 26px; align-items: center; margin-top: 4px; font-size: 14px; color: #c5cad0; }
+  .bill li a { margin-left: auto; padding: 10px 0; }
+  .bill li a:hover { color: #fff; text-decoration: underline; text-underline-offset: 5px; }
+  .screen { position: relative; aspect-ratio: 16 / 9; }
+
+  .row { display: flex; gap: 24px; margin: 0; padding: 4px 5% 20px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 5%; list-style: none; scrollbar-width: thin; scrollbar-color: #777e87 transparent; }
+  .row:focus-visible { outline: 2px solid #111; outline-offset: -2px; }
+  .row li { flex: 0 0 clamp(230px, 23vw, 350px); scroll-snap-align: start; }
+  .phone { position: relative; aspect-ratio: 9 / 16; }
+  .row h3 { margin-top: 18px; font-size: 22px; line-height: 1.25; }
+  .row p { margin-top: 4px; font-size: 15px; color: #42474e; }
+
+  /* The letterbox opens as it reaches the top of the window, then holds for a moment. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .stage { height: 150svh; view-timeline: --stage block; }
+      .pin { position: sticky; top: 0; }
+      .gate { animation: open linear both; animation-timeline: --stage; animation-range: entry 30% contain 20%; }
+    }
+  }
+  @keyframes open {
+    from { clip-path: inset(0 14% 42%); }
+    to { clip-path: inset(0); }
+  }
+
+  @media (max-width: 800px) {
+    .title { min-height: 46svh; }
+    .pin { height: 70svh; }
+    .stage { height: auto; }
+    .bill-grid { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+    .bill .screen { position: sticky; top: 58px; order: -1; z-index: 2; }
+    .bill button { font-size: 30px; }
+    .row li { flex-basis: 68vw; }
+  }
+</style>
+
+<script>
+  const bill = document.querySelector<HTMLElement>('[data-bill]');
+  if (bill) {
+    const video = bill.querySelector('video')!;
+    const rows = [...bill.querySelectorAll<HTMLElement>('[data-row]')];
+    let current = rows[0];
+    let timer = 0;
+
+    const show = (row: HTMLElement) => {
+      if (row === current) return;
+      const playing = !video.paused;
+      rows.forEach((r) => {
+        r.classList.toggle('on', r === row);
+        r.querySelector('button')!.setAttribute('aria-pressed', String(r === row));
+      });
+      current = row;
+      video.poster = row.dataset.still!;
+      video.src = row.dataset.src!;
+      video.setAttribute('aria-label', row.dataset.label!);
+      if (playing) video.play().catch(() => {});
+    };
+    rows.forEach((row) => {
+      row.querySelector('button')!.addEventListener('click', () => show(row));
+      // A short wait, so crossing the list with the mouse does not load every film.
+      row.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(timer);
+        timer = window.setTimeout(() => show(row), 180);
+      });
+      row.addEventListener('pointerleave', () => clearTimeout(timer));
+    });
+  }
+</script>

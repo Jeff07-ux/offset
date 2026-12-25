@@ -1,0 +1,84 @@
+---
+// All websites, one full screen each. Content in src/data/websites.ts, styles in src/styles/websites.css.
+import { Image } from 'astro:assets';
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import SectionLabel from '../../../components/SectionLabel.astro';
+import { websites, websitePath } from '../../../data/websites';
+import { breadcrumbSchema } from '../../../lib/schema';
+import '../../../styles/websites.css';
+
+const count = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][websites.length] ?? String(websites.length);
+---
+
+<Layout
+  title="Websites — Real Estate, Hospitality & Commerce — OFFSET"
+  description="Websites for real estate, hospitality and commerce, designed and built by OFFSET."
+  schema={breadcrumbSchema([['Home', '/'], ['Work', '/work'], ['Websites', '/work/websites']])}
+>
+  <Header lang="en" />
+  <nav class="reel-index away" aria-label="Websites">
+    <ol>
+      {websites.map((w) => <li><a href={`#${w.slug}`}>{w.name}</a></li>)}
+    </ol>
+  </nav>
+  <main id="top" class="reel">
+    <section class="reel-intro" style="--bg:#f9f9f7;--fg:#111" data-fg="#111" data-intro>
+      <SectionLabel left="WEBSITES" right={`${String(websites.length).padStart(2, '0')} PROJECTS`} />
+      <div class="reel-row">
+        <h1 data-split>{count} websites,<br /><em>{count.toLowerCase()} stories.</em></h1>
+        <p data-reveal>Real estate, hospitality and commerce websites, designed and built in Marrakech.</p>
+      </div>
+      <nav class="reel-jump" aria-label="Jump to a website">
+        {websites.map((w) => <a href={`#${w.slug}`}>{w.name}<span>{w.sector}</span></a>)}
+      </nav>
+    </section>
+    {
+      websites.map((w) => (
+        <section class="reel-site" id={w.slug} style={`--bg:${w.tone.bg};--fg:${w.tone.fg}`} data-fg={w.tone.fg} aria-labelledby={`${w.slug}-name`}>
+          <a class="reel-shot" href={w.url} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <Image src={w.image} alt={w.alt} widths={[700, 1100, 1600]} sizes="(min-width: 861px) 50vw, 90vw" />
+          </a>
+          <div>
+            <h2 id={`${w.slug}-name`}>{w.name}</h2>
+            <p class="reel-sector">{w.sector} · {w.place}</p>
+            <p class="reel-sum">{w.summary}</p>
+            <div class="reel-links">
+              <a class="reel-visit" href={w.url} target="_blank" rel="noopener">{w.live ? 'Visit website' : 'View the project'} <span aria-hidden="true">↗</span></a>
+              <a class="reel-case" href={websitePath(w.slug)} aria-label={`Read the case study: ${w.name}`}>Read the case study</a>
+            </div>
+          </div>
+        </section>
+      ))
+    }
+    <section class="reel-end" style="--bg:#111;--fg:#f2f2ef" data-fg="#f2f2ef">
+      <h2>Your website could be next.</h2>
+      <a class="reel-visit" href="/contact">Start a project <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <Footer lang="en" />
+</Layout>
+
+<script>
+  // Lenis and scroll snapping fight each other, so desktop uses native scrolling on this page.
+  // DOMContentLoaded fires after every module script, so Lenis exists by then.
+  document.addEventListener('DOMContentLoaded', () => {
+    if (matchMedia('(min-width: 861px)').matches) (window as unknown as { lenis?: { destroy(): void } }).lenis?.destroy();
+  });
+
+  // Marks the website in view and matches the index colour to its screen.
+  const index = document.querySelector<HTMLElement>('.reel-index')!;
+  const links = [...index.querySelectorAll('a')];
+  const reel = document.querySelector<HTMLElement>('.reel')!;
+  reel.classList.add('reel-ready');
+  const show = (section: HTMLElement) => {
+    section.classList.add('in');
+    index.style.setProperty('--reel-fg', section.dataset.fg!);
+    index.classList.toggle('away', 'intro' in section.dataset);
+    links.forEach((l) => (l.hash === `#${section.id}` ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+  };
+  // A thin band at mid-screen: exactly one section crosses it at a time.
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && show(e.target as HTMLElement)), { rootMargin: '-50% 0px -50% 0px' });
+  reel.querySelectorAll<HTMLElement>(':scope > section').forEach((s) => io.observe(s));
+</script>
