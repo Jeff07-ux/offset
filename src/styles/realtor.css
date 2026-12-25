@@ -133,6 +133,21 @@
   max-width: none;
 }
 
+/* Films on the left, copy on the right. Stacks copy first on phones, like the others. */
+@media (min-width: 761px) {
+  .realtor-page .combined-reverse {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  }
+  .realtor-page .combined-reverse .story-copy {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .realtor-page .combined-reverse .combined-films {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
 /* Sound toggle on each film. */
 .realtor-page .story-sound {
   position: absolute;

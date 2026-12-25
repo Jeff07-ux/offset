@@ -15,6 +15,8 @@ import '../../styles/realtor.css';
 import portraitPoster from '../../assets/work/realtor/agent-portrait.jpg';
 import propertyPoster from '../../assets/work/realtor/property-tour.jpg';
 import villaPoster from '../../assets/work/realtor/villa-tour.jpg';
+import terracePoster from '../../assets/work/realtor/terrace-talk.jpg';
+import kitchenPoster from '../../assets/work/realtor/kitchen-talk.jpg';
 
 const poster = async (src: ImageMetadata) => (await getImage({ src, width: 720, format: 'webp' })).src;
 
@@ -22,6 +24,8 @@ const films = {
   portrait: { src: '/media/realtor/agent-portrait.mp4', poster: await poster(portraitPoster), label: 'Real estate agent portrait' },
   property: { src: '/media/realtor/property-tour.mp4', poster: await poster(propertyPoster), label: 'Real estate agent property tour' },
   villa: { src: '/media/realtor/villa-tour.mp4', poster: await poster(villaPoster), label: 'Real estate agent villa tour' },
+  terrace: { src: '/media/realtor/terrace-talk.mp4', poster: await poster(terracePoster), label: 'Real estate agent speaking to camera on the terrace of a villa' },
+  kitchen: { src: '/media/realtor/kitchen-talk.mp4', poster: await poster(kitchenPoster), label: 'Real estate agent speaking to camera in the kitchen of a villa' },
 };
 
 const description = 'Films for real estate agents by OFFSET: an agent portrait and property tours that bring together personality, place and a clear point of view.';
@@ -71,6 +75,20 @@ const schema = [
             <p>We combine a confident on-camera presence with the atmosphere of the setting, creating a portrait that feels natural, considered and distinctly their own.</p>
           </div>
           <StoryFilm {...films.portrait} />
+        </div>
+      </section>
+
+      <section class="realtor-story story-light">
+        <div class="realtor-wrap combined-story combined-reverse">
+          <div class="story-copy">
+            <h2>At ease,<br />on camera<span>.</span></h2>
+            <p>Speaking to a lens takes practice. We keep the set calm and choose places where the agent feels comfortable: a terrace, a garden chair, a kitchen counter.</p>
+            <p>Two films from the same villa, one mostly outdoors and one inside. The setting changes from shot to shot, and the agent holds the thread.</p>
+          </div>
+          <div class="combined-films">
+            <StoryFilm {...films.terrace} />
+            <StoryFilm {...films.kitchen} />
+          </div>
         </div>
       </section>
 
