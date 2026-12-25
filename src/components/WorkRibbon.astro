@@ -7,7 +7,6 @@
   Reduced motion, or no WebGL: the cards are shown as a plain grid (the fallback below).
 */
 import { getImage } from 'astro:assets';
-import { photos } from '../data/gallery';
 import type { Lang } from '../i18n';
 
 interface Props {
@@ -38,20 +37,19 @@ const copy = {
   },
 }[lang];
 
-// Project cards. Projects with a page link to it; the rest show "Coming soon" and use
-// illustrative gallery photographs until their own media arrives.
+// Project cards. A project without a page (no href) shows "Coming soon".
 import wResort from '../assets/work/w-resort/photo-08.jpg';
 import aliyah from '../assets/work/aliyah-estate/pool-terrace.jpg';
 import instagramContent from '../assets/work/instagram-content/riad-film-poster.jpg';
 import realtor from '../assets/work/realtor/property-tour.jpg';
 import airbnb from '../assets/work/airbnb-projects/hero-main.jpg';
-const gallery = (n: number) => photos.find((ph) => ph.n === n)!.image;
+import websites from '../assets/work/websites/prestige-home.jpg';
 const projects: { title: string; href?: string; image: ImageMetadata; alt: string }[] = [
   { title: 'W Resort', href: '/work/w-resort', image: wResort, alt: 'Dining room at W Resort, Marrakech' },
   { title: 'Aliyah Estate', href: '/work/aliyah-estate', image: aliyah, alt: 'Aliyah Estate villa with a turquoise pool' },
   { title: 'Instagram Content', href: '/work/instagram-content', image: instagramContent, alt: 'Riad courtyard with a tiled pool and carved arches' },
   { title: 'Realtor', href: '/work/realtor', image: realtor, alt: 'Real estate agent presenting a property' },
-  { title: 'Villa Yasmine', image: gallery(30), alt: 'Bedroom with soft morning light' },
+  { title: lang === 'fr' ? 'Sites web' : 'Websites', href: '/work/websites', image: websites, alt: 'Homepage of the Aliyah Prestige website' },
   { title: 'Airbnb Projects', href: '/work/airbnb-projects', image: airbnb, alt: 'Contemporary villa, garden and swimming pool' },
 ];
 const work = await Promise.all(
