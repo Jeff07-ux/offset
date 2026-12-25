@@ -18,7 +18,6 @@ const { service, lang = 'en' } = Astro.props;
 const c = {
   en: {
     title: ['Films for places', 'worth entering.'],
-    heroLabel: 'A guest arrives at a villa and walks through to the pool',
     programme: 'THE PROGRAMME',
     films: 'FILMS',
     view: 'View project',
@@ -30,7 +29,6 @@ const c = {
   },
   fr: {
     title: ['Des films pour des lieux', 'où l’on veut entrer.'],
-    heroLabel: 'Un hôte arrive dans une villa et la traverse jusqu’à la piscine',
     programme: 'LE PROGRAMME',
     films: 'FILMS',
     view: 'Voir le projet',
@@ -68,7 +66,7 @@ const names: Record<string, string> = { 'The night film': 'W Resort, by night', 
     <h1>{c.title[0]}<br /><em>{c.title[1]}</em></h1>
     <p>{service.summary}</p>
   </div>
-  <div class="stage"><div class="pin"><div class="gate"><FilmPlayer src="/media/hero/hero.mp4" poster="/media/hero/poster.jpg" label={c.heroLabel} lang={lang} /></div></div></div>
+  <div class="stage"><div class="pin"><div class="gate"><FilmPlayer {...local(films.teaser)} width={2000} lang={lang} sound /></div></div></div>
 </section>
 
 <section class="bill" data-bill>
