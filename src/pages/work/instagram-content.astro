@@ -5,6 +5,8 @@ import { getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import WorkHero from '../../components/WorkHero.astro';
+import heroImage from '../../assets/work/thumbnails/instagram-content.jpeg';
 import StoryFilm from '../../components/StoryFilm.astro';
 import StoryClose from '../../components/StoryClose.astro';
 import { breadcrumbSchema } from '../../lib/schema';
@@ -46,24 +48,19 @@ const schema = [
 ---
 
 <Layout title="Instagram Content — Vertical Property Films in Marrakech — OFFSET" description={description} schema={schema} image={films.riad.poster}>
-  <Header />
+  <Header dark />
   <main id="top" class="realtor-page">
     <article>
-      <section class="realtor-intro">
-        <div class="realtor-wrap">
-          <a class="back" href="/work">BACK TO WORK ↗</a>
-          <div class="intro-grid">
-            <div>
-              <h1>Instagram<br />Content<span>.</span></h1>
-              <p class="intro-copy">Made to be discovered on a phone.</p>
-            </div>
-            <div class="intro-text">
-              <p>Four houses in and around Marrakech: a riad, a courtyard house, a contemporary villa and a villa set in an olive grove.</p>
-              <p>For each one, we made a vertical film that follows the light, the materials and the small details a guest remembers.</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <WorkHero
+        image={heroImage}
+        title="Instagram Content"
+        tone="light"
+        tagline="Made to be discovered on a phone."
+        text={[
+          'Four houses in and around Marrakech: a riad, a courtyard house, a contemporary villa and a villa set in an olive grove.',
+          'For each one, we made a vertical film that follows the light, the materials and the small details a guest remembers.',
+        ]}
+      />
 
       <section class="realtor-story story-dark">
         <div class="realtor-wrap story-layout">

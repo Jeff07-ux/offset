@@ -1,0 +1,50 @@
+---
+/*
+  Case study hero: the project picture across the full width, with the intro text below it.
+  The project name is drawn into the picture, so the h1 is for screen readers and search only.
+  Phones show the whole picture, so the name is never cut off.
+*/
+import { Image } from 'astro:assets';
+
+interface Props {
+  image: ImageMetadata;
+  title: string;
+  /** Short line shown larger, on the left. */
+  tagline?: string;
+  text?: string[];
+  /** Background of the text below the picture. */
+  tone?: 'light' | 'dark';
+}
+const { image, title, tagline, text = [], tone = 'dark' } = Astro.props;
+---
+
+<header class:list={['work-hero', tone]}>
+  <h1 class="sr-only">{title}</h1>
+  <div class="picture">
+    <Image src={image} alt="" widths={[800, 1200, 1600]} sizes="100vw" quality={90} loading="eager" fetchpriority="high" />
+  </div>
+  <div class="intro">
+    <a href="/work">BACK TO WORK ↗</a>
+    {tagline && <p class="tagline">{tagline}</p>}
+    {text.length > 0 && <div class="text">{text.map((p) => <p>{p}</p>)}</div>}
+  </div>
+</header>
+
+<style>
+  .picture { padding-top: 58px; background: #111; }
+  .picture img { width: 100%; height: auto; object-fit: cover; }
+  .dark { background: #111; color: #fff; }
+  .light { background: #fff; color: #171717; }
+  .intro { display: grid; gap: 28px; width: 90%; max-width: 1600px; margin: auto; padding: 32px 0 48px; }
+  .intro a { justify-self: start; align-self: start; padding: 8px 0; border-bottom: 1px solid; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; }
+  .tagline { font-size: clamp(20px, 2vw, 28px); line-height: 1.35; }
+  .text { max-width: 560px; font-size: clamp(16px, 1.2vw, 19px); line-height: 1.6; }
+  .text p + p { margin-top: 1.2em; }
+
+  @media (min-width: 801px) {
+    .picture { padding-top: 0; }
+    .picture img { max-height: 100svh; }
+    .intro { grid-template-columns: 1fr 1fr 1.4fr; gap: 5vw; padding: clamp(48px, 5vw, 80px) 0; }
+    .text { grid-column: 3; }
+  }
+</style>

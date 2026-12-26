@@ -6,6 +6,8 @@ import { getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import WorkHero from '../../components/WorkHero.astro';
+import heroImage from '../../assets/work/thumbnails/realtor.jpeg';
 import StoryFilm from '../../components/StoryFilm.astro';
 import StoryClose from '../../components/StoryClose.astro';
 import { breadcrumbSchema } from '../../lib/schema';
@@ -48,24 +50,19 @@ const schema = [
 ---
 
 <Layout title="Realtor — Films for Real Estate Agents in Marrakech — OFFSET" description={description} schema={schema} image={films.portrait.poster}>
-  <Header />
+  <Header dark />
   <main id="top" class="realtor-page">
     <article>
-      <section class="realtor-intro">
-        <div class="realtor-wrap">
-          <a class="back" href="/work">BACK TO WORK ↗</a>
-          <div class="intro-grid">
-            <div>
-              <h1>Realtor<span>.</span></h1>
-              <p class="intro-copy">The person behind the property.</p>
-            </div>
-            <div class="intro-text">
-              <p>A property is only part of the story. The person who knows it brings it to life.</p>
-              <p>We create films for real estate agents that bring together personality, place and a clear point of view — from the first introduction to the details that make a space memorable.</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <WorkHero
+        image={heroImage}
+        title="Realtor"
+        tone="light"
+        tagline="The person behind the property."
+        text={[
+          'A property is only part of the story. The person who knows it brings it to life.',
+          'We create films for real estate agents that bring together personality, place and a clear point of view — from the first introduction to the details that make a space memorable.',
+        ]}
+      />
 
       <section class="realtor-story story-dark">
         <div class="realtor-wrap story-layout">
