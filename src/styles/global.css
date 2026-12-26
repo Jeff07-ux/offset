@@ -30,16 +30,13 @@
 }
 
 /*
-  Typography from the offset-final-ref build (type option 13):
-  headings in Libre Baskerville, body text in the Heiti SC stack.
-  Heiti SC / STHeiti / PingFang SC are Apple system fonts; other systems fall back to
-  their default sans-serif, as in the reference.
+  Typography: headings in Manrope Regular, paragraphs in DM Sans SemiBold with 0.03em tracking.
   These rules sit outside any layer on purpose, so they win over Tailwind utility classes
   (font-display, uppercase, tracking...) without !important. A utility marked with ! still wins.
 */
 :root {
-  --font-body: 'Heiti SC', 'STHeiti', 'PingFang SC', sans-serif;
-  --font-heading: 'Libre Baskerville', Georgia, serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-heading: 'Manrope', sans-serif;
 }
 
 body,
@@ -48,6 +45,12 @@ a,
 button,
 nav {
   font-family: var(--font-body);
+}
+
+/* Small tracked labels (tracking-[.14em] and similar) keep their own weight and spacing. */
+:where(p, li, dd, blockquote, figcaption):where(:not([class*='tracking-[.'])) {
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 h1,
@@ -79,5 +82,7 @@ h1 {
 }
 h1 em,
 h2 em {
+  /* Manrope has no italic; avoid a synthetic slant. */
+  font-style: normal;
   color: #7c838b;
 }

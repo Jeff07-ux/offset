@@ -8,7 +8,7 @@
   margin: auto;
 }
 .airbnb-page :is(h1, h2) {
-  font-family: 'Libre Baskerville', Georgia, serif;
+  font-family: var(--font-heading);
   font-weight: 400;
   letter-spacing: -0.055em;
   margin-top: 0;
