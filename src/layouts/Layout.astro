@@ -95,6 +95,8 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    {/* Only the letters of the OFFSET wordmark in the homepage hero. */}
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&text=OFSET&display=swap" rel="stylesheet" />
     {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
     <slot name="head" />
   </head>
