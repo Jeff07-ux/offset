@@ -57,6 +57,7 @@ const preview = await getImage({ src: d.cover, width: 1200, format: 'jpg' });
       title={d.title}
       intro={media.intro}
       hero={media.hero ?? d.cover}
+      heroFilm={media.heroFilm}
       back={{ label: 'Back to work', href: '/work' }}
       facts={[
         { label: 'Location', value: d.location },

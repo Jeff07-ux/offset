@@ -1,6 +1,7 @@
 import type { ImageMetadata } from 'astro';
+import resortHero from '../assets/work/w-resort/hero-drone-poster.jpg';
 import { films, moreFilms, verticalFilms, type Film } from './films';
-import type { Photo } from './places';
+import { g, type Photo } from './places';
 
 // Films, photographs, websites and page text for each project, by its file name in src/content/work.
 // Title, description, services and cover live in that Markdown file.
@@ -9,6 +10,8 @@ export type ProjectFilm = Omit<Film, 'length'> & { heading: string; text: string
 export type ProjectMedia = {
   intro: string[];
   hero?: ImageMetadata;
+  /** Silent film that plays behind the title, over `hero`. */
+  heroFilm?: string;
   films?: ProjectFilm[];
   photosText?: string;
   photos?: (Photo & { name: string })[];
@@ -25,8 +28,12 @@ const photo = (folder: string, name: string, alt: string, wide = false) => {
 const resort = (n: string, alt: string, wide = false) => photo('w-resort', `photo-${n}`, alt, wide);
 const estate = (name: string, alt: string, wide = false) => photo('aliyah-estate', name, alt, wide);
 
+const gallery = (n: number) => ({ ...g(n), name: String(n) });
+
 export const projectMedia: Record<string, ProjectMedia> = {
   'w-resort': {
+    hero: resortHero,
+    heroFilm: '/media/w-resort/hero-drone.mp4',
     intro: [
       'W Resort creates residential destinations in Marrakech, bringing contemporary architecture, considered design and the character of the city together.',
       'For W Resort, we created films and photography that explore the spaces, the atmosphere and the life around them.',
@@ -86,6 +93,28 @@ export const projectMedia: Record<string, ProjectMedia> = {
       estate('detail-window', 'Tall window reflected in the pool'),
     ],
     websites: ['aliyah-estate', 'aliyah-estate-blog'],
+  },
+  'terracotta-villa': {
+    intro: [
+      'A villa in warm earth tones, arranged around its pool, with planted terraces above and shaded seating in the garden.',
+      'We photographed the outside in soft light, then followed the view indoors, to the living room and the bedrooms that open towards the water.',
+    ],
+    films: [
+      { ...moreFilms.miloud, heading: 'Villa Miloud.', text: 'A vertical film that starts at the pool, moves through the living spaces and bedrooms, and ends at the front door.' },
+    ],
+    photosText: 'Outside, the walls, the pool and the palms. Inside, timber, green velvet, patterned rugs and painted murals.',
+    photos: [
+      { ...gallery(57), wide: true },
+      gallery(56),
+      gallery(58),
+      { ...gallery(62), wide: true },
+      gallery(61),
+      gallery(51),
+      { ...gallery(52), wide: true },
+      gallery(53),
+      gallery(59),
+      { ...gallery(60), wide: true },
+    ],
   },
   'aliyah-prestige': {
     intro: ['We helped Aliyah Prestige bring its concierge experience online: a clear presentation of its services, experiences and stories, designed to make discovery and enquiries feel effortless.'],

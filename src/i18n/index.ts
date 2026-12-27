@@ -55,6 +55,8 @@ export const ui = {
   en: {
     nav: { studio: 'Studio', work: 'Work', services: 'Services', gallery: 'Gallery', blog: 'Blog', contact: 'Contact' },
     startProject: 'Start a project',
+    menu: 'Menu',
+    close: 'Close',
     switchTo: 'Français',
     switchShort: 'FR',
     footerTagline: ['Creative digital studio', 'Marrakech, Morocco'],
@@ -82,6 +84,8 @@ export const ui = {
   fr: {
     nav: { studio: 'Studio', work: 'Réalisations', services: 'Services', gallery: 'Galerie', blog: 'Blog', contact: 'Contact' },
     startProject: 'Démarrer un projet',
+    menu: 'Menu',
+    close: 'Fermer',
     switchTo: 'English',
     switchShort: 'EN',
     footerTagline: ['Studio créatif digital', 'Marrakech, Maroc'],

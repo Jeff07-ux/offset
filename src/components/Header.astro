@@ -42,14 +42,53 @@ const switchHref = alternatesFor(Astro.url.pathname)?.[other] ?? path('home', ot
     {links.map((link) => <a href={link.href}>{link.label}</a>)}
   </nav>
   <div class="flex items-center gap-5 md:gap-7">
-    <a class="text-[11px] font-bold tracking-[.14em]" href={switchHref} hreflang={other} lang={other} aria-label={words.switchTo}>
+    <a class="hidden text-[11px] font-bold tracking-[.14em] md:inline" href={switchHref} hreflang={other} lang={other} aria-label={words.switchTo}>
       {words.switchShort}
     </a>
-    <a class="border-b py-1.5 text-[12px]" href={path('contact', lang)}>
+    <a class="max-md:hidden border-b py-1.5 text-[12px]" href={path('contact', lang)}>
       {words.startProject} <span class="ml-4" aria-hidden="true">↗</span>
     </a>
+    <button type="button" id="menu-open" class="-mr-2 grid size-11 cursor-pointer place-items-center md:hidden" aria-label={words.menu} aria-haspopup="dialog" aria-controls="site-menu">
+      <span class="block h-[7px] w-6 border-y border-current" aria-hidden="true"></span>
+    </button>
   </div>
 </header>
+
+<!-- Phone menu. A dialog, so it covers the page, keeps focus inside and closes with Escape. -->
+<dialog id="site-menu" aria-label={words.menu} class="m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-ink text-paper md:hidden">
+  <div class="flex min-h-full flex-col px-[5%] pb-10">
+    <div class="flex h-[58px] shrink-0 items-center justify-between [&_img]:invert">
+      <Logo href={home} />
+      <button type="button" id="menu-close" class="-mr-2 min-h-11 cursor-pointer px-2 text-[14px]">{words.close}</button>
+    </div>
+    <nav class="my-auto py-8" aria-label={lang === 'fr' ? 'Navigation principale' : 'Main'}>
+      <ul>
+        {[...links, { href: path('contact', lang), label: words.nav.contact }].map((link) => (
+          <li>
+            <a
+              href={link.href}
+              aria-current={link.href !== home && !link.href.includes('#') && (Astro.url.pathname + '/').startsWith(link.href + '/') ? 'page' : undefined}
+              class="block py-2 text-[clamp(38px,11.5vw,60px)] leading-[1.15] tracking-[-.05em] aria-[current=page]:text-silver"
+              style="font-family: var(--font-heading)"
+            >{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <a class="mb-6 flex min-h-[60px] items-center justify-between bg-paper px-6 text-[17px] font-semibold text-ink" href={path('contact', lang)}>
+      {words.startProject} <span aria-hidden="true">↗</span>
+    </a>
+    <a class="self-start border-b py-2 text-[15px]" href={switchHref} hreflang={other} lang={other}>{words.switchTo}</a>
+  </div>
+</dialog>
+
+<style>
+  :global(html:has(#site-menu[open])) { overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    #site-menu[open] { animation: menu-in 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes menu-in { from { opacity: 0; translate: 0 -12px; } }
+  }
+</style>
 
 <script>
   // Background once the page scrolls, so the header stays readable over dark sections.
@@ -65,4 +104,17 @@ const switchHref = alternatesFor(Astro.url.pathname)?.[other] ?? path('home', ot
   };
   update();
   window.addEventListener('scroll', update, { passive: true });
+
+  // Phone menu.
+  const menu = document.getElementById('site-menu') as HTMLDialogElement;
+  const lenis = () => (window as unknown as { lenis?: { stop(): void; start(): void } }).lenis;
+  document.getElementById('menu-open')!.addEventListener('click', () => {
+    menu.showModal();
+    lenis()?.stop();
+  });
+  document.getElementById('menu-close')!.addEventListener('click', () => menu.close());
+  menu.addEventListener('close', () => lenis()?.start());
+  // Close first, so links to a section of the same page can scroll to it.
+  menu.addEventListener('click', (e) => (e.target as HTMLElement).closest('a') && menu.close());
+  window.matchMedia('(min-width: 801px)').addEventListener('change', (e) => e.matches && menu.open && menu.close());
 </script>

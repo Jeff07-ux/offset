@@ -14,6 +14,7 @@ interface Props {
   title: string;
   intro: string[];
   hero: ImageMetadata;
+  heroFilm?: string;
   back: { label: string; href: string };
   facts: { label: string; value: string; href?: string }[];
   films?: ProjectFilm[];
@@ -22,7 +23,7 @@ interface Props {
   websites?: Website[];
   next: { label: string; title: string; href: string; image: ImageMetadata };
 }
-const { title, intro, hero, back, facts, films = [], photos = [], photosText, websites = [], next } = Astro.props;
+const { title, intro, hero, heroFilm, back, facts, films = [], photos = [], photosText, websites = [], next } = Astro.props;
 const wide = films.filter((f) => f.poster.width > f.poster.height);
 const tall = films.filter((f) => f.poster.width <= f.poster.height);
 
@@ -34,8 +35,12 @@ const h3 = 'text-[clamp(24px,2.4vw,38px)] leading-[1.15]';
 <article>
   <header class="relative isolate flex min-h-svh flex-col justify-between bg-ink px-[5%] pt-[96px] pb-12 text-white md:pt-[120px] md:pb-16">
     <Image src={hero} alt="" widths={[960, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" class="absolute inset-0 -z-10" />
+    {heroFilm && <video data-hero-film class="absolute inset-0 -z-10 size-full object-cover motion-reduce:hidden" src={heroFilm} autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>}
     <div class="absolute inset-0 -z-10 bg-linear-to-t from-black/75 via-black/35 to-black/45"></div>
-    <a href={back.href} class="self-start border-b py-2 text-[13px]">{back.label}</a>
+    <div class="flex items-start justify-between">
+      <a href={back.href} class="border-b py-2 text-[13px]">{back.label}</a>
+      {heroFilm && <button type="button" data-hero-toggle class="cursor-pointer border-b py-2 text-[13px] motion-reduce:hidden">Pause film</button>}
+    </div>
     <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-[6vw]">
       <h1 class="md:max-w-[55%]">{title}</h1>
       <div class="max-w-[520px] space-y-4 text-[16px] leading-[1.6] md:text-[18px]">{intro.map((p) => <p>{p}</p>)}</div>
@@ -130,3 +135,15 @@ const h3 = 'text-[clamp(24px,2.4vw,38px)] leading-[1.15]';
   </section>
 </article>
 <div data-block="contact"><Contact index="OFFSET" /></div>
+
+<script>
+  const film = document.querySelector<HTMLVideoElement>('[data-hero-film]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-hero-toggle]');
+  if (film && toggle) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) film.pause();
+    const sync = () => (toggle.textContent = film.paused ? 'Play film' : 'Pause film');
+    film.addEventListener('play', sync);
+    film.addEventListener('pause', sync);
+    toggle.addEventListener('click', () => (film.paused ? film.play().catch(() => {}) : film.pause()));
+  }
+</script>

@@ -128,14 +128,15 @@ export const places: Place[] = [
     to: '/work/aliyah-estate',
   }),
   place({
-    slug: 'draft-terracotta-villa',
-    name: 'Terracotta villa',
+    slug: 'terracotta-villa',
+    name: 'Terracotta Villa',
     area: 'Marrakech',
     summary: 'Earth-coloured walls around a long pool.',
-    text: ['A villa in warm earth tones, arranged around its pool. We photographed the outside in soft light, then followed the view indoors, through the living room and the bedrooms that open towards the water.'],
+    text: [],
     layout: 'two',
     show: [57, 61, 59, 53].map(g),
     more: [56, 58, 62, 51, 52, 60].map(g),
+    to: '/work/terracotta-villa',
   }),
   place({
     slug: 'w-resort',
