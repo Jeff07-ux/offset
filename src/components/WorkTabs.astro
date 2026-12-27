@@ -1,0 +1,31 @@
+---
+// The four ways to browse the work. Each tab is a real page.
+interface Props {
+  active: 'projects' | 'photos' | 'films' | 'websites';
+}
+const { active } = Astro.props;
+const tabs = [
+  { id: 'projects', label: 'Projects', href: '/work' },
+  { id: 'photos', label: 'Photos', href: '/gallery' },
+  { id: 'films', label: 'Films', href: '/work/films' },
+  { id: 'websites', label: 'Websites', href: '/work/websites' },
+];
+---
+
+<nav aria-label="Browse the work">
+  <ul class="flex flex-wrap gap-x-7 gap-y-2 text-[17px] md:gap-x-10 md:text-[20px]">
+    {
+      tabs.map((tab) => (
+        <li>
+          <a
+            href={tab.href}
+            aria-current={tab.id === active ? 'page' : undefined}
+            class="inline-block border-b-2 border-transparent py-2 text-graphite hover:text-ink aria-[current=page]:border-ink aria-[current=page]:text-ink"
+          >
+            {tab.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

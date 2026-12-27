@@ -1,0 +1,54 @@
+---
+// Photographs of a project or place. Landscapes sit in a two-column grid with full-width frames,
+// portraits follow three across. Every photo opens in the viewer (add <PhotoViewer /> to the page).
+import { Image, getImage } from 'astro:assets';
+import type { Photo } from '../../data/places';
+
+interface Props {
+  photos: Photo[];
+}
+const { photos } = Astro.props;
+const withFull = await Promise.all(photos.map(async (p) => ({ ...p, full: (await getImage({ src: p.image, width: 2400, format: 'webp' })).src })));
+const portraits = withFull.filter((p) => p.image.height > p.image.width);
+const landscapes = withFull.filter((p) => p.image.height <= p.image.width);
+
+// Wide frames: the ones marked `wide`, or every fifth. A photo left alone in its row goes wide too.
+const marked = landscapes.some((p) => p.wide);
+let open = false;
+const grid = landscapes.map((p, i) => {
+  const next = landscapes[i + 1];
+  const nextWide = !next || (marked ? !!next.wide : (i + 1) % 5 === 0);
+  const wide = (marked ? !!p.wide : i % 5 === 0) || (!open && nextWide);
+  open = wide ? false : !open;
+  return { ...p, wide };
+});
+const button = 'group block size-full cursor-zoom-in overflow-hidden bg-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
+const zoom = 'transition-[scale] duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]';
+---
+
+<div data-photos>
+  <ul class="grid grid-cols-2 gap-2 md:gap-4">
+    {
+      grid.map((p) => (
+        <li data-reveal class:list={[p.wide ? 'col-span-2 aspect-[4/3] md:aspect-[16/8]' : 'aspect-square md:aspect-[4/3]']}>
+          <button type="button" class={button} data-full={p.full}>
+            <Image class={zoom} src={p.image} alt={p.alt} widths={p.wide ? [960, 1600, 2200] : [600, 1000, 1400]} sizes={p.wide ? '90vw' : '45vw'} />
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  {
+    portraits.length > 0 && (
+      <ul class="mt-2 grid grid-cols-2 gap-2 md:mt-4 md:grid-cols-3 md:gap-4">
+        {portraits.map((p) => (
+          <li data-reveal class="aspect-[2/3]">
+            <button type="button" class={button} data-full={p.full}>
+              <Image class={zoom} src={p.image} alt={p.alt} widths={[500, 800, 1100]} sizes="(min-width: 801px) 30vw, 45vw" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</div>

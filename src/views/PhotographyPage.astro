@@ -174,7 +174,7 @@ const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `
               <p class="eyebrow">{label}</p>
               <h2>{a}<br />{b}</h2>
               <p class="copy">{text}</p>
-              <a class="cta-btn" href={path('gallery', lang) + (categoryFilters[i] && '#' + categoryFilters[i])}>{c.more[i]} ↗</a>
+              <a class="cta-btn" href={i === 2 && lang === 'en' ? '/work/airbnb-projects' : path('gallery', lang) + (categoryFilters[i] && '#' + categoryFilters[i])}>{c.more[i]} ↗</a>
             </div>
             <div class:list={['category-images', { whole: i < 3 }]}>
               {categoryImages[i].map(([src, alt]) => (

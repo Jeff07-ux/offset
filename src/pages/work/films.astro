@@ -1,0 +1,122 @@
+---
+// Every film, filtered by kind, each opening in one player. Content: src/data/films.ts.
+import { Image, getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Contact from '../../components/Contact.astro';
+import SectionLabel from '../../components/SectionLabel.astro';
+import FilterPills from '../../components/FilterPills.astro';
+import WorkTabs from '../../components/WorkTabs.astro';
+import { allFilms } from '../../data/films';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const cards = await Promise.all(
+  allFilms.map(async (f) => ({ ...f, tall: f.poster.height > f.poster.width, still: (await getImage({ src: f.poster, width: 1600, format: 'webp' })).src })),
+);
+const count = (group: string) => allFilms.filter((f) => f.group === group).length;
+const filters = [
+  { id: 'all', label: 'All', count: allFilms.length },
+  { id: 'property', label: 'Property', count: count('property') },
+  { id: 'social', label: 'Social media', count: count('social') },
+  { id: 'agents', label: 'Agents', count: count('agents') },
+];
+const rows = [
+  { films: cards.filter((f) => !f.tall), grid: 'md:grid-cols-2', shape: 'aspect-video', sizes: '(min-width: 801px) 45vw, 90vw' },
+  { films: cards.filter((f) => f.tall), grid: 'grid-cols-2 md:grid-cols-4', shape: 'aspect-[9/16]', sizes: '(min-width: 801px) 22vw, 45vw' },
+];
+---
+
+<Layout
+  title="Films — Property, Social Media & Agent Videos in Marrakech — OFFSET"
+  description="Films by OFFSET in Marrakech: resort and villa films, vertical videos for social media and portraits of real estate agents."
+  schema={breadcrumbSchema([['Home', '/'], ['Work', '/work'], ['Films', '/work/films']])}
+>
+  <Header />
+  <main id="top">
+    <section class="px-[5%] pt-[calc(72px+40px)] pb-4 md:pt-[calc(72px+64px)]">
+      <SectionLabel left="FILMS" right={`${allFilms.length} FILMS`} />
+      <h1 class="mt-8">Places<br /><em>in motion.</em></h1>
+      <div class="mt-8 md:mt-10"><WorkTabs active="films" /></div>
+    </section>
+
+    <FilterPills filters={filters} label="Filter films" />
+
+    <section class="space-y-10 px-[5%] py-8 md:space-y-14 md:py-12" aria-label="Films">
+      {
+        rows.map((row) => (
+          <ul data-row class:list={['grid gap-x-4 gap-y-10 md:gap-x-[30px]', row.grid]}>
+            {row.films.map((f) => (
+              <li data-group={f.group}>
+                <button type="button" data-open data-src={f.src} data-still={f.still} data-title={f.title} data-href={f.href.includes('#') ? undefined : f.href} data-project={f.project} class="group block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
+                  <span class:list={['relative block overflow-hidden bg-light', row.shape]}>
+                    <Image class="transition-[scale] duration-500 ease-out group-hover:scale-[1.03]" src={f.poster} alt={f.label} widths={[400, 800, 1200]} sizes={row.sizes} />
+                    <span class="absolute right-3 bottom-3 grid size-11 place-items-center bg-ink/75 text-paper" aria-hidden="true"><svg viewBox="0 0 24 24" class="size-5 fill-current"><path d="M8 6v12l10-6z" /></svg></span>
+                  </span>
+                  <span class="mt-4 block font-display text-[20px] leading-tight md:text-[24px]"><span class="sr-only">Play film: </span>{f.title}</span>
+                  <span class="mt-1 block text-[14px] text-graphite">{f.kind}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </section>
+    <Contact index="OFFSET" />
+  </main>
+  <Footer />
+
+  <dialog id="film-player" aria-labelledby="film-title" class="m-0 h-dvh max-h-none w-screen max-w-none bg-ink text-paper">
+    <div class="flex h-full flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-[5%] py-4 text-[14px]">
+        <p id="film-title"></p>
+        <span class="flex gap-6">
+          <a id="film-project" class="border-b pb-0.5"></a>
+          <button type="button" id="film-close" class="cursor-pointer border-b pb-0.5">Close</button>
+        </span>
+      </div>
+      <video id="film-video" class="min-h-0 w-full flex-1 object-contain" controls playsinline preload="none"></video>
+    </div>
+  </dialog>
+</Layout>
+
+<script>
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-row]')];
+  document.addEventListener('filter', (e) => {
+    const id = (e as CustomEvent<string>).detail;
+    for (const row of rows) {
+      const cards = [...row.querySelectorAll<HTMLElement>('[data-group]')];
+      cards.forEach((c) => (c.hidden = id !== 'all' && c.dataset.group !== id));
+      row.hidden = cards.every((c) => c.hidden);
+    }
+  });
+
+  const dialog = document.getElementById('film-player') as HTMLDialogElement;
+  const video = document.getElementById('film-video') as HTMLVideoElement;
+  const project = document.getElementById('film-project') as HTMLAnchorElement;
+  const lenis = () => (window as unknown as { lenis?: { stop(): void; start(): void } }).lenis;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((card) =>
+    card.addEventListener('click', () => {
+      const d = card.dataset;
+      document.getElementById('film-title')!.textContent = d.title!;
+      project.hidden = !d.href;
+      if (d.href) {
+        project.href = d.href;
+        project.textContent = `View ${d.project}`;
+      }
+      video.poster = d.still!;
+      video.src = d.src!;
+      dialog.showModal();
+      lenis()?.stop();
+      video.play().catch(() => {});
+    }),
+  );
+  document.getElementById('film-close')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    lenis()?.start();
+  });
+</script>

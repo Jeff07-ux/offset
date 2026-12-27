@@ -20,7 +20,7 @@ import prestigeJournalM from '../assets/work/websites/prestige-journal-m.jpg';
 import prestigeService from '../assets/work/websites/prestige-service.jpg';
 import prestigeWebsite from '../assets/work/websites/prestige-website.png';
 
-// Websites built by the studio. Used by /work/websites, /work/websites/[slug] and /services/websites.
+// Websites built by the studio. Used by /work/websites, /services/websites and the project pages.
 // To add a site: copy an entry, change the fields and add its screenshots to src/assets/work/websites.
 
 export type Website = {
@@ -126,4 +126,5 @@ export const websites: Website[] = [
   },
 ];
 
-export const websitePath = (slug: string) => `/work/websites/${slug}`;
+/** The project page that shows a website. The agency's blog shares the agency's page. */
+export const websitePath = (slug: string) => (slug === 'aliyah-estate-blog' ? '/work/aliyah-estate#website-aliyah-estate-blog' : `/work/${slug}`);

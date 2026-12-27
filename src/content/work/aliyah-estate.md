@@ -1,12 +1,12 @@
 ---
-# The page itself is src/pages/work/aliyah-estate.astro (a custom film-led layout).
-# This entry lists the project on /work and feeds the sitemap.
+# Films, photos and page text live in src/data/projects.ts.
 title: "Aliyah Estate"
-description: "Films and photography for Aliyah Estate, a real estate agency: a horizontal villa film, two vertical films for Instagram and property photography."
+description: "Films, photography and a website for Aliyah Estate, a real estate agency in Marrakech."
 client: "Aliyah Estate"
 location: "Marrakech"
 date: 2026-10-16
-services: [videography, photography]
+order: 2
+services: [videography, photography, websites]
 cover: ../../assets/work/aliyah-estate/pool-terrace.jpg
 coverAlt: "Villa facade with a turquoise pool and terrace"
 ---

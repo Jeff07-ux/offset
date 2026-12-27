@@ -11,7 +11,7 @@ const site = 'https://www.example.com';
 const hasWork = readdirSync('./src/content/work').some((f) => f.endsWith('.md') && !f.startsWith('_'));
 
 // Pages kept out of the sitemap. They also carry a noindex tag.
-const hidden = [/\/lab\//, /\/gallery\/v\d/, /\/404/, ...(hasWork ? [] : [/\/work\/?$/])];
+const hidden = [/\/404/, /\/airbnb-projects\/draft-/, ...(hasWork ? [] : [/\/work\/?$/])];
 
 // https://astro.build/config
 export default defineConfig({

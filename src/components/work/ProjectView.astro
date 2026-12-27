@@ -1,0 +1,132 @@
+---
+// The one layout for every project and place page: hero, facts, films, photos, website, next,
+// contact. The order never changes; a block without content is left out.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Contact from '../Contact.astro';
+import FilmPlayer from '../video/Film.astro';
+import PhotoGrid from './PhotoGrid.astro';
+import type { Photo } from '../../data/places';
+import type { ProjectFilm } from '../../data/projects';
+import type { Website } from '../../data/websites';
+
+interface Props {
+  title: string;
+  intro: string[];
+  hero: ImageMetadata;
+  back: { label: string; href: string };
+  facts: { label: string; value: string; href?: string }[];
+  films?: ProjectFilm[];
+  photos?: Photo[];
+  photosText?: string;
+  websites?: Website[];
+  next: { label: string; title: string; href: string; image: ImageMetadata };
+}
+const { title, intro, hero, back, facts, films = [], photos = [], photosText, websites = [], next } = Astro.props;
+const wide = films.filter((f) => f.poster.width > f.poster.height);
+const tall = films.filter((f) => f.poster.width <= f.poster.height);
+
+const pad = 'px-[5%] py-14 md:py-24';
+const h2 = 'text-[clamp(38px,5vw,78px)] leading-[1.1]';
+const h3 = 'text-[clamp(24px,2.4vw,38px)] leading-[1.15]';
+---
+
+<article>
+  <header class="relative isolate flex min-h-svh flex-col justify-between bg-ink px-[5%] pt-[96px] pb-12 text-white md:pt-[120px] md:pb-16">
+    <Image src={hero} alt="" widths={[960, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" class="absolute inset-0 -z-10" />
+    <div class="absolute inset-0 -z-10 bg-linear-to-t from-black/75 via-black/35 to-black/45"></div>
+    <a href={back.href} class="self-start border-b py-2 text-[13px]">{back.label}</a>
+    <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-[6vw]">
+      <h1 class="md:max-w-[55%]">{title}</h1>
+      <div class="max-w-[520px] space-y-4 text-[16px] leading-[1.6] md:text-[18px]">{intro.map((p) => <p>{p}</p>)}</div>
+    </div>
+  </header>
+
+  <dl data-block="facts" class="flex flex-wrap gap-x-16 gap-y-5 border-b border-light px-[5%] py-7 text-[15px]">
+    {facts.map((f) => <div><dt class="text-graphite">{f.label}</dt><dd class="mt-1">{f.href ? <a class="border-b" href={f.href}>{f.value}</a> : f.value}</dd></div>)}
+  </dl>
+
+  {
+    films.length > 0 && (
+      <section data-block="films" class:list={[pad, 'bg-ink text-white']}>
+        <h2 class={h2}>Films</h2>
+        <div class="mt-10 space-y-14 md:mt-16 md:space-y-24">
+          {wide.map((f) => (
+            <div class="grid gap-6 md:grid-cols-[1fr_2fr] md:items-end md:gap-[5vw]">
+              <div class="md:order-first">
+                <h3 class={h3}>{f.heading}</h3>
+                <p class="mt-4 leading-[1.6] text-light">{f.text}</p>
+              </div>
+              <div class="relative order-first aspect-video md:order-none"><FilmPlayer src={f.src} poster={f.poster} label={f.label} sound /></div>
+            </div>
+          ))}
+          {tall.length > 0 && (
+            <ul class="grid gap-10 sm:grid-cols-2 md:grid-cols-3 md:gap-[5vw]">
+              {tall.map((f) => (
+                <li>
+                  <div class="relative aspect-[9/16]"><FilmPlayer src={f.src} poster={f.poster} label={f.label} width={800} sound /></div>
+                  <h3 class:list={[h3, 'mt-5']}>{f.heading}</h3>
+                  <p class="mt-3 leading-[1.6] text-light">{f.text}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    photos.length > 0 && (
+      <section data-block="photos" class:list={[pad, 'bg-white']}>
+        <div class="mb-10 md:mb-16 md:flex md:items-end md:justify-between md:gap-[6vw]">
+          <h2 class={h2}>Photos</h2>
+          {photosText && <p class="mt-5 max-w-[480px] leading-[1.6] text-graphite md:mt-0">{photosText}</p>}
+        </div>
+        <PhotoGrid photos={photos} />
+      </section>
+    )
+  }
+
+  {
+    websites.length > 0 && (
+      <section data-block="website" class={pad}>
+        <h2 class={h2}>{websites.length > 1 ? 'Websites' : 'Website'}</h2>
+        {websites.map((site) => (
+          <div class="mt-10 md:mt-16" id={`website-${site.slug}`}>
+            <div class="flex flex-wrap items-end justify-between gap-6 border-t border-light pt-6">
+              <div class="max-w-[620px]">
+                <h3 class={h3}>{site.name}</h3>
+                <p class="mt-3 leading-[1.6] text-graphite">{site.summary}</p>
+              </div>
+              <a class="border-b pb-1.5 text-[14px]" href={site.url} target="_blank" rel="noopener">{site.live ? 'Visit the website' : 'View the concept'} <span aria-hidden="true">↗</span></a>
+            </div>
+            <ul class="mt-8 grid gap-x-[30px] gap-y-10 md:grid-cols-2 md:gap-y-14">
+              {site.chapters.map((c, i) => (
+                <li class:list={[i === 0 && 'md:col-span-2']}>
+                  <div class="flex items-start gap-3 md:gap-5">
+                    <div class="aspect-[16/10] min-w-0 flex-1 overflow-hidden bg-light"><Image class="object-top" src={c.img} alt={`${site.name}: ${c.title}`} widths={[700, 1100, 1700]} sizes={i === 0 ? '(min-width: 801px) 75vw, 70vw' : '(min-width: 801px) 45vw, 90vw'} /></div>
+                    {c.phone && <div class="aspect-[9/19] w-[20%] shrink-0 overflow-hidden bg-light"><Image class="object-top" src={c.phone} alt={`${site.name}: ${c.title}, on a phone`} widths={[300, 600]} sizes="20vw" /></div>}
+                  </div>
+                  <h4 class="mt-5 text-[20px]">{c.title}</h4>
+                  <p class="mt-2 max-w-[560px] leading-[1.6] text-graphite">{c.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+    )
+  }
+
+  <section data-block="next" class="border-t border-light bg-white">
+    <a href={next.href} class="group grid items-center gap-8 px-[5%] py-12 md:grid-cols-2 md:py-16">
+      <span>
+        <span class="text-graphite">{next.label}</span>
+        <span class="mt-3 block font-display text-[clamp(38px,5vw,78px)] leading-[1.1] tracking-[-.04em]">{next.title}</span>
+      </span>
+      <span class="block aspect-[16/9] overflow-hidden bg-light"><Image class="transition-[scale] duration-500 ease-out group-hover:scale-[1.03]" src={next.image} alt="" widths={[700, 1100]} sizes="(min-width: 801px) 45vw, 90vw" /></span>
+    </a>
+  </section>
+</article>
+<div data-block="contact"><Contact index="OFFSET" /></div>

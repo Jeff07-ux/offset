@@ -9,8 +9,14 @@ import agentPoster from '../assets/work/realtor/agent-portrait.jpg';
 import riadPoster from '../assets/work/instagram-content/riad-film-poster.jpg';
 import courtyardPoster from '../assets/work/instagram-content/courtyard-film-poster.jpg';
 import olivePoster from '../assets/work/instagram-content/olive-grove-film-poster.jpg';
+import instaVillaPoster from '../assets/work/instagram-content/villa-film-poster.jpg';
+import estateVerticalPoster from '../assets/work/aliyah-estate/villa-vertical-film-poster.jpg';
+import terracePoster from '../assets/work/realtor/terrace-talk.jpg';
+import kitchenPoster from '../assets/work/realtor/kitchen-talk.jpg';
+import propertyPoster from '../assets/work/realtor/property-tour.jpg';
+import agentVillaPoster from '../assets/work/realtor/villa-tour.jpg';
 
-// The studio's films, for the videography page and its lab variants.
+// The studio's films, for the videography page, the project pages and /work/films.
 // Lengths are the real running times of the files in public/media.
 
 export type Film = {
@@ -26,7 +32,9 @@ export type Film = {
 
 const resort = { href: '/work/w-resort', project: 'W Resort' };
 const estate = { href: '/work/aliyah-estate', project: 'Aliyah Estate' };
-const insta = { href: '/work/instagram-content', project: 'Instagram Content' };
+// Social media films without a project page of their own.
+const agentWork = { href: '/work/realtor', project: 'Realtor' };
+const social = { href: '/work/films#social', project: 'Films' };
 
 export const films = {
   day: { ...resort, title: 'The day film', kind: 'Resort film', length: '0:23', src: '/media/w-resort/daytime-film.mp4', poster: dayPoster, label: 'W Resort villa filmed by day' },
@@ -38,8 +46,37 @@ export const films = {
 export const verticalFilms = {
   resort: { ...resort, title: 'W Resort', kind: 'Resort film', length: '0:52', src: '/media/w-resort/instagram-film.mp4', poster: resortVerticalPoster, label: 'Vertical film of the W Resort villa and pool' },
   estate: { ...estate, title: 'Aliyah Estate', kind: 'Property tour', length: '0:23', src: '/media/aliyah-estate/exterior-interior-film.mp4', poster: tourPoster, label: 'Vertical film from the pool to the interior of a villa' },
-  riad: { ...insta, title: 'Riad', kind: 'Guest house', length: '0:23', src: '/media/instagram-content/riad-film.mp4', poster: riadPoster, label: 'Vertical film of a riad, its courtyard and bedrooms' },
-  courtyard: { ...insta, title: 'Courtyard house', kind: 'Guest house', length: '0:17', src: '/media/instagram-content/courtyard-film.mp4', poster: courtyardPoster, label: 'Vertical film of a courtyard house and its pool' },
-  olive: { ...insta, title: 'Olive grove villa', kind: 'Guest house', length: '0:24', src: '/media/instagram-content/olive-grove-film.mp4', poster: olivePoster, label: 'Vertical film of a villa in an olive grove' },
+  riad: { ...social, title: 'Riad', kind: 'Guest house', length: '0:23', src: '/media/instagram-content/riad-film.mp4', poster: riadPoster, label: 'Vertical film of a riad, its courtyard and bedrooms' },
+  courtyard: { ...social, title: 'Courtyard house', kind: 'Guest house', length: '0:17', src: '/media/instagram-content/courtyard-film.mp4', poster: courtyardPoster, label: 'Vertical film of a courtyard house and its pool' },
+  olive: { ...social, title: 'Olive grove villa', kind: 'Guest house', length: '0:24', src: '/media/instagram-content/olive-grove-film.mp4', poster: olivePoster, label: 'Vertical film of a villa in an olive grove' },
   agent: { href: '/work/realtor', project: 'Realtor', title: 'Agent portrait', kind: 'Realtor film', length: '0:34', src: '/media/realtor/agent-portrait.mp4', poster: agentPoster, label: 'Portrait film of a real estate agent' },
 } satisfies Record<string, Film>;
+
+/** Films shown on project pages and /work/films only. */
+export const moreFilms = {
+  estateVertical: { ...estate, title: 'Around the pool', kind: 'Property film', src: '/media/aliyah-estate/villa-vertical-film.mp4', poster: estateVerticalPoster, label: 'Vertical film around the pool of a contemporary villa' },
+  socialVilla: { ...social, title: 'Contemporary villa', kind: 'Property film', src: '/media/instagram-content/villa-film.mp4', poster: instaVillaPoster, label: 'Vertical film of a contemporary villa' },
+  terrace: { ...agentWork, title: 'Terrace talk', kind: 'Realtor film', src: '/media/realtor/terrace-talk.mp4', poster: terracePoster, label: 'Real estate agent speaking on a terrace' },
+  kitchen: { ...agentWork, title: 'Kitchen talk', kind: 'Realtor film', src: '/media/realtor/kitchen-talk.mp4', poster: kitchenPoster, label: 'Real estate agent speaking in a kitchen' },
+  property: { ...agentWork, title: 'Property tour', kind: 'Realtor film', src: '/media/realtor/property-tour.mp4', poster: propertyPoster, label: 'Real estate agent presenting a property' },
+  agentVilla: { ...agentWork, title: 'Villa tour', kind: 'Realtor film', src: '/media/realtor/villa-tour.mp4', poster: agentVillaPoster, label: 'Real estate agent presenting a villa' },
+} satisfies Record<string, Omit<Film, 'length'>>;
+
+export type FilmGroup = 'property' | 'social' | 'agents';
+export type ListedFilm = Omit<Film, 'length'> & { group: FilmGroup };
+const listed = (group: FilmGroup, list: Omit<Film, 'length'>[]): ListedFilm[] => list.map((f) => ({ ...f, group }));
+
+/** Every film on /work/films, in order. */
+export const allFilms: ListedFilm[] = [
+  ...listed('property', [films.night, films.villa, films.day, films.teaser]),
+  ...listed('social', [
+    { ...verticalFilms.resort, title: 'W Resort, vertical' },
+    { ...verticalFilms.estate, title: 'Exterior and interior' },
+    moreFilms.estateVertical,
+    verticalFilms.riad,
+    verticalFilms.courtyard,
+    verticalFilms.olive,
+    moreFilms.socialVilla,
+  ]),
+  ...listed('agents', [verticalFilms.agent, moreFilms.terrace, moreFilms.kitchen, moreFilms.property, moreFilms.agentVilla]),
+];

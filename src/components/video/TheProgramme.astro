@@ -90,6 +90,7 @@ const names: Record<string, string> = { 'The night film': 'W Resort, by night', 
   <div class="px-[5%]">
     <SectionLabel left={c.vertical} right={`0${tall.length} ${c.films}`} />
     <SectionTitle>{c.held[0]}<br /><em>{c.held[1]}</em></SectionTitle>
+    {lang === 'en' && <a class="mb-8 inline-flex gap-[30px] border-b pb-1.5 text-[14px]" href="/work/films">See all films <span aria-hidden="true">↗</span></a>}
   </div>
   <ul class="row" tabindex="0" aria-label={c.row}>
     {

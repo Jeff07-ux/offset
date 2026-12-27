@@ -59,6 +59,14 @@ const words = {
   },
 }[lang];
 
+// "See all" under the examples. French has no work pages yet, so it keeps the gallery.
+const examples =
+  lang === 'fr' ? { href: path('gallery', lang), label: words.gallery }
+  : service.key === 'websites' || service.key === 'seo' ? { href: '/work/websites', label: 'See all websites' }
+  : service.key === 'videography' ? { href: '/work/films', label: 'See all films' }
+  : service.key === 'branding' ? { href: '/work', label: 'See all projects' }
+  : { href: path('gallery', lang), label: words.gallery };
+
 const url = servicePath(service.slug, lang);
 const schema = [
   serviceSchema({ name: service.title, description: service.summary, path: url }),
@@ -155,8 +163,8 @@ const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `
     <section class="px-[5%] py-12 md:py-16">
       <div class="mb-8 flex items-end justify-between gap-6">
         <SectionTitle class="m-0!">{words.frames[0]}<br /><em>{words.frames[1]}</em></SectionTitle>
-        <a data-reveal href={path('gallery', lang)} class="hidden shrink-0 border-b pb-1.5 text-[12px] font-bold md:inline-flex md:gap-[30px]">
-          {words.gallery} <span aria-hidden="true">↗</span>
+        <a data-reveal href={examples.href} class="hidden shrink-0 border-b pb-1.5 text-[12px] font-bold md:inline-flex md:gap-[30px]">
+          {examples.label} <span aria-hidden="true">↗</span>
         </a>
       </div>
       <div class="grid grid-cols-2 gap-3 md:grid-cols-12 md:gap-[30px]">
@@ -177,8 +185,8 @@ const metaTitle = lang === 'fr' ? `${service.title} à Marrakech — OFFSET` : `
           ))
         }
       </div>
-      <a href={path('gallery', lang)} class="mt-8 inline-flex gap-[30px] border-b pb-1.5 text-[12px] font-bold md:hidden">
-        {words.gallery} <span aria-hidden="true">↗</span>
+      <a href={examples.href} class="mt-8 inline-flex gap-[30px] border-b pb-1.5 text-[12px] font-bold md:hidden">
+        {examples.label} <span aria-hidden="true">↗</span>
       </a>
     </section>
 

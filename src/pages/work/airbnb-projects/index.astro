@@ -1,0 +1,92 @@
+---
+// Airbnb Projects: one section per place, each leading to that place's page.
+// Places and their photos live in src/data/places.ts; styles in src/styles/airbnb.css.
+import { Image, getImage } from 'astro:assets';
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import WorkHero from '../../../components/WorkHero.astro';
+import PhotoViewer from '../../../components/PhotoViewer.astro';
+import heroImage from '../../../assets/work/thumbnails/airbnb-projects.jpeg';
+import { airbnbPath, places } from '../../../data/places';
+import { breadcrumbSchema } from '../../../lib/schema';
+import { SITE } from '../../../data/site';
+import '../../../styles/airbnb.css';
+
+const preview = await getImage({ src: heroImage, width: 1200, format: 'jpg' });
+const sections = await Promise.all(
+  places.map(async (p) => ({
+    ...p,
+    fulls: p.to ? [] : await Promise.all(p.show.map(async (s) => (await getImage({ src: s.image, width: 2400, format: 'webp' })).src)),
+  })),
+);
+const description = 'Airbnb photography by OFFSET: apartments, villas and guest houses in Marrakech, each photographed as a place of its own.';
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: 'Airbnb Projects',
+    description,
+    locationCreated: { '@type': 'Place', name: 'Marrakech' },
+    creator: { '@type': 'Organization', name: SITE.name },
+  },
+  breadcrumbSchema([
+    ['Home', '/'],
+    ['Work', '/work'],
+    ['Airbnb Projects', airbnbPath],
+  ]),
+];
+---
+
+<Layout title="Airbnb Projects — Short-Stay Property Photography in Marrakech — OFFSET" description={description} schema={schema} image={preview.src}>
+  <Header dark />
+  <main id="top" class="airbnb-page">
+    <article>
+      <WorkHero image={heroImage} title="Airbnb Projects" tagline="Spaces made to be discovered." />
+
+      {
+        sections.map((p) => (
+          <section class:list={['chapter', p.dark ? 'dark' : 'light']} id={p.slug.replace('draft-', '')}>
+            <div class="wrap">
+              <div class="chapter-head">
+                <h2>{p.name}</h2>
+                <p>{p.summary}</p>
+              </div>
+              <div class:list={['shots', p.layout]} data-photos={p.to ? undefined : ''}>
+                {p.show.map((s, i) => {
+                  const photo = <Image src={s.image} alt={s.alt} widths={[500, 900, 1400, 2000]} sizes={i === 0 && p.layout !== 'four' ? '(min-width: 761px) 60vw, 90vw' : '(min-width: 761px) 35vw, 45vw'} />;
+                  return p.to ? <a href={p.to}>{photo}</a> : <button type="button" data-full={p.fulls[i]}>{photo}</button>;
+                })}
+              </div>
+              {p.to && (
+                <a class="more" href={p.to}>
+                  See full project<span class="sr-only">: {p.name}</span> <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </div>
+          </section>
+        ))
+      }
+
+      <section class="outro">
+        <div class="wrap outro-grid">
+          <div>
+            <p class="eyebrow">LET’S WORK TOGETHER</p>
+            <h2>Show your space<br />at its best<span>.</span></h2>
+          </div>
+          <div>
+            <p>Have a property with a story to tell? Let’s create images that bring your space to life.</p>
+            <a class="cta" href="/contact">START A PROJECT <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap project-nav">
+        <a href="/work">All projects</a>
+        <a href="/work/realtor">Next project: Realtor ↗</a>
+      </div>
+    </article>
+  </main>
+  <Footer />
+  <PhotoViewer />
+</Layout>

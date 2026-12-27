@@ -1,0 +1,104 @@
+---
+// Floating frosted bar of filter pills. A click sends a "filter" event with the filter id on document.
+interface Props {
+  filters: { id: string; label: string; count: number }[];
+  label: string;
+}
+const { filters, label } = Astro.props;
+---
+
+    <!-- Filters: a floating frosted bar of pills; one ink pill slides behind the active filter. -->
+    <div class="gallery-filters sticky top-0 z-40 flex justify-center px-[5%] py-3 transition-[top] duration-300">
+      <div class="fx-pills relative flex max-w-full gap-1 overflow-x-auto rounded-full p-1" role="toolbar" aria-label={label}>
+        <span data-pill aria-hidden="true" class="fx-pill-bg" />
+        {
+          filters.map((f, i) => (
+            <button type="button" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'} class="fx-pill">
+              <span>{f.label}</span>
+              <span class="fx-pill-count">{f.count}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+<style is:global>
+  /* Keep the filter bar just under the fixed header while the header is showing. */
+  body:has(#site-header:not([data-hidden])) .gallery-filters { top: 52px; }
+  @media (min-width: 801px) {
+    body:has(#site-header:not([data-hidden])) .gallery-filters { top: 56px; }
+  }
+
+  /* ---------- filters ---------- */
+  .fx-pills {
+    background: rgb(249 249 247 / 0.72);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+    border: 1px solid rgb(197 202 208 / 0.7);
+    box-shadow: 0 14px 40px -18px rgb(66 71 78 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.7);
+    scrollbar-width: none;
+  }
+  .fx-pill {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-graphite);
+    transition: color 0.45s ease;
+  }
+  .fx-pill:hover { color: var(--color-ink); }
+  .fx-pill[aria-pressed='true'] { color: var(--color-paper); }
+  .fx-pill:active { scale: 0.98; }
+  .fx-pill-count {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    opacity: 0.6;
+  }
+  .fx-pill-bg {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    height: calc(100% - 8px);
+    width: 0;
+    border-radius: 999px;
+    background: var(--color-ink);
+    transition: translate 0.55s cubic-bezier(0.16, 1, 0.3, 1), width 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .fx-pills { background: var(--color-paper); backdrop-filter: none; }
+  }
+</style>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const pill = document.querySelector<HTMLElement>('[data-pill]')!;
+  // One ink pill that slides behind the active filter.
+  const movePill = () => {
+    const btn = buttons.find((b) => b.getAttribute('aria-pressed') === 'true')!;
+    pill.style.width = `${btn.offsetWidth}px`;
+    pill.style.translate = `${btn.offsetLeft}px 0`;
+  };
+  movePill();
+  window.addEventListener('resize', movePill);
+  document.fonts?.ready.then(movePill);
+
+  for (const btn of buttons) {
+    btn.addEventListener('click', () => {
+      if (btn.getAttribute('aria-pressed') === 'true') return;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      movePill();
+      document.dispatchEvent(new CustomEvent('filter', { detail: btn.dataset.filter }));
+    });
+  }
+
+  // Links such as /gallery#pools open with that filter already chosen. The page's own
+  // listener may load after this script, so wait until every module has run.
+  document.addEventListener('DOMContentLoaded', () => buttons.find((b) => b.dataset.filter === location.hash.slice(1))?.click());
+</script>

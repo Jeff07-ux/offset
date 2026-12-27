@@ -1,0 +1,57 @@
+---
+// One Airbnb place, in the same layout as every project. Content: src/data/places.ts.
+import { getImage } from 'astro:assets';
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import PhotoViewer from '../../../components/PhotoViewer.astro';
+import ProjectView from '../../../components/work/ProjectView.astro';
+import { airbnbPath, isDraft, placePages, type Place } from '../../../data/places';
+import { breadcrumbSchema } from '../../../lib/schema';
+import { SITE } from '../../../data/site';
+
+export function getStaticPaths() {
+  return placePages.map((place, i) => ({ params: { place: place.slug }, props: { place, next: placePages[(i + 1) % placePages.length] } }));
+}
+const { place, next } = Astro.props as { place: Place; next: Place };
+const description = `Airbnb photography of ${place.name} in ${place.area} by OFFSET. ${place.summary}`;
+const preview = await getImage({ src: place.hero.image, width: 1200, format: 'jpg' });
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: place.name,
+    description,
+    locationCreated: { '@type': 'Place', name: place.area },
+    creator: { '@type': 'Organization', name: SITE.name },
+  },
+  breadcrumbSchema([
+    ['Home', '/'],
+    ['Work', '/work'],
+    ['Airbnb Projects', airbnbPath],
+    [place.name, place.to!],
+  ]),
+];
+---
+
+<Layout title={`${place.name} — Airbnb Photography in ${place.area} — OFFSET`} description={description} schema={schema} image={preview.src} noindex={isDraft(place)}>
+  <Header dark />
+  <main id="top">
+    <ProjectView
+      title={place.name}
+      intro={[place.text[0]]}
+      hero={place.hero.image}
+      back={{ label: 'Back to Airbnb Projects', href: airbnbPath }}
+      facts={[
+        { label: 'Location', value: place.area },
+        { label: 'Service', value: 'Photography', href: '/services/photography' },
+        { label: 'Photographs', value: String(place.photos.length) },
+      ]}
+      photos={place.photos}
+      photosText={place.text.slice(1).join(' ') || undefined}
+      next={{ label: 'Next place', title: next.name, href: next.to!, image: next.hero.image }}
+    />
+  </main>
+  <Footer />
+  <PhotoViewer />
+</Layout>

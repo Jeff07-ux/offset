@@ -40,17 +40,17 @@ const copy = {
 // Project cards. A project without a page (no href) shows "Coming soon".
 import wResort from '../assets/work/thumbnails/w-resort.jpeg';
 import aliyah from '../assets/work/aliyah-estate/pool-terrace.jpg';
-import instagramContent from '../assets/work/thumbnails/instagram-content.jpeg';
 import realtor from '../assets/work/thumbnails/realtor.jpeg';
 import airbnb from '../assets/work/thumbnails/airbnb-projects.jpeg';
-import websites from '../assets/work/websites/prestige-home.jpg';
+import prestige from '../assets/work/websites/prestige-home.jpg';
+import dooum from '../assets/work/websites/dooum-desktop.jpg';
 const projects: { title: string; href?: string; image: ImageMetadata; alt: string }[] = [
   { title: 'W Resort', href: '/work/w-resort', image: wResort, alt: 'Dining room at W Resort, Marrakech' },
   { title: 'Aliyah Estate', href: '/work/aliyah-estate', image: aliyah, alt: 'Aliyah Estate villa with a turquoise pool' },
-  { title: 'Instagram Content', href: '/work/instagram-content', image: instagramContent, alt: 'Villa terrace with a turquoise pool and built-in seating' },
-  { title: 'Realtor', href: '/work/realtor', image: realtor, alt: 'Real estate agent speaking to camera outside a property' },
-  { title: lang === 'fr' ? 'Sites web' : 'Websites', href: '/work/websites', image: websites, alt: 'Homepage of the Aliyah Prestige website' },
   { title: 'Airbnb Projects', href: '/work/airbnb-projects', image: airbnb, alt: 'Dining table with orange chairs in a holiday rental' },
+  { title: 'Realtor', href: '/work/realtor', image: realtor, alt: 'Real estate agent speaking to camera outside a property' },
+  { title: 'Aliyah Prestige', href: '/work/aliyah-prestige', image: prestige, alt: 'Homepage of the Aliyah Prestige website' },
+  { title: 'Dooum', href: '/work/dooum', image: dooum, alt: 'Dooum furniture website' },
 ];
 const work = await Promise.all(
   projects.map(async (pr) => {

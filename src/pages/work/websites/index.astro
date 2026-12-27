@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import Layout from '../../../layouts/Layout.astro';
 import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
+import WorkTabs from '../../../components/WorkTabs.astro';
 import SectionLabel from '../../../components/SectionLabel.astro';
 import { websites, websitePath } from '../../../data/websites';
 import { breadcrumbSchema } from '../../../lib/schema';
@@ -30,6 +31,7 @@ const count = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'E
         <h1 data-split>{count} websites,<br /><em>{count.toLowerCase()} stories.</em></h1>
         <p data-reveal>Real estate, hospitality and commerce websites, designed and built in Marrakech.</p>
       </div>
+      <div class="mt-6"><WorkTabs active="websites" /></div>
       <nav class="reel-jump" aria-label="Jump to a website">
         {websites.map((w) => <a href={`#${w.slug}`}>{w.name}<span>{w.sector}</span></a>)}
       </nav>
@@ -45,8 +47,8 @@ const count = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'E
             <p class="reel-sector">{w.sector} · {w.place}</p>
             <p class="reel-sum">{w.summary}</p>
             <div class="reel-links">
-              <a class="reel-visit" href={w.url} target="_blank" rel="noopener">{w.live ? 'Visit website' : 'View the project'} <span aria-hidden="true">↗</span></a>
-              <a class="reel-case" href={websitePath(w.slug)} aria-label={`Read the case study: ${w.name}`}>Read the case study</a>
+              <a class="reel-visit" href={w.url} target="_blank" rel="noopener">{w.live ? 'Visit website' : 'View the concept'} <span aria-hidden="true">↗</span></a>
+              <a class="reel-case" href={websitePath(w.slug)} aria-label={`View the project: ${w.name}`}>View the project</a>
             </div>
           </div>
         </section>

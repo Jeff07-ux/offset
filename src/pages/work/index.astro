@@ -6,6 +6,7 @@ import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Contact from '../../components/Contact.astro';
+import WorkTabs from '../../components/WorkTabs.astro';
 import Button from '../../components/Button.astro';
 import SectionLabel from '../../components/SectionLabel.astro';
 import { getProjects } from '../../lib/work';
@@ -29,6 +30,7 @@ const titles = Object.fromEntries(getServices('en').map((s) => [s.key, s.title])
       <h1 class="mt-8 font-display text-[clamp(50px,8vw,132px)] leading-[.98] font-bold tracking-[-.07em] uppercase [&_em]:font-normal [&_em]:tracking-[-.055em] [&_em]:text-steel [&_em]:not-italic">
         Selected<br /><em>projects.</em>
       </h1>
+      <div class="mt-8 md:mt-10"><WorkTabs active="projects" /></div>
       {
         projects.length === 0 ? (
           <div class="mt-8">
