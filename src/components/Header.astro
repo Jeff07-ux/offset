@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
-import { alternatesFor, langOf, path, t, type Lang } from '../i18n';
+import { getServices } from '../data/services';
+import { alternatesFor, langOf, path, servicePath, t, type Lang } from '../i18n';
 
 interface Props {
   /**
@@ -16,11 +17,28 @@ const lang = Astro.props.lang ?? langOf(Astro.url.pathname);
 const words = t(lang);
 const home = path('home', lang);
 
-const links = [
+// Only Work and Services have sub-pages worth a dropdown.
+type NavLink = { href: string; label: string; children?: { href: string; label: string }[] };
+const links: NavLink[] = [
   // No French work page yet: French links keep pointing at the homepage section.
-  { href: lang === 'en' ? '/work' : `${home}#work`.replace('//', '/'), label: words.nav.work },
+  {
+    href: lang === 'en' ? '/work' : `${home}#work`.replace('//', '/'),
+    label: words.nav.work,
+    children:
+      lang === 'en'
+        ? [
+            { href: '/work', label: 'Projects' },
+            { href: '/work/films', label: 'Films' },
+            { href: '/work/websites', label: 'Websites' },
+          ]
+        : undefined,
+  },
   { href: path('gallery', lang), label: words.nav.gallery },
-  { href: path('services', lang), label: words.nav.services },
+  {
+    href: path('services', lang),
+    label: words.nav.services,
+    children: getServices(lang).map((s) => ({ href: servicePath(s.slug, lang), label: s.title })),
+  },
   { href: path('about', lang), label: words.nav.studio },
   { href: path('blog', lang), label: words.nav.blog },
 ];
@@ -39,7 +57,32 @@ const switchHref = alternatesFor(Astro.url.pathname)?.[other] ?? path('home', ot
 >
   <Logo href={home} />
   <nav class="hidden gap-8 text-[12px] font-semibold md:flex" aria-label={lang === 'fr' ? 'Navigation principale' : 'Main'}>
-    {links.map((link) => <a href={link.href}>{link.label}</a>)}
+    {
+      links.map((link) =>
+        link.children ? (
+          <div class="nav-item relative">
+            <a href={link.href} class="flex items-center gap-1.5">
+              {link.label}
+              <span class="nav-chevron size-[5px] -translate-y-px rotate-45 border-r border-b border-current" aria-hidden="true" />
+            </a>
+            {/* The top padding bridges the gap, so the pointer can travel down without closing it. */}
+            <div class="nav-drop absolute top-full -left-5 pt-4">
+              <ul class="min-w-[200px] border border-paper/10 bg-ink py-2">
+                {link.children.map((child) => (
+                  <li>
+                    <a href={child.href} class="block px-5 py-2.5 whitespace-nowrap text-silver hover:text-paper focus-visible:text-paper">
+                      {child.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ) : (
+          <a href={link.href}>{link.label}</a>
+        ),
+      )
+    }
   </nav>
   <div class="flex items-center gap-5 md:gap-7">
     <a class="hidden text-[11px] font-bold tracking-[.14em] md:inline" href={switchHref} hreflang={other} lang={other} aria-label={words.switchTo}>
@@ -63,7 +106,7 @@ const switchHref = alternatesFor(Astro.url.pathname)?.[other] ?? path('home', ot
     </div>
     <nav class="my-auto py-8" aria-label={lang === 'fr' ? 'Navigation principale' : 'Main'}>
       <ul>
-        {[...links, { href: path('contact', lang), label: words.nav.contact }].map((link) => (
+        {([...links, { href: path('contact', lang), label: words.nav.contact }] as NavLink[]).map((link) => (
           <li>
             <a
               href={link.href}
@@ -71,6 +114,13 @@ const switchHref = alternatesFor(Astro.url.pathname)?.[other] ?? path('home', ot
               class="block py-2 text-[clamp(38px,11.5vw,60px)] leading-[1.15] tracking-[-.05em] aria-[current=page]:text-silver"
               style="font-family: var(--font-heading)"
             >{link.label}</a>
+            {link.children && (
+              <ul class="mb-2 flex flex-wrap gap-x-5 text-[15px] text-silver">
+                {link.children.map((child) => (
+                  <li><a href={child.href} class="block py-2">{child.label}</a></li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>
@@ -83,6 +133,17 @@ const switchHref = alternatesFor(Astro.url.pathname)?.[other] ?? path('home', ot
 </dialog>
 
 <style>
+  .nav-drop {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 -6px;
+    transition: opacity 0.2s, translate 0.2s, visibility 0.2s;
+  }
+  .nav-item:is(:hover, :focus-within):not([data-closed]) .nav-drop {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+  }
   :global(html:has(#site-menu[open])) { overflow: hidden; }
   @media (prefers-reduced-motion: no-preference) {
     #site-menu[open] { animation: menu-in 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -104,6 +165,17 @@ const switchHref = alternatesFor(Astro.url.pathname)?.[other] ?? path('home', ot
   };
   update();
   window.addEventListener('scroll', update, { passive: true });
+
+  // Escape closes an open dropdown until the pointer or focus comes back to it.
+  const items = document.querySelectorAll<HTMLElement>('.nav-item');
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') items.forEach((i) => i.matches(':hover, :focus-within') && i.setAttribute('data-closed', ''));
+  });
+  items.forEach((item) => {
+    const reopen = () => item.removeAttribute('data-closed');
+    item.addEventListener('pointerleave', reopen);
+    item.addEventListener('focusout', reopen);
+  });
 
   // Phone menu.
   const menu = document.getElementById('site-menu') as HTMLDialogElement;

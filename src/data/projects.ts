@@ -13,13 +13,17 @@ export type ProjectMedia = {
   /** Silent film that plays behind the title, over `hero`. */
   heroFilm?: string;
   films?: ProjectFilm[];
+  /** Heading of the films section, if not "Films". */
+  filmsTitle?: string;
+  /** Upright photographs shown under the films. */
+  filmPhotos?: (Photo & { name: string })[];
   photosText?: string;
   photos?: (Photo & { name: string })[];
   /** Slugs from src/data/websites.ts. */
   websites?: string[];
 };
 
-const files = import.meta.glob<{ default: ImageMetadata }>('../assets/work/{w-resort,aliyah-estate,airbnb-projects}/*.jpg', { eager: true });
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/work/{w-resort,aliyah-estate,airbnb-projects,villa-yasmine}/*.jpg', { eager: true });
 const photo = (folder: string, name: string, alt: string, wide = false) => {
   const file = files[`../assets/work/${folder}/${name}.jpg`];
   if (!file) throw new Error(`Missing project photo: ${folder}/${name}`);
@@ -27,6 +31,8 @@ const photo = (folder: string, name: string, alt: string, wide = false) => {
 };
 const resort = (n: string, alt: string, wide = false) => photo('w-resort', `photo-${n}`, alt, wide);
 const estate = (name: string, alt: string, wide = false) => photo('aliyah-estate', name, alt, wide);
+
+const terracotta = (name: string, alt: string) => photo('villa-yasmine', name, alt);
 
 const gallery = (n: number) => ({ ...g(n), name: String(n) });
 
@@ -95,10 +101,24 @@ export const projectMedia: Record<string, ProjectMedia> = {
     ],
     websites: ['aliyah-estate', 'aliyah-estate-blog'],
   },
-  'terracotta-villa': {
+  'villa-yasmine': {
     intro: [
       'A villa in warm earth tones, arranged around its pool, with planted terraces above and shaded seating in the garden.',
-      'We photographed the outside in soft light, then followed the view indoors, to the living room and the bedrooms that open towards the water.',
+      'We photographed and filmed the villa, outside and in, from the garden and the pool to the living room and the bedrooms that open towards the water.',
+    ],
+    filmsTitle: 'Instagram content',
+    films: [
+      { ...moreFilms.terracottaDay, heading: 'By day.', text: 'A vertical film that starts at the entrance, crosses the garden and moves through the rooms in daylight.' },
+      { ...moreFilms.terracottaNight, heading: 'By night.', text: 'The same villa after dark, with the pool, the terraces and the garden lit for the evening.' },
+    ],
+    filmPhotos: [
+      terracotta('garden-loungers', 'Two loungers under a straw parasol beside the pool'),
+      terracotta('plunge-pool', 'Small pool and hanging chair seen from above'),
+      terracotta('facade-pool', 'Terracotta facade and roof terrace above the pool'),
+      terracotta('terrace-plants', 'Potted plants along the upper terrace under a blue sky'),
+      terracotta('curtain-light', 'Sunlight through sheer curtains beside the kitchen counter'),
+      terracotta('staircase-lamps', 'Glass pendant lamps beside the open staircase'),
+      terracotta('pool-water', 'Light on the stone tiles under the pool water'),
     ],
     photosText: 'Outside, the walls, the pool and the palms. Inside, timber, green velvet, patterned rugs and painted murals.',
     photos: [

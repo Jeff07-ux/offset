@@ -12,23 +12,29 @@ interface Props {
 const { lang = 'en' } = Astro.props;
 const copy = {
   en: {
-    title: ['Three ways to', 'show your space.'],
-    lead: 'Photography, film and websites made to bring properties to life.',
-    all: 'All six services',
+    title: ['Our areas', 'of focus'],
+    lead: 'Creating a visual presence for places worth discovering.',
+    all: 'Discover our services',
     explore: 'Explore',
     texts: {
-      photography: 'Considered images for Airbnb listings, interior design projects and spaces of every kind, revealing their character, details and atmosphere.',
-      videography: 'Commercial and realtor films that move through a property and give a feeling for being there.',
-      websites: 'Distinctive websites for real estate and businesses, built to be found through SEO and to bring your imagery and your property together.',
+      photography: 'A balance of carefully composed wide shots and finer interior details, with particular attention to natural light, materials and the true colours of each space.',
+      videography: 'We produce commercial and real estate films that bring spaces to life through a considered visual approach. Each film is shaped around the property’s architecture, atmosphere and defining details, creating a natural flow that allows viewers to explore the space and connect with its character.',
+      websites: 'We build custom websites around your brand, your audience and your business goals. From visual direction to development and SEO, every element is designed to make it easier for visitors to explore and enquire.',
+    },
+    // Homepage wording; the service pages keep the names in data/services.ts.
+    names: {
+      photography: { title: 'Photography', subs: ['Real Estate', 'Interior Design', 'Airbnb & Hospitality'], link: 'Explore photography' },
+      videography: { title: 'Film & Videography', subs: ['Property Films', 'Realtor Videos', 'Social Content'], link: 'Watch our films' },
+      websites: { title: 'Web Design & Development', subs: ['Web Design', 'Development', 'SEO'], link: 'Discover our websites' },
     },
     reelAlt: 'Film of a resort property by OFFSET',
-    card: ['Spaces', 'deserve', 'to be seen.'],
+    card: ['Your brand,', 'beyond', 'social media.'],
     cardFoot: 'DISCOVER THE PROPERTY',
   },
   fr: {
     title: ['Trois façons de', 'montrer votre lieu.'],
     lead: 'Photographie, vidéo et sites web pour donner vie aux biens.',
-    all: 'Les six services',
+    all: 'Les cinq services',
     explore: 'Découvrir',
     texts: {
       photography: 'Des images soignées pour les annonces Airbnb, les projets d’architecture intérieure et les lieux de toute nature, qui révèlent leur caractère, leurs détails et leur atmosphère.',
@@ -47,14 +53,15 @@ const services = getServices(lang)
   .filter((s) => s.key in extras)
   .map((s) => {
     const key = s.key as keyof typeof extras;
+    const name = 'names' in copy ? copy.names[key] : null;
     return {
       number: `${s.number} / ${s.eyebrow}`,
-      title: s.title,
+      title: name?.title ?? s.title,
       text: copy.texts[key],
-      subs: s.subs,
+      subs: name?.subs ?? s.subs,
       image: key === 'videography' ? null : s.cover,
       alt: key === 'videography' ? copy.reelAlt : s.coverAlt,
-      link: { href: servicePath(s.slug, lang), label: `${copy.explore} ${s.title.toLowerCase()}` },
+      link: { href: servicePath(s.slug, lang), label: name?.link ?? `${copy.explore} ${s.title.toLowerCase()}` },
       extra: extras[key],
     };
   });

@@ -32,8 +32,8 @@ const work = defineCollection({
       date: z.coerce.date(),
       /** Position on /work and in the next-project links. */
       order: z.number().default(99),
-      /** Service keys: photography, videography, websites, seo, branding, design. */
-      services: z.array(z.enum(['photography', 'videography', 'websites', 'seo', 'branding', 'design'])),
+      /** Service keys: photography, videography, websites, seo, branding. */
+      services: z.array(z.enum(['photography', 'videography', 'websites', 'seo', 'branding'])),
       cover: image(),
       coverAlt: z.string(),
       images: z.array(z.object({ src: image(), alt: z.string() })).default([]),

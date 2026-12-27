@@ -18,12 +18,14 @@ interface Props {
   back: { label: string; href: string };
   facts: { label: string; value: string; href?: string }[];
   films?: ProjectFilm[];
+  filmsTitle?: string;
+  filmPhotos?: Photo[];
   photos?: Photo[];
   photosText?: string;
   websites?: Website[];
   next: { label: string; title: string; href: string; image: ImageMetadata };
 }
-const { title, intro, hero, heroFilm, back, facts, films = [], photos = [], photosText, websites = [], next } = Astro.props;
+const { title, intro, hero, heroFilm, back, facts, films = [], filmsTitle = 'Films', filmPhotos = [], photos = [], photosText, websites = [], next } = Astro.props;
 const wide = films.filter((f) => f.poster.width > f.poster.height);
 const tall = films.filter((f) => f.poster.width <= f.poster.height);
 
@@ -54,7 +56,7 @@ const h3 = 'text-[clamp(24px,2.4vw,38px)] leading-[1.15]';
   {
     films.length > 0 && (
       <section data-block="films" class:list={[pad, 'bg-ink text-white']}>
-        <h2 class={h2}>Films</h2>
+        <h2 class={h2}>{filmsTitle}</h2>
         <div class="mt-10 space-y-14 md:mt-16 md:space-y-24">
           {wide.map((f) => (
             <div class="grid gap-6 md:grid-cols-[1fr_2fr] md:items-end md:gap-[5vw]">
@@ -76,6 +78,7 @@ const h3 = 'text-[clamp(24px,2.4vw,38px)] leading-[1.15]';
               ))}
             </ul>
           )}
+          {filmPhotos.length > 0 && <div class="md:[&_ul]:grid-cols-4"><PhotoGrid photos={filmPhotos} /></div>}
         </div>
       </section>
     )

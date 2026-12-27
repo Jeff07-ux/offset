@@ -17,10 +17,10 @@ const { lang = 'en' } = Astro.props;
 const copy = {
   en: {
     label: 'SELECTED WORK',
-    heading: ['WORK WITH', 'INTENTION.'],
-    headingLabel: 'Work with intention',
-    cap: 'Distinctive digital experiences for spaces and places.',
-    bottom: 'A selection of possibilities',
+    heading: ['A PORTFOLIO', 'OF PLACES.'],
+    headingLabel: 'A portfolio of places',
+    cap: 'From contemporary villas to intimate riads, discover some of the properties and brands we’ve had the pleasure of working with.',
+    bottom: 'Selected projects',
     scroll: 'SCROLL TO EXPLORE ↓',
     view: 'View project ↗',
     soon: 'Coming soon',
@@ -47,7 +47,7 @@ import terracotta from '../assets/gallery/57-img-6040.webp';
 const projects: { title: string; href?: string; image: ImageMetadata; alt: string }[] = [
   { title: 'W Resort', href: '/work/w-resort', image: wResort, alt: 'Dining room at W Resort, Marrakech' },
   { title: 'Aliyah Estate', href: '/work/aliyah-estate', image: aliyah, alt: 'Aliyah Estate villa with a turquoise pool' },
-  { title: 'Terracotta Villa', href: '/work/terracotta-villa', image: terracotta, alt: 'Terracotta villa and pool in evening light' },
+  { title: 'Villa Yasmine', href: '/work/villa-yasmine', image: terracotta, alt: 'Villa Yasmine and its pool in evening light' },
   { title: 'Airbnb Projects', href: '/work/airbnb-projects', image: airbnb, alt: 'Dining table with orange chairs in a holiday rental' },
   { title: 'Realtor', href: '/work/realtor', image: realtor, alt: 'Real estate agent speaking to camera outside a property' },
   { title: 'Aliyah Prestige', href: '/work/aliyah-prestige', image: prestige, alt: 'Homepage of the Aliyah Prestige website' },
@@ -184,9 +184,9 @@ const work = await Promise.all(
     position: absolute;
     z-index: 1;
     left: 50%;
-    top: var(--rb-centre);
+    top: calc(var(--rb-centre) + clamp(40px, 6.7vw, 130px) * 1.1 + 48px);
     transform: translate(-50%, -50%);
-    width: 16em;
+    width: min(28em, 88vw);
     text-align: center;
     font-size: 11px;
     line-height: 1.3;

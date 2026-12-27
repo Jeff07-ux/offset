@@ -28,7 +28,7 @@ const landings = getLandings(lang);
 <footer class="px-[5%] py-[55px] text-[12px] leading-[1.7]">
   <div class="flex flex-wrap justify-between gap-[30px] md:flex-nowrap">
     <div data-reveal="text"><Logo href={home} /></div>
-    <p data-reveal class="text-steel">{words.footerTagline[0]}<br />{words.footerTagline[1]}</p>
+    <p data-reveal class="text-steel">{words.footerTagline.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
     <nav data-reveal class="flex flex-wrap gap-[25px] md:flex-nowrap" aria-label="Footer">
       {links.map((link) => <a href={link.href}>{link.label}</a>)}
     </nav>

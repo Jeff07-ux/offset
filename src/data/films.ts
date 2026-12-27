@@ -16,6 +16,8 @@ import kitchenPoster from '../assets/work/realtor/kitchen-talk.jpg';
 import propertyPoster from '../assets/work/realtor/property-tour.jpg';
 import miloudPoster from '../assets/work/aliyah-estate/villa-miloud-poster.jpg';
 import agentVillaPoster from '../assets/work/realtor/villa-tour.jpg';
+import terracottaDayPoster from '../assets/work/villa-yasmine/day-film-poster.jpg';
+import terracottaNightPoster from '../assets/work/villa-yasmine/night-film-poster.jpg';
 
 // The studio's films, for the videography page, the project pages and /work/films.
 // Lengths are the real running times of the files in public/media.
@@ -33,6 +35,7 @@ export type Film = {
 
 const resort = { href: '/work/w-resort', project: 'W Resort' };
 const estate = { href: '/work/aliyah-estate', project: 'Aliyah Estate' };
+const terracotta = { href: '/work/villa-yasmine', project: 'Villa Yasmine' };
 // Social media films without a project page of their own.
 const agentWork = { href: '/work/realtor', project: 'Realtor' };
 const social = { href: '/work/films#social', project: 'Films' };
@@ -57,6 +60,8 @@ export const verticalFilms = {
 export const moreFilms = {
   estateVertical: { ...estate, title: 'Around the pool', kind: 'Property film', src: '/media/aliyah-estate/villa-vertical-film.mp4', poster: estateVerticalPoster, label: 'Vertical film around the pool of a contemporary villa' },
   miloud: { ...estate, title: 'Villa Miloud', kind: 'Property film', src: '/media/aliyah-estate/villa-miloud.mp4', poster: miloudPoster, label: 'Vertical film of Villa Miloud, its pool and interiors' },
+  terracottaDay: { ...terracotta, title: 'Villa Yasmine by day', kind: 'Property film', src: '/media/villa-yasmine/day-film.mp4', poster: terracottaDayPoster, label: 'Vertical film of Villa Yasmine, its garden and living room by day' },
+  terracottaNight: { ...terracotta, title: 'Villa Yasmine by night', kind: 'Property film', src: '/media/villa-yasmine/night-film.mp4', poster: terracottaNightPoster, label: 'Vertical film of Villa Yasmine and pool lit at night' },
   socialVilla: { ...social, title: 'Contemporary villa', kind: 'Property film', src: '/media/instagram-content/villa-film.mp4', poster: instaVillaPoster, label: 'Vertical film of a contemporary villa' },
   terrace: { ...agentWork, title: 'Terrace talk', kind: 'Realtor film', src: '/media/realtor/terrace-talk.mp4', poster: terracePoster, label: 'Real estate agent speaking on a terrace' },
   kitchen: { ...agentWork, title: 'Kitchen talk', kind: 'Realtor film', src: '/media/realtor/kitchen-talk.mp4', poster: kitchenPoster, label: 'Real estate agent speaking in a kitchen' },
@@ -76,6 +81,8 @@ export const allFilms: ListedFilm[] = [
     { ...verticalFilms.estate, title: 'Exterior and interior' },
     moreFilms.estateVertical,
     moreFilms.miloud,
+    moreFilms.terracottaDay,
+    moreFilms.terracottaNight,
     verticalFilms.riad,
     verticalFilms.courtyard,
     verticalFilms.olive,

@@ -16,12 +16,14 @@ interface Props {
 }
 const { lang } = Astro.props;
 const description = {
-  en: 'Creative studio in Marrakech for real estate and hospitality: property photography, videography, websites, SEO, branding and design.',
-  fr: 'Studio créatif à Marrakech pour l’immobilier et l’hôtellerie : photographie, vidéo, sites web, référencement SEO, identité visuelle et design.',
+  en: 'Offset is a creative studio in Marrakech offering real estate photography, property videography and custom web design for real estate and hospitality brands.',
+  fr: 'Studio créatif à Marrakech pour l’immobilier et l’hôtellerie : photographie, vidéo, sites web, référencement SEO et identité visuelle.',
 }[lang];
+// French keeps the layout's default title.
+const title = lang === 'en' ? 'Real Estate Photography, Video & Web Design in Marrakech | Offset' : undefined;
 ---
 
-<Layout lang={lang} description={description} schema={[businessSchema(description), websiteSchema()]}>
+<Layout lang={lang} title={title} description={description} schema={[businessSchema(description), websiteSchema()]}>
   <Header dark lang={lang} />
   <main id="top">
     <Hero lang={lang} />

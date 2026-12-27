@@ -10,13 +10,13 @@ const { lang = 'en' } = Astro.props;
 const copy = {
   en: {
     label: 'THE STUDIO',
-    title: ['From first thought', 'to', 'final detail.'],
-    lead: 'We bring photography, videography and website creation together to give properties a considered digital presence.',
+    title: ['A creative', 'perspective on', 'real estate.'],
+    lead: 'Based in Marrakech and working across Morocco, Offset sits at the intersection of real estate, hospitality and visual communication. We work with brands and property owners to create imagery and digital experiences that reflect the essence of their projects.',
     film: 'Film of a resort property by OFFSET',
     facts: [
-      { title: 'Photography', text: 'Spaces, captured with care' },
-      { title: 'Videography', text: 'Stories in motion' },
-      { title: 'Websites', text: 'Made to be explored' },
+      { title: 'Photography', text: 'Spaces, captured with care.' },
+      { title: 'Videography', text: 'Stories in motion.' },
+      { title: 'Websites', text: 'Made to be explored.' },
     ],
   },
   fr: {
@@ -39,7 +39,7 @@ const copy = {
 >
   <SectionLabel left={copy.label} right="01 / 04" />
   <div class="pt-4 pb-0 md:self-center">
-    <SectionTitle class="mt-2! mb-4!">{copy.title[0]}<br />{copy.title[1]} <em>{copy.title[2]}</em></SectionTitle>
+    <SectionTitle class="mt-2! mb-4!">{copy.title[0]}<br />{copy.title[1]}{' '}<em>{copy.title[2]}</em></SectionTitle>
     <p data-reveal class="max-w-[570px] text-lg leading-[1.55] text-graphite">{copy.lead}</p>
     <div class="mt-7 flex flex-wrap gap-5 md:mt-9 md:mb-6 md:flex-nowrap md:gap-[50px]">
       {

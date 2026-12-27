@@ -15,7 +15,7 @@ import evening from '../assets/gallery/22-dsc05954.webp';
 // their French twins under /fr/services and the Marrakech landing pages.
 // Images are shared between languages; only the words change.
 
-export type ServiceKey = 'photography' | 'videography' | 'websites' | 'seo' | 'branding' | 'design';
+export type ServiceKey = 'photography' | 'videography' | 'websites' | 'seo' | 'branding';
 
 export type Service = {
   key: ServiceKey;
@@ -54,7 +54,6 @@ const media: Media[] = [
   { key: 'websites', number: '03', cover: lounge, frames: [livingRoom, pool, bedroom, architecture] },
   { key: 'seo', number: '04', cover: architecture, frames: [pool, livingRoom, terrace, detail] },
   { key: 'branding', number: '05', cover: detail, frames: [facade, bedroom, evening, lounge] },
-  { key: 'design', number: '06', cover: bedroom, frames: [kitchen, architecture, pool, terrace] },
 ];
 
 const en: Record<ServiceKey, Words> = {
@@ -173,29 +172,7 @@ const en: Record<ServiceKey, Words> = {
       { q: 'Can branding, photography and the website be done together?', a: 'Yes. Planning them together keeps everything consistent and saves time.' },
     ],
   },
-  design: {
-    slug: 'design',
-    eyebrow: 'GRAPHIC',
-    title: 'Design',
-    summary: 'Brochures, presentations and social media design that show your property with the same care as the photography.',
-    intro:
-      'Once the images exist, they need to be put to work. We design the material that carries them: property brochures, sales presentations, social media posts and signage, laid out with the same calm and precision as everything else we make.',
-    subs: ['Print', 'Presentations', 'Social media'],
-    coverAlt: 'Bedroom with soft morning light',
-    included: [
-      { title: 'Property brochures', text: 'Print and digital brochures that present a villa, a development or a collection of properties.' },
-      { title: 'Sales presentations', text: 'Decks for buyers, investors or partners, built around your strongest images.' },
-      { title: 'Social media design', text: 'Post and story templates that keep your feed consistent and easy to update.' },
-      { title: 'Print-ready files', text: 'Files prepared for your printer, with the right formats, margins and colour settings.' },
-    ],
-    deliverables: ['A designed brochure or presentation', 'Social media templates', 'Print-ready and web files', 'Editable source files on request'],
-    frameAlts: ['Kitchen with warm wood and stone', 'Facade of a contemporary villa', 'Courtyard pool under a woven canopy', 'Terrace and pool of a villa'],
-    faq: [
-      { q: 'Can you use photos we already have?', a: 'Yes, when the quality allows. We will tell you honestly if a new shoot would make a real difference.' },
-      { q: 'Do you prepare files for printing?', a: 'Yes. You receive print-ready files with the right formats and colour settings for your printer.' },
-      { q: 'Can the material be in French and English?', a: 'Yes. We design in one or both languages.' },
-    ],
-  },
+
 };
 
 const fr: Record<ServiceKey, Words> = {
@@ -314,29 +291,7 @@ const fr: Record<ServiceKey, Words> = {
       { q: 'Identité, photo et site peuvent-ils se faire ensemble ?', a: 'Oui. Les préparer ensemble garde tout cohérent et fait gagner du temps.' },
     ],
   },
-  design: {
-    slug: 'design-graphique',
-    eyebrow: 'GRAPHISME',
-    title: 'Design graphique',
-    summary: 'Brochures, présentations et visuels pour les réseaux, qui présentent votre bien avec le même soin que les photos.',
-    intro:
-      'Une fois les images faites, il faut les faire travailler. Nous concevons les supports qui les portent : brochures immobilières, présentations commerciales, publications pour les réseaux et signalétique, mis en page avec le même calme et la même précision que le reste de notre travail.',
-    subs: ['Print', 'Présentations', 'Réseaux sociaux'],
-    coverAlt: 'Chambre baignée d’une douce lumière du matin',
-    included: [
-      { title: 'Brochures immobilières', text: 'Des brochures imprimées et numériques pour présenter une villa, un programme ou une collection de biens.' },
-      { title: 'Présentations commerciales', text: 'Des présentations pour acheteurs, investisseurs ou partenaires, construites autour de vos meilleures images.' },
-      { title: 'Visuels pour les réseaux', text: 'Des modèles de publications et de stories qui gardent votre fil cohérent et facile à faire vivre.' },
-      { title: 'Fichiers prêts à imprimer', text: 'Des fichiers préparés pour votre imprimeur, avec les bons formats, marges et réglages de couleur.' },
-    ],
-    deliverables: ['Une brochure ou une présentation mise en page', 'Des modèles pour les réseaux sociaux', 'Des fichiers prêts pour l’impression et le web', 'Les fichiers sources modifiables sur demande'],
-    frameAlts: ['Cuisine en bois chaleureux et pierre', 'Façade d’une villa contemporaine', 'Piscine de patio sous une canopée tressée', 'Terrasse et piscine d’une villa'],
-    faq: [
-      { q: 'Pouvez-vous utiliser nos photos existantes ?', a: 'Oui, si la qualité le permet. Nous vous dirons franchement si une nouvelle séance ferait une vraie différence.' },
-      { q: 'Préparez-vous les fichiers pour l’impression ?', a: 'Oui. Vous recevez des fichiers prêts à imprimer, avec les formats et réglages de couleur adaptés à votre imprimeur.' },
-      { q: 'Les supports peuvent-ils être en français et en anglais ?', a: 'Oui. Nous les concevons dans une langue ou dans les deux.' },
-    ],
-  },
+
 };
 
 const build = (words: Record<ServiceKey, Words>): Service[] =>

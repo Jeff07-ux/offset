@@ -64,6 +64,8 @@ const preview = await getImage({ src: d.cover, width: 1200, format: 'jpg' });
         ...services.map((s, i) => ({ label: i === 0 ? 'Services' : '\u00a0', value: s.title, href: `/services/${s.slug}` })),
       ]}
       films={media.films}
+      filmsTitle={media.filmsTitle}
+      filmPhotos={media.filmPhotos}
       photos={photos}
       photosText={media.photosText}
       websites={sites}

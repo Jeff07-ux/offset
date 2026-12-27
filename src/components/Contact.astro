@@ -26,7 +26,7 @@ const words = t(lang).contact;
     <p data-reveal class="mb-[30px] text-[17px] text-light">{words.text}</p>
     <div data-reveal class="flex flex-wrap items-center gap-x-8 gap-y-5">
       <Button href={whatsappLink(words.prefill)} light>{words.whatsapp} <span aria-hidden="true">↗</span></Button>
-      <a class="border-b pb-[5px] text-[13px]" href={path('contact', lang)}>{words.form}</a>
+      <a class="border-b pb-[5px] text-[13px]" href={path('contact', lang)}>{words.form}{lang === 'en' && <span aria-hidden="true"> ↗</span>}</a>
     </div>
   </div>
   <div data-reveal class="hidden self-end text-[11px] leading-[1.7] tracking-[.12em] text-silver md:block">

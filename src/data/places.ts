@@ -128,15 +128,15 @@ export const places: Place[] = [
     to: '/work/aliyah-estate',
   }),
   place({
-    slug: 'terracotta-villa',
-    name: 'Terracotta Villa',
+    slug: 'villa-yasmine',
+    name: 'Villa Yasmine',
     area: 'Marrakech',
     summary: 'Earth-coloured walls around a long pool.',
     text: [],
     layout: 'two',
     show: [57, 61, 59, 53].map(g),
     more: [56, 58, 62, 51, 52, 60].map(g),
-    to: '/work/terracotta-villa',
+    to: '/work/villa-yasmine',
   }),
   place({
     slug: 'w-resort',
