@@ -73,16 +73,16 @@ const schema = [
       method="get"
       target="_blank"
       data-msg={JSON.stringify(words.msg)}
-      class="px-[5%] pt-[calc(72px+40px)] pb-14 md:pt-[calc(72px+64px)] md:pr-[5vw] md:pb-24 md:pl-[10%]"
+      class="px-[5%] pt-[calc(72px+28px)] pb-10 md:pt-[calc(72px+36px)] md:pr-[5vw] md:pb-12 md:pl-[10%]"
     >
-      <h1 class="text-[clamp(42px,5vw,80px)]!">{words.title[0]}<br />{words.title[1]}</h1>
-      <div class="mt-10 space-y-9 md:mt-14">
+      <h1 class="text-[clamp(36px,4vw,64px)]!">{words.title[0]}<br />{words.title[1]}</h1>
+      <div class="mt-7 space-y-6 md:mt-8">
         <label class="block"><span class="ct-label">{words.name}</span><input class="ct-input" name="name" autocomplete="name" required /></label>
         <fieldset>
-          <legend class="ct-label mb-4">{words.need}</legend>
+          <legend class="ct-label mb-3">{words.need}</legend>
           <div class="ct-chips">{words.needs.map(([label, say]) => <label><input type="checkbox" name="need" value={say} /><span>{label}</span></label>)}</div>
         </fieldset>
-        <label class="block"><span class="ct-label">{words.property}</span><textarea class="ct-input" name="text" rows="2" placeholder={words.hint} required></textarea></label>
+        <label class="block"><span class="ct-label">{words.property}</span><textarea class="ct-input" name="text" rows="1" placeholder={words.hint} required></textarea></label>
         <div class="ct-end">
           <button class="ct-send" type="submit">{words.send}</button>
           <p>{words.direct} <a href={whatsappLink()} target="_blank" rel="noopener">{SITE.whatsappDisplay}</a></p>
@@ -90,8 +90,8 @@ const schema = [
         </div>
       </div>
     </form>
-    <section class="bg-platinum px-[5%] py-14 md:px-[5vw] md:pt-[calc(72px+64px)]" aria-labelledby="preview-title">
-      <div class="md:sticky md:top-[136px]">
+    <section class="bg-platinum px-[5%] py-10 md:px-[5vw] md:pt-[calc(72px+36px)]" aria-labelledby="preview-title">
+      <div class="md:sticky md:top-[108px]">
         <h2 id="preview-title" class="text-[17px]! tracking-[-.02em]!">{words.preview}</h2>
         <p id="preview" class="ct-message">{words.msg.hello}.</p>
         <p class="mt-5 max-w-[52ch] text-[14px] leading-[1.6] text-graphite">{words.note}</p>
