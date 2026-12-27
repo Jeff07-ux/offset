@@ -1,0 +1,26 @@
+/* Contact page (src/views/ContactPage.astro). */
+
+.ct-label { display: block; font-size: 15px; font-weight: 600; }
+.ct-input { width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid #777e87; border-radius: 0; background: transparent; font-size: 18px; color: inherit; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+.ct-input::placeholder { color: #6b727b; opacity: 1; }
+.ct-input:focus { border-color: currentColor; box-shadow: 0 1px 0 currentColor; }
+textarea.ct-input { min-height: 96px; resize: vertical; }
+
+.ct-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.ct-chips label { position: relative; cursor: pointer; }
+.ct-chips input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ct-chips span { display: flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1px solid #a7adb5; font-size: 16px; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+.ct-chips label:hover span { border-color: currentColor; }
+.ct-chips input:checked + span { background: #111; border-color: #111; color: #f9f9f7; }
+.ct-chips input:focus-visible + span { outline: 2px solid #111; outline-offset: 3px; }
+
+.ct-end { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 32px; font-size: 15px; }
+.ct-end a { border-bottom: 1px solid; padding-bottom: 2px; white-space: nowrap; }
+.ct-send { min-height: 60px; padding: 0 36px; background: #111; color: #f9f9f7; font-size: 16px; font-weight: 600; cursor: pointer; transition: background-color 0.2s, scale 0.15s; }
+.ct-send:hover { background: #42474e; }
+.ct-send:active { scale: 0.98; }
+.ct-send:focus-visible { outline: 2px solid; outline-offset: 3px; }
+.ct-sent { flex-basis: 100%; max-width: 60ch; }
+
+/* The message, written live as the visitor fills in the form. */
+.ct-message { margin-top: 24px; min-height: 7.6em; padding: clamp(28px, 3.4vw, 56px); background: #fff; font-family: var(--font-heading); font-size: clamp(22px, 2.3vw, 36px); font-weight: 400; line-height: 1.4; letter-spacing: -0.03em; white-space: pre-line; overflow-wrap: anywhere; }
