@@ -14,7 +14,7 @@ import estateVerticalPoster from '../assets/work/aliyah-estate/villa-vertical-fi
 import terracePoster from '../assets/work/realtor/terrace-talk.jpg';
 import kitchenPoster from '../assets/work/realtor/kitchen-talk.jpg';
 import propertyPoster from '../assets/work/realtor/property-tour.jpg';
-import miloudPoster from '../assets/work/terracotta-villa/villa-miloud-poster.jpg';
+import miloudPoster from '../assets/work/aliyah-estate/villa-miloud-poster.jpg';
 import agentVillaPoster from '../assets/work/realtor/villa-tour.jpg';
 
 // The studio's films, for the videography page, the project pages and /work/films.
@@ -56,7 +56,7 @@ export const verticalFilms = {
 /** Films shown on project pages and /work/films only. */
 export const moreFilms = {
   estateVertical: { ...estate, title: 'Around the pool', kind: 'Property film', src: '/media/aliyah-estate/villa-vertical-film.mp4', poster: estateVerticalPoster, label: 'Vertical film around the pool of a contemporary villa' },
-  miloud: { href: '/work/terracotta-villa', project: 'Terracotta Villa', title: 'Villa Miloud', kind: 'Property film', src: '/media/terracotta-villa/villa-miloud.mp4', poster: miloudPoster, label: 'Vertical film of Villa Miloud, its pool and interiors' },
+  miloud: { ...estate, title: 'Villa Miloud', kind: 'Property film', src: '/media/aliyah-estate/villa-miloud.mp4', poster: miloudPoster, label: 'Vertical film of Villa Miloud, its pool and interiors' },
   socialVilla: { ...social, title: 'Contemporary villa', kind: 'Property film', src: '/media/instagram-content/villa-film.mp4', poster: instaVillaPoster, label: 'Vertical film of a contemporary villa' },
   terrace: { ...agentWork, title: 'Terrace talk', kind: 'Realtor film', src: '/media/realtor/terrace-talk.mp4', poster: terracePoster, label: 'Real estate agent speaking on a terrace' },
   kitchen: { ...agentWork, title: 'Kitchen talk', kind: 'Realtor film', src: '/media/realtor/kitchen-talk.mp4', poster: kitchenPoster, label: 'Real estate agent speaking in a kitchen' },
@@ -75,6 +75,7 @@ export const allFilms: ListedFilm[] = [
     { ...verticalFilms.resort, title: 'W Resort, vertical' },
     { ...verticalFilms.estate, title: 'Exterior and interior' },
     moreFilms.estateVertical,
+    moreFilms.miloud,
     verticalFilms.riad,
     verticalFilms.courtyard,
     verticalFilms.olive,

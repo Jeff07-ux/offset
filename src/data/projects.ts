@@ -67,6 +67,7 @@ export const projectMedia: Record<string, ProjectMedia> = {
       { ...films.villa, heading: 'From the street to the sofa.', text: 'A short horizontal film that moves from the facade to the living spaces, made to be watched and shared on social media.' },
       { ...verticalFilms.estate, heading: 'Exterior and interior.', text: 'A vertical film for Instagram that sets the exterior against the interior.' },
       { ...moreFilms.estateVertical, heading: 'Around the pool.', text: 'A second vertical film that circles the villa, from the pool to the water feature on its facade.' },
+      { ...moreFilms.miloud, heading: 'Villa Miloud.', text: 'A vertical film that starts at the pool, moves through the living spaces and bedrooms, and ends at the front door.' },
     ],
     photosText: 'Property photographs of the architecture, the pool and the interiors, created for Aliyah Estate’s listings.',
     photos: [
@@ -98,9 +99,6 @@ export const projectMedia: Record<string, ProjectMedia> = {
     intro: [
       'A villa in warm earth tones, arranged around its pool, with planted terraces above and shaded seating in the garden.',
       'We photographed the outside in soft light, then followed the view indoors, to the living room and the bedrooms that open towards the water.',
-    ],
-    films: [
-      { ...moreFilms.miloud, heading: 'Villa Miloud.', text: 'A vertical film that starts at the pool, moves through the living spaces and bedrooms, and ends at the front door.' },
     ],
     photosText: 'Outside, the walls, the pool and the palms. Inside, timber, green velvet, patterned rugs and painted murals.',
     photos: [
